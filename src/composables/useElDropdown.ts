@@ -1,7 +1,8 @@
 import { ref, reactive, computed, watch, nextTick } from 'vue'
-import type { EmitFn } from '../types'
+import type { AppEmit, AppProps } from '../types'
+import type { UseElDropdownDeps } from './types'
 
-export default function useElDropdown(props: Record<string, any>, emit: EmitFn, dep: Record<string, any>) {
+export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, dep: UseElDropdownDeps) {
   // ============== DATA ================
 
   const appIsActive = dep.isActive
@@ -75,12 +76,12 @@ export default function useElDropdown(props: Record<string, any>, emit: EmitFn, 
   watch(editTagIndex, async (value: number) => {
     await nextTick()
 
-    const elControlsRect = elControls.value.getBoundingClientRect()
+    const elControlsRect = elControls.value!.getBoundingClientRect()
     let topOffset = elControlsRect.height || 0
     let leftOffset = 0
 
     if (value != -1 && isElDropdownVisible.value != false) {
-      const editTag = elApp.value.querySelector(
+      const editTag = elApp.value!.querySelector(
         '.v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing'
       )
 

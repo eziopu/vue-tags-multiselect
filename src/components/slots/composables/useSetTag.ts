@@ -1,7 +1,7 @@
 import { ref, computed, watch, inject } from "vue";
 
 import { getTagModel } from "../../../models";
-import type { EmitFn } from "../../../types";
+import type { VOptionPropsType } from "../../../types";
 
 import clearHTML from "../../../utils/clearHTML";
 
@@ -21,7 +21,10 @@ import {
 
 import { defaultDropdownProps } from "../models";
 
-export default function useSetTag(props: Record<string, unknown>, emit: EmitFn, dep: Record<string, any>) {
+export default function useSetTag(
+  props: Readonly<VOptionPropsType>,
+  emit: (event: "click", e?: Event) => void
+) {
   // ============== REFS ==============
 
   const elOption = ref<HTMLElement | null>(null);
@@ -41,10 +44,6 @@ export default function useSetTag(props: Record<string, unknown>, emit: EmitFn, 
   const dropdownClassList = inject(dropdownClassListKey, computed(() => [] as string[]));
   const dropdownGetTitleInnerHTML = inject(dropdownGetTitleInnerHTMLKey, computed((): string | null => ""));
 
-  // ============== DATA ==============
-
-  const isDisabled = dep.isDisabled;
-
   // ============== COMPUTED ==============
 
   const innerHTML = computed(() => {
@@ -58,7 +57,7 @@ export default function useSetTag(props: Record<string, unknown>, emit: EmitFn, 
     const result = Object.seal({ ...getTagModel() });
     result.custom = dropdownProps.custom;
     result.classList = dropdownClassList.value;
-    result.displayValue = props.displayValue as boolean;
+    result.displayValue = props.displayValue;
 
     if (props.title) {
       result.key = dropdownProps.value;
@@ -66,14 +65,15 @@ export default function useSetTag(props: Record<string, unknown>, emit: EmitFn, 
     } else {
       result.key = dropdownProps.value;
       result.titleElm = dropdownGetTitleInnerHTML.value;
-      result.value = props.value as string;
+      result.value = props.value;
       result.valueElm = innerHTML.value;
     }
     return result;
   });
 
+  // TODO(v2): 原本這裡有 `if (isDisabled) return`，但 v-option.vue 傳入的 dep 是 `{}`，
+  // 檢查從未生效；disabled option 目前只靠 CSS pointer-events 擋滑鼠，鍵盤 Enter 仍會觸發。
   const handleClick = (event?: Event) => {
-    if (isDisabled) return;
     emit('click', event);
 
     if (!props.title && props.value == "") {

@@ -31,7 +31,7 @@ const {
   isHidden,
   isSelecting,
   isChildEditing,
-} = useDropdown(props as Record<string, unknown>)
+} = useDropdown(props)
 </script>
 
 <style scoped lang="scss">

@@ -1,5 +1,6 @@
 import { ref, reactive, watch, computed, provide, readonly } from 'vue'
-import type { KeydownModel, AppProps, EmitFn } from '../types'
+import type { KeydownModel, AppProps, AppEmit } from '../types'
+import type { UseAppDeps } from './types'
 import { getKeydownModel } from '../models'
 import { APP_INPUT_BLUR } from '../timeouts'
 import {
@@ -16,7 +17,7 @@ import {
   isActiveElementContainAppKey,
 } from '../injectionKeys'
 
-export default function useApp(props: Record<string, any>, emit: EmitFn, dep: Record<string, any>) {
+export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: UseAppDeps) {
   // ============== REFS ================
 
   const elApp = ref<HTMLElement | null>(null)
@@ -96,7 +97,7 @@ export default function useApp(props: Record<string, any>, emit: EmitFn, dep: Re
 
   const focusApp = (): void => {
     if (isEnable.value == true) {
-      elInput.value.focus()
+      elInput.value!.focus()
     }
   }
 
@@ -107,7 +108,7 @@ export default function useApp(props: Record<string, any>, emit: EmitFn, dep: Re
 
   const elAppFocus = (): void => {
     if (!props.disabled) {
-      elInput.value.focus()
+      elInput.value!.focus()
       appEnable()
     }
   }
@@ -135,7 +136,7 @@ export default function useApp(props: Record<string, any>, emit: EmitFn, dep: Re
     setTimeout(() => {
       if (isActiveElementContainApp() == false) {
         dep.log(`InputBlur`, `available`)
-        dep.log2(`actElm :`, document.activeElement)
+        dep.log3(`actElm`, document.activeElement)
 
         isActive.value = false
         init('elInputBlur()')
@@ -150,13 +151,17 @@ export default function useApp(props: Record<string, any>, emit: EmitFn, dep: Re
   watch(
     isActive,
     (value) => {
-      emit(value ? 'focus' : 'blur')
+      if (value) {
+        emit('focus')
+      } else {
+        emit('blur')
+      }
     }
   )
 
   // ============== PROVIDE ==============
 
-  provide(appPropsKey, props as Readonly<AppProps>)
+  provide(appPropsKey, props)
   provide(appConjunctionKey, readonly(conjunction))
 
   provide(appKeydownKey, keydown)

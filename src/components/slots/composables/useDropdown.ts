@@ -38,7 +38,7 @@ import {
   dropdownOptionStatusKey,
 } from "../../../injectionKeys";
 
-export default function useDropdown(props: Record<string, unknown>) {
+export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // ============== DATA ================
 
   const optionStatus: OptionStatusMap = reactive({});
@@ -123,7 +123,7 @@ export default function useDropdown(props: Record<string, unknown>) {
     if (hasVNodeTitle.value == false) {
       return true;
     } else {
-      return props.displayAll as boolean;
+      return props.displayAll;
     }
   });
 
@@ -176,7 +176,7 @@ export default function useDropdown(props: Record<string, unknown>) {
 
     if (
       appConjunction.value == "AND" &&
-      appIsDuplicateTagByKey(props.value as string) == true
+      appIsDuplicateTagByKey(props.value) == true
     ) {
       return true;
     }
@@ -186,14 +186,14 @@ export default function useDropdown(props: Record<string, unknown>) {
 
   if (props.value != null && props.value != "") {
     const appDropdownStatus = inject(appDropdownStatusKey)!;
-    appDropdownStatus[props.value as string] = {
+    appDropdownStatus[props.value] = {
       isAllOptionSelected: false,
       isDown: false,
       values: [],
     };
 
     watchEffect(() => {
-      const status = appDropdownStatus[props.value as string];
+      const status = appDropdownStatus[props.value];
       status.isAllOptionSelected = isAllOptionSelected.value;
       status.isHidden = isHidden.value;
       status.isDown = isDown.value;
@@ -201,13 +201,13 @@ export default function useDropdown(props: Record<string, unknown>) {
     });
 
     onBeforeUnmount(() => {
-      delete appDropdownStatus[props.value as string];
+      delete appDropdownStatus[props.value];
     });
   }
 
   // ============== PROVIDE ==============
 
-  provide(dropdownPropsKey, props as Readonly<VDropdownPropsType>);
+  provide(dropdownPropsKey, props);
 
   provide(dropdownIsDownKey, isDown);
 

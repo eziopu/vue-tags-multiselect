@@ -1,7 +1,8 @@
 import { computed } from 'vue'
-import type { EmitFn } from '../types'
+import type { AppEmit, AppProps } from '../types'
+import type { UseClearableDeps } from './types'
 
-export default function useClearable(props: Record<string, any>, emit: EmitFn, dep: Record<string, any>) {
+export default function useClearable(props: Readonly<AppProps>, emit: AppEmit, dep: UseClearableDeps) {
   // ============== DATA ================
 
   const tags = dep.tags

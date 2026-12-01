@@ -194,14 +194,10 @@ export interface TagValueComponentProp {
   displayValue: boolean
 }
 
-// ====== Composable Emit ======
-
-export type EmitFn = (event: any, ...args: any[]) => void
-
 // ====== Emits ======
 
 export type VTagsMultiselectEmits = {
-  'update:modelValue': [value: Record<string, string[]>]
+  'update:modelValue': [value: Record<string, (string | null)[]>]
   focus: []
   blur: []
   clear: []
@@ -211,6 +207,17 @@ export type VTagsMultiselectEmits = {
   'remove-tag': [value: { key: string | null; value: string | null }]
   'selecting-tag': [value: Partial<TagModel> | Record<string, never>]
 }
+
+// 與 Vue defineEmits<T>() 回傳的型別結構相同，讓 composable 能接收 main.vue 的 emit
+type UnionToIntersection<U> = (U extends unknown ? (arg: U) => void : never) extends (arg: infer I) => void
+  ? I
+  : never
+
+export type EmitFnOf<E extends Record<string, unknown[]>> = UnionToIntersection<
+  { [K in keyof E]: (event: K, ...args: E[K]) => void }[keyof E]
+>
+
+export type AppEmit = EmitFnOf<VTagsMultiselectEmits>
 
 // ====== Log ======
 

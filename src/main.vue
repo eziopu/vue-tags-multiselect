@@ -181,7 +181,7 @@ import VTagOption from './components/slots/v-option.vue'
 
 // composables
 import type { PropType } from 'vue'
-import type { PlaceholdersModel, OptionsInput } from './types'
+import type { PlaceholdersModel, OptionsInput, VTagsMultiselectEmits } from './types'
 import useLog from './composables/useLog'
 import useProcessOptions from './composables/useProcessOptions'
 import usePreprocessedData from './composables/usePreprocessedData'
@@ -217,45 +217,33 @@ const props = defineProps({
   options: { type: [Object, Array] as PropType<OptionsInput>, default: () => ({}) },
 })
 
-const emit = defineEmits<{
-  'update:modelValue': [value: any]
-  focus: []
-  blur: []
-  clear: []
-  status: [value: string[]]
-  'input-value': [value: any]
-  'visible-change': [value: any]
-  'remove-tag': [value: any]
-  'selecting-tag': [value: any]
-}>()
-
-const propsRaw = props as Record<string, unknown>
+const emit = defineEmits<VTagsMultiselectEmits>()
 
 // ============== Composable chain ==============
 
-const { log, log2, log3 } = useLog(propsRaw)
+const { log, log2, log3 } = useLog(props)
 
-const { dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isPassTagInputBlur, appIsLock, appIsFinish } = usePreprocessedData(propsRaw)
+const { dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isPassTagInputBlur, appIsLock, appIsFinish } = usePreprocessedData(props)
 
-const { processedOptions } = useProcessOptions(propsRaw, { log })
+const { processedOptions } = useProcessOptions(props, { log })
 
-const { tags, stashTag, isEditMode, editTagIndex, tagsGroupByKey, tagsGroupByTitle, updateTag, deleteTags, setStashTag, setTagToTags, isDuplicateTag } = useTag(emit, { log, log2 })
+const { tags, stashTag, isEditMode, editTagIndex, tagsGroupByKey, tagsGroupByTitle, updateTag, deleteTags, setStashTag, setTagToTags, isDuplicateTag } = useTag(emit, { log, log2, log3 })
 
-const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(propsRaw, emit, { tags, stashTag, appIsLock, appIsFinish, isAllDropdownIsDown })
+const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, { tags, stashTag, appIsLock, appIsFinish, isAllDropdownIsDown })
 
-const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, keydown, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(propsRaw, emit, { elInput, editTagIndex, elInputValue, log, log2, setStashTag })
+const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, keydown, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagIndex, elInputValue, log, log2, log3, setStashTag })
 
 const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction } = useSystemOption({ tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
-const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(propsRaw, emit, { isActive, editTagIndex, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
+const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props, emit, { isActive, editTagIndex, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
 
-useStatus(propsRaw, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
+useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 
-const { handleKeydown } = useKeyboard(propsRaw, { focusApp, tags, tagsGroupByTitle, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagIndex, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction })
+const { handleKeydown } = useKeyboard(props, { focusApp, tags, tagsGroupByTitle, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagIndex, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction })
 
-const { isClearableVisible, clear } = useClearable(propsRaw, emit, { tags, tagsGroupByTitle, elInputValue, isEditMode, init, log })
+const { isClearableVisible, clear } = useClearable(props, emit, { tags, tagsGroupByTitle, elInputValue, isEditMode, init, log })
 
-const { pushTag } = useExposeSetTag(propsRaw, { appIsLock, dropdownStatus, isEditMode, stashTag, focusApp, updateTag, isDuplicateTag, setStashTag, setTagToTags, tagsGroupByKey, log, log3 })
+const { pushTag } = useExposeSetTag(props, { appIsLock, dropdownStatus, isEditMode, stashTag, focusApp, updateTag, isDuplicateTag, setStashTag, setTagToTags, tagsGroupByKey, log, log3 })
 
 const { elAppKeyForRerender, exposed } = useExpose({ init, isActive, elInputValue, tags, pushTag })
 defineExpose(exposed)

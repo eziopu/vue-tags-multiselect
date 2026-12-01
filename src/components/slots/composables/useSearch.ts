@@ -7,9 +7,10 @@ import {
 } from "../../../injectionKeys";
 
 import { defaultDropdownProps } from "../models";
+import type { VOptionPropsType } from "../../../types";
 import type { UseSearchDeps } from "./types";
 
-export default function useSearch(props: Record<string, unknown>, dep: UseSearchDeps) {
+export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSearchDeps) {
   // ============== INJECT ================
 
   const appProps = inject(appPropsKey)!;
@@ -29,11 +30,10 @@ export default function useSearch(props: Record<string, unknown>, dep: UseSearch
     return String(innerHTML.value).replace(/<\/?[^>]+(>|$)/g, "");
   });
 
+  // v-tag-option 沒有 system prop（原本的 `props.system == false` 恆為 false），
+  // 所以條件等同「有開 search 且輸入框有值」
   const isCanSearch = computed(() => {
-    return (
-      appProps.search == true &&
-      (appElInputValue.value != "" || props.system == false)
-    );
+    return appProps.search == true && appElInputValue.value != "";
   });
 
   const isSearchable = computed(() => {

@@ -1,12 +1,13 @@
 import { reactive, provide } from 'vue'
-import type { TagModel, AppCallOptionSetTag } from '../types'
+import type { TagModel, AppCallOptionSetTag, AppProps } from '../types'
+import type { UseExposeSetTagDeps } from './types'
 import { getTagModel, getAppCallOptionSetTag } from '../models'
 import {
   appCallOptionSetTagKey,
   appCallOptionSetTagFinishKey,
 } from '../injectionKeys'
 
-export default function useExposeSetTag(props: Record<string, any>, dep: Record<string, any>) {
+export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExposeSetTagDeps) {
   // ============== DATA ==============
 
   const appIsLock = dep.appIsLock
@@ -80,7 +81,7 @@ export default function useExposeSetTag(props: Record<string, any>, dep: Record<
       ...newTag,
     })
     setStashTag()
-    focusApp('mergeStashTagToFinish()')
+    focusApp()
   }
 
   const pushTag = (item: Partial<TagModel> = {}): void => {
@@ -101,7 +102,7 @@ export default function useExposeSetTag(props: Record<string, any>, dep: Record<
         // const tagsGroupByKey = { "country": ["val1", "val2"], "country2": ["val1"] } (computed)
         const isPass =
           isEditMode.value == true &&
-          tagsGroupByKey.value[targetKey].length == 1
+          tagsGroupByKey.value[String(targetKey)].length == 1
         if (isPass == false) {
           throw ['error', 'tag value is repeat']
         }
@@ -126,7 +127,7 @@ export default function useExposeSetTag(props: Record<string, any>, dep: Record<
             valueElm: input.valueElm,
             classList: input.classList,
           })
-          focusApp('updateTag()')
+          focusApp()
           throw ['success', 'update tag']
         } else {
           // 選擇中

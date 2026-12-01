@@ -1,7 +1,6 @@
 import { ref, computed, watch, inject } from "vue";
 import useSafeTimeout from "../../../../composables/useSafeTimeout";
 
-import type { TagValueComponentProp } from "../../../../types";
 import {
   appIsEnableKey,
   appIsDuplicateTagKey,
@@ -14,10 +13,10 @@ import {
   isActiveElementContainAppKey,
   appIsPassTagInputBlurKey,
 } from "../../../../injectionKeys";
-import type { UseInputDeps } from "./types";
+import type { TagValueProps, UseInputDeps } from "./types";
 
-export default function useInput(props: Record<string, unknown>, dep: UseInputDeps) {
-  const tag = props.tag as TagValueComponentProp;
+export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDeps) {
+  const tag = props.tag;
 
   // ============== REF ================
 

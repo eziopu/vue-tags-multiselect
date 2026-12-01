@@ -1,7 +1,8 @@
 import { ref, computed } from 'vue'
 import type { TagModel } from '../types'
+import type { UseExposeDeps } from './types'
 
-export default function useExpose(dep: Record<string, any>) {
+export default function useExpose(dep: UseExposeDeps) {
 
   const init = dep.init
   const isActive = dep.isActive

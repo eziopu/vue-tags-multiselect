@@ -1,4 +1,9 @@
 import type { ComputedRef, Ref } from "vue";
+import type { TagValueComponentProp } from "../../../../types";
+
+export interface TagValueProps {
+  tag: TagValueComponentProp
+}
 
 export interface UseInputDeps {
   deleteTag: (where?: string, reason?: string) => void

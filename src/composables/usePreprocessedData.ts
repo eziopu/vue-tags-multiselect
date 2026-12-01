@@ -1,5 +1,5 @@
 import { ref, reactive, computed, provide, readonly } from 'vue'
-import type { DropdownStatusMap, RequestOptionClick } from '../types'
+import type { AppProps, DropdownStatusMap, RequestOptionClick } from '../types'
 import {
   appRequestOptionClickKey,
   appRequestOptionClickInitKey,
@@ -8,7 +8,7 @@ import {
   appIsPassTagInputBlurKey,
 } from '../injectionKeys'
 
-export default function usePreprocessedData(props: Record<string, any>) {
+export default function usePreprocessedData(props: Readonly<AppProps>) {
   // ================= Dropdown status ====================
   // ============== DATA ================
 

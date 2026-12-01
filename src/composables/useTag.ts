@@ -1,5 +1,6 @@
 import { ref, reactive, provide, computed, watch } from 'vue'
-import type { TagModel, TagsGroupByKeyModel, EmitFn } from '../types'
+import type { TagModel, TagsGroupByKeyModel, AppEmit } from '../types'
+import type { UseTagDeps } from './types'
 import {
   getTagModel,
   getTagsGroupByKeyModel,
@@ -18,7 +19,7 @@ import {
   appEditTagIndexKey,
 } from '../injectionKeys'
 
-export default function useTag(emit: EmitFn, dep: Record<string, any>) {
+export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   // ============== DATA ==============
 
   const tags: TagModel[] = reactive([])
@@ -90,13 +91,14 @@ export default function useTag(emit: EmitFn, dep: Record<string, any>) {
 
   const log = dep.log
   const log2 = dep.log2
+  const log3 = dep.log3
   const setStashTag = (item: Partial<TagModel> = {}): void => {
     Object.assign(stashTag, { ...getTagModel(item) })
     if (Object.keys(item).length === 0) {
       log(`setStashTag`, `object clear`)
     } else {
       log(`setStashTag`, `to set`, `success`)
-      log2(item)
+      log3('item', item)
     }
   }
 

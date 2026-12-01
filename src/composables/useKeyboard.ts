@@ -1,8 +1,10 @@
 import { ref, nextTick, watch, provide } from 'vue'
 import { APP_KEYDOWN_LOCK_BY_TAG_INPUT_FOCUS } from '../timeouts'
 import { appHandleKeydownKey } from '../injectionKeys'
+import type { AppProps } from '../types'
+import type { UseKeyboardDeps } from './types'
 
-export default function useKeyboard(props: Record<string, any>, dep: Record<string, any>) {
+export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardDeps) {
   // ============== DEPENDENCIES ==============
 
   const focusApp = dep.focusApp
@@ -110,11 +112,11 @@ export default function useKeyboard(props: Record<string, any>, dep: Record<stri
   const deleteTags = dep.deleteTags
 
   const getDisplayOptionElms = (): NodeListOf<Element> => {
-    return elDropdown.value.querySelectorAll('.v-option:not(.hidden)') || []
+    return elDropdown.value!.querySelectorAll('.v-option:not(.hidden)')
   }
 
   const getTagValueElms = (): NodeListOf<Element> => {
-    return elTags.value.querySelectorAll('.v-tag__value') || []
+    return elTags.value!.querySelectorAll('.v-tag__value')
   }
 
   const publicLog = dep.log
@@ -225,16 +227,16 @@ export default function useKeyboard(props: Record<string, any>, dep: Record<stri
             isExecuted = true
           }
 
-          if (
-            conjunction.value == 'OR' &&
-            (props.conjunction != 'OR' || props.conjunction != 'AND')
-          ) {
+          // TODO(v2): 原條件 `(props.conjunction != 'OR' || props.conjunction != 'AND')` 恆為 true，
+          // 導致 props.conjunction 固定為 'OR' 時按 Backspace 也會清掉 conjunction。
+          // 推測本意是 `&&`（只清使用者透過系統 option 選的 OR）；此處先保留原行為。
+          if (conjunction.value == 'OR') {
             log(`clear conjunction`)
             conjunction.value = ''
             throw ''
           }
 
-          if (isExecuted == false && tagsGroupByTitle.length != 0) {
+          if (isExecuted == false && tagsGroupByTitle.value.length != 0) {
             if (props.merge == true) {
               const indexs = tagsGroupByTitle.value[
                 tagsGroupByTitle.value.length - 1
@@ -246,7 +248,7 @@ export default function useKeyboard(props: Record<string, any>, dep: Record<stri
             } else {
               const getLastTag = () => {
                 const clearTags = tags.filter(
-                  (tag: unknown) => tag != null && tag != undefined
+                  (tag) => tag != null && tag != undefined
                 )
                 return clearTags[clearTags.length - 1]
               }

@@ -2,7 +2,6 @@ import { ref, inject, computed, watch, nextTick } from "vue";
 import { TAG_INPUT_FOCUS } from "../../../../timeouts";
 import useSafeTimeout from "../../../../composables/useSafeTimeout";
 
-import type { TagValueComponentProp } from "../../../../types";
 import {
   appPropsKey,
   appEnableKey,
@@ -12,10 +11,10 @@ import {
   appPlaceholdersKey,
   appSetStashTagKey,
 } from "../../../../injectionKeys";
-import type { UseValueDeps } from "./types";
+import type { TagValueProps, UseValueDeps } from "./types";
 
-export default function useValue(props: Record<string, unknown>, dep: UseValueDeps) {
-  const tag = props.tag as TagValueComponentProp;
+export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDeps) {
+  const tag = props.tag;
   // ============== REF ================
 
   const elInput = dep.elInput;

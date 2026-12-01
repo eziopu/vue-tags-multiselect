@@ -1,67 +1,66 @@
 import { computed } from 'vue'
-import type { ProcessedDropdown, OptionsInput, DropdownInputObject, OptionInputObject } from '../types'
+import type { AppProps, ProcessedDropdown, ProcessedOption, OptionsInput, DropdownInputObject, OptionInputObject } from '../types'
+import type { UseProcessOptionsDeps } from './types'
 import { vDropdownProps, vOptionProps } from '../components/slots/models'
 
-export default function useProcessOptions(props: Record<string, any>, dep: Record<string, any>) {
+type PropsDefaults<T extends Record<string, { default: unknown }>> = { [K in keyof T]: T[K]['default'] }
 
-  const options = (props.options || {}) as OptionsInput
+function extractDefaults<T extends Record<string, { default: unknown }>>(propsDefinition: T): PropsDefaults<T> {
+  const defaults = {} as PropsDefaults<T>
 
-  function extractDefaults(propsDefinition: Record<string, { default: unknown }>): Record<string, unknown> {
-    const defaults: Record<string, unknown> = {}
-
-    Object.keys(propsDefinition).forEach((key) => {
-      defaults[key] = propsDefinition[key].default
-    })
-
-    return defaults
+  for (const key of Object.keys(propsDefinition) as (keyof T)[]) {
+    defaults[key] = propsDefinition[key].default
   }
 
-  const vDropdownTemplate: Record<string, unknown> = { ...extractDefaults(vDropdownProps()), ...{ values: [] } }
-  const vOptionTemplate: Record<string, unknown> = { ...extractDefaults(vOptionProps()), ...{ element: undefined } }
+  return defaults
+}
+
+export default function useProcessOptions(props: Readonly<AppProps>, dep: UseProcessOptionsDeps) {
+
+  const options: OptionsInput = props.options || {}
+
+  const vDropdownTemplate = { ...extractDefaults(vDropdownProps()), values: [] as ProcessedOption[] }
+  const vOptionTemplate: ProcessedOption = { ...extractDefaults(vOptionProps()), element: undefined }
 
   const processedOptions = computed<ProcessedDropdown[]>(() => {
     return convert(options)
   })
 
-  function convertOption(input: string | OptionInputObject): Record<string, unknown> {
+  function convertOption(input: string | OptionInputObject): ProcessedOption {
     if (Array.isArray(input)) {
-      (dep.log as (...args: string[]) => void)(`props options convert()`, `option ${input} Invalid input format, string or object please`, `error`)
-      return {}
+      dep.log(`props options convert()`, `option ${input} Invalid input format, string or object please`, `error`)
+      // 不合法的 option 以全預設值渲染（與傳入空物件時 v-tag-option 套用 props 預設值的結果相同）
+      return { ...vOptionTemplate }
     }
     if (typeof input === 'string') {
-      return { ...vOptionTemplate, ...{ element: input, value: input } }
+      return { ...vOptionTemplate, element: input, value: input }
     }
-    if (typeof input === 'object') {
-      return {
-        ...vOptionTemplate,
-        ...input,
-        element: input.element ?? input.value
-      }
+    return {
+      ...vOptionTemplate,
+      ...input,
+      element: input.element ?? input.value
     }
-    return {}
   }
 
   function convert(input: OptionsInput): ProcessedDropdown[] {
     if (Array.isArray(input)) {
       // [{ value: 'country', disabled: true, values: ['Māre', 'Eldia'] }, ... ]
-      return input.map((item: DropdownInputObject) => {
-        const dropdown: Record<string, unknown> = { ...vDropdownTemplate, ...item }
-        dropdown.values = (dropdown.values as (string | OptionInputObject)[]).map((option: string | OptionInputObject) => {
-          return convertOption(option)
-        })
-        return dropdown as unknown as ProcessedDropdown
-      })
+      return input.map((item: DropdownInputObject) => ({
+        ...vDropdownTemplate,
+        ...item,
+        values: item.values.map(convertOption),
+      }))
     } else if (typeof input === 'object') {
       // { country: ['Māre', 'Eldia'], remark: ['yes'] }
       // { country: [{ title: true, value: 'country' }, 'Māre', 'Eldia'], remark: ['yes'] }
-      return Object.keys(input).map((key: string) => {
-        const dropdown: Record<string, unknown> = { ...vDropdownTemplate, value: key }
-        dropdown.values = (input as Record<string, (string | OptionInputObject)[]>)[key].map((option: string | OptionInputObject) => convertOption(option))
-        return dropdown as unknown as ProcessedDropdown
-      })
+      return Object.keys(input).map((key: string) => ({
+        ...vDropdownTemplate,
+        value: key,
+        values: input[key].map(convertOption),
+      }))
 
     } else {
-      (dep.log as (...args: string[]) => void)('props options convert()', 'Invalid input format', 'error')
+      dep.log('props options convert()', 'Invalid input format', 'error')
       throw new Error('Invalid input format')
     }
   }

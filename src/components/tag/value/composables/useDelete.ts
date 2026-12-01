@@ -1,14 +1,14 @@
 import { inject } from "vue";
 
-import type { TagValueComponentProp } from "../../../../types";
 import {
   appDeleteTagsKey,
   appReFocusKey,
   logKey,
 } from "../../../../injectionKeys";
+import type { TagValueProps } from "./types";
 
-export default function useDelete(props: Record<string, unknown>) {
-  const tag = props.tag as TagValueComponentProp;
+export default function useDelete(props: Readonly<TagValueProps>) {
+  const tag = props.tag;
   // ============== INJECT ================
 
   const appDeleteTags = inject(appDeleteTagsKey)!;

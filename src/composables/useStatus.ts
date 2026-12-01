@@ -1,7 +1,8 @@
 import { watch, computed, onMounted } from 'vue'
-import type { EmitFn } from '../types'
+import type { AppEmit, AppProps } from '../types'
+import type { UseStatusDeps } from './types'
 
-export default function useStatus(props: Record<string, any>, emit: EmitFn, dep: Record<string, any>) {
+export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep: UseStatusDeps) {
   // ============== DATA ==============
 
   const elInputValue = dep.elInputValue

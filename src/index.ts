@@ -26,6 +26,5 @@ const install: Plugin['install'] = (app: App) => {
   app.component('v-tag-option', vTagOption)
 }
 
-;(vTagsMultiselect as unknown as Record<string, unknown>).install = install
-
-export default vTagsMultiselect
+// 把 install 掛在主元件上，`app.use(VueTagsMultiselect)` 的型別也因此成立
+export default Object.assign(vTagsMultiselect, { install })

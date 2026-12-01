@@ -1,8 +1,8 @@
 import { provide } from 'vue'
-import type { LogType } from '../types'
+import type { LogType, AppProps } from '../types'
 import { logKey, log2Key, log3Key } from '../injectionKeys'
 
-export default function useLog(props: Record<string, any>) {
+export default function useLog(props: Readonly<AppProps>) {
   const types: Record<LogType, string> = {
     info: 'background: #17a2b8; color: #fff',
     warning: 'background: #ffc107; color: #212529',

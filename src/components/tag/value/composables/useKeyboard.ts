@@ -2,7 +2,6 @@ import { ref, nextTick, inject, watch } from "vue";
 import { TAG_INPUT_KEYDOWN_AUTO_UNLOCK } from "../../../../timeouts";
 import useSafeTimeout from "../../../../composables/useSafeTimeout";
 
-import type { TagValueComponentProp } from "../../../../types";
 import {
   appPropsKey,
   appIsLockKey,
@@ -14,10 +13,10 @@ import {
   appHandleKeydownKey,
   appDropdownStatusKey,
 } from "../../../../injectionKeys";
-import type { UseKeyboardDeps } from "./types";
+import type { TagValueProps, UseKeyboardDeps } from "./types";
 
-export default function useKeyboard(props: Record<string, unknown>, dep: UseKeyboardDeps) {
-  const tag = props.tag as TagValueComponentProp;
+export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyboardDeps) {
+  const tag = props.tag;
   // ============== REF ================
 
   const elInput = dep.elInput;

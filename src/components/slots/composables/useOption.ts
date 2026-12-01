@@ -17,9 +17,10 @@ import {
 } from "../../../injectionKeys";
 
 import { defaultDropdownProps } from "../models";
+import type { VOptionPropsType } from "../../../types";
 import type { UseOptionDeps } from "./types";
 
-export default function useOption(props: Record<string, unknown>, dep: UseOptionDeps) {
+export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOptionDeps) {
   // ============== INJECTs ================
 
   const appProps = inject(appPropsKey)!;

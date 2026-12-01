@@ -1,0 +1,99 @@
+// 主元件 composable 的 dep 型別。
+// 一律從上游 composable 的回傳型別 Pick 出來，回傳值改名或改型別時這裡會直接報錯，
+// 不需要手動同步。順序對應 main.vue 的呼叫順序。
+import type useLog from './useLog'
+import type usePreprocessedData from './usePreprocessedData'
+import type useTag from './useTag'
+import type useElInput from './useElInput'
+import type useApp from './useApp'
+import type useSystemOption from './useSystemOption'
+import type useElDropdown from './useElDropdown'
+import type useExposeSetTag from './useExposeSetTag'
+
+type LogApi = ReturnType<typeof useLog>
+type PreprocessedApi = ReturnType<typeof usePreprocessedData>
+type TagApi = ReturnType<typeof useTag>
+type ElInputApi = ReturnType<typeof useElInput>
+type AppApi = ReturnType<typeof useApp>
+type SystemOptionApi = ReturnType<typeof useSystemOption>
+type ElDropdownApi = ReturnType<typeof useElDropdown>
+type ExposeSetTagApi = ReturnType<typeof useExposeSetTag>
+
+export type UseProcessOptionsDeps = Pick<LogApi, 'log'>
+
+export type UseTagDeps = Pick<LogApi, 'log' | 'log2' | 'log3'>
+
+export type UseElInputDeps = Pick<TagApi, 'tags' | 'stashTag'> &
+  Pick<PreprocessedApi, 'appIsLock' | 'appIsFinish' | 'isAllDropdownIsDown'>
+
+export type UseAppDeps = Pick<ElInputApi, 'elInput' | 'elInputValue'> &
+  Pick<TagApi, 'editTagIndex' | 'setStashTag'> &
+  Pick<LogApi, 'log' | 'log2' | 'log3'>
+
+export type UseSystemOptionDeps = Pick<
+  TagApi,
+  'tagsGroupByTitle' | 'stashTag' | 'isEditMode' | 'tagsGroupByKey' | 'setStashTag'
+> &
+  Pick<AppApi, 'focusReInit' | 'conjunction' | 'elAppFocus'> &
+  Pick<ElInputApi, 'elInputValue'> &
+  Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown'> &
+  Pick<LogApi, 'log'>
+
+export type UseElDropdownDeps = Pick<AppApi, 'isActive' | 'elApp' | 'elControls'> &
+  Pick<TagApi, 'editTagIndex' | 'stashTag'> &
+  Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown' | 'isAllDropdownIsHidden'> &
+  Pick<SystemOptionApi, 'isUndoOptionVisible' | 'isORConjunctionOptionVisible'>
+
+export type UseStatusDeps = Pick<ElInputApi, 'elInputValue'> &
+  Pick<TagApi, 'isEditMode'> &
+  Pick<ElDropdownApi, 'isElDropdownVisible'> &
+  Pick<PreprocessedApi, 'appIsFinish' | 'isAllDropdownIsDown'> &
+  Pick<LogApi, 'log'>
+
+export type UseKeyboardDeps = Pick<
+  AppApi,
+  'focusApp' | 'conjunction' | 'keydown' | 'elTags' | 'init' | 'isActiveElementContainApp' | 'focusReInit'
+> &
+  Pick<
+    TagApi,
+    | 'tags'
+    | 'tagsGroupByTitle'
+    | 'isEditMode'
+    | 'stashTag'
+    | 'setTagToTags'
+    | 'setStashTag'
+    | 'deleteTags'
+    | 'editTagIndex'
+  > &
+  Pick<ElInputApi, 'elInputValue'> &
+  Pick<ElDropdownApi, 'elDropdown'> &
+  Pick<PreprocessedApi, 'appIsLock' | 'isPassTagInputBlur'> &
+  Pick<
+    SystemOptionApi,
+    'isUndoOptionVisible' | 'isORConjunctionOptionVisible' | 'elOptionUndo' | 'elOptionORConjunction'
+  > &
+  Pick<LogApi, 'log'>
+
+export type UseClearableDeps = Pick<TagApi, 'tags' | 'tagsGroupByTitle' | 'isEditMode'> &
+  Pick<ElInputApi, 'elInputValue'> &
+  Pick<AppApi, 'init'> &
+  Pick<LogApi, 'log'>
+
+export type UseExposeSetTagDeps = Pick<PreprocessedApi, 'appIsLock' | 'dropdownStatus'> &
+  Pick<
+    TagApi,
+    | 'isEditMode'
+    | 'stashTag'
+    | 'updateTag'
+    | 'isDuplicateTag'
+    | 'setStashTag'
+    | 'setTagToTags'
+    | 'tagsGroupByKey'
+  > &
+  Pick<AppApi, 'focusApp'> &
+  Pick<LogApi, 'log' | 'log3'>
+
+export type UseExposeDeps = Pick<AppApi, 'init' | 'isActive'> &
+  Pick<ElInputApi, 'elInputValue'> &
+  Pick<TagApi, 'tags'> &
+  Pick<ExposeSetTagApi, 'pushTag'>

@@ -1,9 +1,10 @@
 import { ref, computed, provide, readonly } from 'vue'
-import type { EmitFn } from '../types'
+import type { AppEmit, AppProps } from '../types'
+import type { UseElInputDeps } from './types'
 import { getPlaceholdersModel } from '../models'
 import { appPlaceholdersKey } from '../injectionKeys'
 
-export default function useElInput(props: Record<string, any>, emit: EmitFn, dep: Record<string, any>) {
+export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep: UseElInputDeps) {
   // ============== REFS ================
 
   const elInput = ref<HTMLInputElement | null>(null)

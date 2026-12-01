@@ -1,7 +1,7 @@
 import { ref, watchEffect, inject, onMounted, onBeforeUnmount } from "vue";
 import clearHTML from "../../../utils/clearHTML";
 
-import type { OptionStatusMap } from "../../../types";
+import type { OptionStatusMap, VOptionPropsType } from "../../../types";
 
 import {
   dropdownPropsKey,
@@ -13,7 +13,7 @@ import {
 import { defaultDropdownProps } from "../models";
 import type { UseRegistrationDeps } from "./types";
 
-export default function useRegistration(props: Record<string, unknown>, dep: UseRegistrationDeps) {
+export default function useRegistration(props: Readonly<VOptionPropsType>, dep: UseRegistrationDeps) {
   // ============== DATA ================
 
   const isDuplicateOption = ref(false);
@@ -53,7 +53,7 @@ export default function useRegistration(props: Record<string, unknown>, dep: Use
     }
 
     dropdownOptionStatus[registrationName] = {
-      isTitle: props.title as boolean,
+      isTitle: props.title,
       isHidden: false,
       isSelected: false,
       isBeSearched: false,

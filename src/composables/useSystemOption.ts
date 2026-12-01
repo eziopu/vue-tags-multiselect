@@ -1,11 +1,12 @@
 import { computed, provide, readonly } from 'vue'
 import type { DropdownStatusMap } from '../types'
+import type { UseSystemOptionDeps } from './types'
 import {
   appIsUndoOptionVisibleKey,
   appIsORConjunctionOptionVisibleKey,
 } from '../injectionKeys'
 
-export default function useSystemOption(dep: Record<string, any>) {
+export default function useSystemOption(dep: UseSystemOptionDeps) {
   // ============== DATA ================
 
   const tagsGroupByTitle = dep.tagsGroupByTitle

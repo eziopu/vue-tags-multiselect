@@ -57,12 +57,10 @@ const props = defineProps({
   },
 })
 
-const propsRaw = props as Record<string, unknown>
-
-const { deleteTag } = useDelete(propsRaw)
-const { elInput, inputValue, inputWidth, isInputValueRepeat, nextWillDelete, valueRepeatFlashing, elInputFocus, elInputBlur, blur } = useInput(propsRaw, { deleteTag })
-const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByinput, editMyself, keydownHorizontalLock, handleClick } = useValue(propsRaw, { elInput, inputValue })
-const { handleKeyup } = useKeyboard(propsRaw, { elInput, inputValue, nextWillDelete, keydownHorizontalLock, editByinput, deleteTag, valueRepeatFlashing })
+const { deleteTag } = useDelete(props)
+const { elInput, inputValue, inputWidth, isInputValueRepeat, nextWillDelete, valueRepeatFlashing, elInputFocus, elInputBlur, blur } = useInput(props, { deleteTag })
+const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByinput, editMyself, keydownHorizontalLock, handleClick } = useValue(props, { elInput, inputValue })
+const { handleKeyup } = useKeyboard(props, { elInput, inputValue, nextWillDelete, keydownHorizontalLock, editByinput, deleteTag, valueRepeatFlashing })
 
 const diplayElm = () => {
   const tag = props.tag
