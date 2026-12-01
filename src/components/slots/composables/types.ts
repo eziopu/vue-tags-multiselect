@@ -7,7 +7,7 @@ export interface UseSearchDeps {
 export interface UseOptionDeps {
   isCanSearch: ComputedRef<boolean>
   isSearchable: ComputedRef<boolean>
-  handleClick: (event?: Event) => void
+  selectOption: (event?: Event) => void
 }
 
 export interface UseRegistrationDeps {

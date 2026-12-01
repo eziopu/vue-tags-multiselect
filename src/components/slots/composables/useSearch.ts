@@ -6,6 +6,7 @@ import {
   dropdownPropsKey,
 } from "../../../injectionKeys";
 
+import escapeRegExp from "../../../utils/escapeRegExp";
 import { defaultDropdownProps } from "../models";
 import type { VOptionPropsType } from "../../../types";
 import type { UseSearchDeps } from "./types";
@@ -41,7 +42,8 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
       return false;
     }
 
-    const regex = new RegExp(appElInputValue.value, "i");
+    // 輸入當字面文字比對，不當正則（輸入 "(" 之類的字元原本會丟 SyntaxError）
+    const regex = new RegExp(escapeRegExp(appElInputValue.value), "i");
     const searchValue = String(value).search(regex);
     const searchInnerHTML =
       strippedInnerHTML.value == "null"

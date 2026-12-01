@@ -6,6 +6,7 @@ import type { VOptionPropsType } from "../../../types";
 import clearHTML from "../../../utils/clearHTML";
 
 import {
+  appPropsKey,
   appEditTagIndexKey,
   appUpdateTagKey,
   appReFocusKey,
@@ -31,6 +32,7 @@ export default function useSetTag(
 
   // ============== INJECTs ================
 
+  const appProps = inject(appPropsKey)!;
   const appEditTagIndex = inject(appEditTagIndexKey)!;
   const appUpdateTag = inject(appUpdateTagKey)!;
   const appReFocus = inject(appReFocusKey)!;
@@ -45,6 +47,13 @@ export default function useSetTag(
   const dropdownGetTitleInnerHTML = inject(dropdownGetTitleInnerHTMLKey, computed((): string | null => ""));
 
   // ============== COMPUTED ==============
+
+  const isDisabled = computed(() => {
+    if (dropdownProps.disabled == true) {
+      return true;
+    }
+    return props.disabled || appProps.disabled;
+  });
 
   const innerHTML = computed(() => {
     if (elOption.value == null) {
@@ -71,9 +80,9 @@ export default function useSetTag(
     return result;
   });
 
-  // TODO(v2): 原本這裡有 `if (isDisabled) return`，但 v-option.vue 傳入的 dep 是 `{}`，
-  // 檢查從未生效；disabled option 目前只靠 CSS pointer-events 擋滑鼠，鍵盤 Enter 仍會觸發。
-  const handleClick = (event?: Event) => {
+  // 程式觸發的選取（selected prop、pushTag()、custom 值對應到 option）不檢查 disabled，
+  // 語意同 HTML 的 <option disabled selected>：已選取、但使用者不能操作
+  const selectOption = (event?: Event) => {
     emit('click', event);
 
     if (!props.title && props.value == "") {
@@ -97,26 +106,34 @@ export default function useSetTag(
     appReFocus();
   };
 
+  // 使用者操作（滑鼠點擊、鍵盤 Enter 會呼叫 option.click()）才擋 disabled
+  const handleClick = (event?: Event) => {
+    if (isDisabled.value) return;
+    selectOption(event);
+  };
+
   watch(appCallOptionSetTag, (value) => {
     if (
       props.title == false &&
       value.key == dropdownProps.value &&
       value.value == props.value
     ) {
-      handleClick();
+      selectOption();
       appCallOptionSetTagFinish();
     } else if (
       props.title == true &&
       value.key == dropdownProps.value &&
       value.valueIsCustome == true
     ) {
-      handleClick();
+      selectOption();
       appCallOptionSetTagFinish();
     }
   });
 
   return {
     elOption,
+    isDisabled,
+    selectOption,
     innerHTML,
     handleClick,
   };

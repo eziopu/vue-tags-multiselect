@@ -227,10 +227,12 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
             isExecuted = true
           }
 
-          // TODO(v2): 原條件 `(props.conjunction != 'OR' || props.conjunction != 'AND')` 恆為 true，
-          // 導致 props.conjunction 固定為 'OR' 時按 Backspace 也會清掉 conjunction。
-          // 推測本意是 `&&`（只清使用者透過系統 option 選的 OR）；此處先保留原行為。
-          if (conjunction.value == 'OR') {
+          // 只清掉使用者透過系統 option 選的 OR；props 固定的 OR／AND 不受 Backspace 影響
+          if (
+            conjunction.value == 'OR' &&
+            props.conjunction != 'OR' &&
+            props.conjunction != 'AND'
+          ) {
             log(`clear conjunction`)
             conjunction.value = ''
             throw ''

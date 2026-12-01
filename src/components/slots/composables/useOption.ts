@@ -1,7 +1,6 @@
 import { ref, watch, computed, inject, onMounted } from "vue";
 
 import {
-  appPropsKey,
   appTagsKey,
   appEditTagIndexKey,
   appStashTagKey,
@@ -23,7 +22,6 @@ import type { UseOptionDeps } from "./types";
 export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOptionDeps) {
   // ============== INJECTs ================
 
-  const appProps = inject(appPropsKey)!;
   const appTags = inject(appTagsKey)!;
   const appEditTagIndex = inject(appEditTagIndexKey)!;
   const appStashTag = inject(appStashTagKey)!;
@@ -41,13 +39,6 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
   // ============== COMPUTED ==============
 
   const { isCanSearch, isSearchable } = dep;
-
-  const isDisabled = computed(() => {
-    if (dropdownProps.disabled == true) {
-      return true;
-    }
-    return props.disabled || appProps.disabled;
-  });
 
   const isSelected = computed(() => {
     return appTags.find((tag) => {
@@ -128,7 +119,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
 
   // ============== Init to selected ====================
 
-  const { handleClick } = dep;
+  const { selectOption } = dep;
 
   const log = inject(logKey)!;
   const log2 = inject(log2Key)!;
@@ -137,7 +128,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
       log(`option(key:${dropdownProps.value}, value:${props.value})`);
       log2(`props.selected is true`);
       log2(`the tag will be automatically generated`);
-      handleClick();
+      selectOption();
     }
   });
 
@@ -150,7 +141,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
       appRequestOptionClick,
       (value) => {
         if (value.key == dropdownProps.value && value.value == props.value) {
-          handleClick();
+          selectOption();
           appRequestOptionClickInit();
         }
       },
@@ -160,7 +151,6 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
 
   return {
     props,
-    isDisabled,
     isSelected,
     isHover,
     isHidden,
