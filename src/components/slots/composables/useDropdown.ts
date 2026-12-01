@@ -197,7 +197,10 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       status.isAllOptionSelected = isAllOptionSelected.value;
       status.isHidden = isHidden.value;
       status.isDown = isDown.value;
-      status.values = Object.keys(optionStatus);
+      // optionStatus 的 key 是「value_innerHTML」註冊名稱，這裡要的是 option 本身的 value
+      status.values = Object.values(optionStatus)
+        .filter((option) => !option.isTitle)
+        .map((option) => option.value);
     });
 
     onBeforeUnmount(() => {

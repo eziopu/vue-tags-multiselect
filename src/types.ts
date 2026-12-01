@@ -58,12 +58,15 @@ export interface DropdownStatusEntry {
   isAllOptionSelected: boolean
   isDown: boolean
   isHidden?: boolean
+  /** 這個 dropdown 底下（非標題）option 的 value */
   values: string[]
 }
 
 export type DropdownStatusMap = Record<string, DropdownStatusEntry>
 
 export interface OptionStatusEntry {
+  /** option 的 value；標題 option 為所屬 dropdown 的 value */
+  value: string
   isTitle: boolean
   isHidden: boolean
   isSelected: boolean

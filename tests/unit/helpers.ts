@@ -2,7 +2,7 @@ import { defineComponent, ref } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import { vTagsMultiselect, vTagDropdown, vTagOption } from '@/index'
-import type { AppProps } from '@/types'
+import type { AppProps, TagModel } from '@/types'
 
 /**
  * 以 template 字串組出 <v-tags-multiselect> 的 default slot（dropdown／option），掛到 document.body。
@@ -53,6 +53,12 @@ export class MultiselectDriver {
   /** 系統 option（Undo／OR）的點擊事件綁在內層 div，點外層的 .v-option 不會觸發 */
   async clickSystemOption(kind: 'undo' | 'conjunction') {
     await this.wrapper.find(`.v-option.${kind} > div`).trigger('click')
+    await flushPromises()
+  }
+
+  /** 呼叫主元件 expose 的 pushTag() */
+  async pushTag(tag: Partial<TagModel>) {
+    ;(this.app.vm as unknown as { pushTag: (tag: Partial<TagModel>) => void }).pushTag(tag)
     await flushPromises()
   }
 

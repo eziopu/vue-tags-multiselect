@@ -100,3 +100,22 @@ describe('搜尋輸入特殊字元', () => {
     expect(ms.isHidden('abc')).toBe(true)
   })
 })
+
+describe('pushTag() 比對既有 option', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw"><b>Taiwan</b></v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('key 與 value 都對到既有 option 時，tag 使用該 option 的 HTML', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.pushTag({ key: 'country', value: 'tw' })
+
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag').html()).toContain('<b>Taiwan</b>')
+  })
+})
