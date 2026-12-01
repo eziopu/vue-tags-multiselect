@@ -27,7 +27,7 @@ export default defineConfig({
       name: 'vue-tags-multiselect',
       fileName: 'vue-tags-multiselect',
     },
-    rollupOptions: {
+    rolldownOptions: {
       external: ['vue'],
       output: {
         exports: 'named',

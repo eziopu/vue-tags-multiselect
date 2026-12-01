@@ -21,9 +21,10 @@ export default defineConfig({
   },
   build: {
     outDir: '../docs',
-    rollupOptions: {
+    rolldownOptions: {
       input: {
-        app: 'demo/index.html',
+        // 用絕對路徑：dev 的依賴掃描以 root（demo/）為基準、build 以 cwd 為基準，相對路徑兩邊會不一致
+        app: fileURLToPath(new URL('./index.html', import.meta.url)),
       },
     },
   },
