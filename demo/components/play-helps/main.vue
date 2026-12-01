@@ -55,6 +55,7 @@
         :deleteIcon="attributes.deleteIcon.value"
         :conjunction="attributes.conjunction.value"
         :tagPosition="attributes.tagPosition.value"
+        :groupByKey="attributes.groupByKey.value"
         :placeholder="attributes.placeholder.value"
         :placeholders="
           Object.fromEntries(
@@ -250,7 +251,7 @@ export default {
       },
 
       isFetchDatas: false,
-      result: {},
+      result: [],
       height1: undefined,
       height2: undefined,
       // select name fetch logic
@@ -273,6 +274,14 @@ export default {
     }
   },
   computed: {
+    // v-model 預設是 tag 陣列，開啟 groupByKey 時是 { key: values[] }；比對資料表統一用分組格式
+    groupedResult() {
+      if (!Array.isArray(this.result)) return this.result
+      return this.result.reduce((group, tag) => {
+        ;(group[tag.key] ??= []).push(tag.value)
+        return group
+      }, {})
+    },
     tableDatas() {
       try {
         if (Object.keys(this.result).length == 0) throw 'no result'
@@ -341,7 +350,7 @@ export default {
     },
     comparator(data = {}) {
       // data = { country: "Māre", height: 15, ... }
-      // result = { "country": [ "Māre" ] }
+      // groupedResult = { "country": [ "Māre" ] }
       try {
         const booleans = [] // length == Object.keys(data).length
         Object.keys(data).forEach((keyName) => {
@@ -350,7 +359,7 @@ export default {
             value = value == '' ? 'no' : 'yes'
           }
           let result = false
-          const resultValues = this.result[keyName] // ["Māre", "Eldia"] or ["0~60"] or ["yes"]
+          const resultValues = this.groupedResult[keyName] // ["Māre", "Eldia"] or ["0~60"] or ["yes"]
           if (resultValues == undefined) {
             booleans.push(true)
           } else {

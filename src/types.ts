@@ -60,6 +60,11 @@ export interface DropdownStatusEntry {
   isHidden?: boolean
   /** 這個 dropdown 底下（非標題）option 的 value */
   values: string[]
+  /** 以下供外部設定 v-model 時組出與點選相同的 tag */
+  titleElm: string | null
+  classList: string[]
+  custom: boolean
+  options: Record<string, { valueElm: string | null; displayValue: boolean }>
 }
 
 export type DropdownStatusMap = Record<string, DropdownStatusEntry>
@@ -67,6 +72,9 @@ export type DropdownStatusMap = Record<string, DropdownStatusEntry>
 export interface OptionStatusEntry {
   /** option 的 value；標題 option 為所屬 dropdown 的 value */
   value: string
+  /** option 的 innerHTML（tag 顯示用） */
+  valueElm: string | null
+  displayValue: boolean
   isTitle: boolean
   isHidden: boolean
   isSelected: boolean
@@ -79,6 +87,23 @@ export interface RequestOptionClick {
   key: string
   value: string
 }
+
+// ====== v-model ======
+
+/** v-model 的一筆 tag（2.0 預設格式） */
+export interface TagToken {
+  /** null = 從輸入框直接建立、不屬於任何 dropdown */
+  key: string | null
+  operator: string
+  value: string
+  /** 使用者自行輸入的值（不是既有 option） */
+  custom?: boolean
+}
+
+/** `groupByKey` 開啟時的 v-model 格式（1.x 格式），無法得知 tag 順序 */
+export type GroupedModelValue = Record<string, (string | null)[]>
+
+export type ModelValue = TagToken[] | GroupedModelValue
 
 // ====== Processed Options ======
 
@@ -135,6 +160,8 @@ export interface DropdownInputObject {
 // ====== Component Props (for provide/inject) ======
 
 export interface AppProps {
+  modelValue?: ModelValue
+  groupByKey: boolean
   disabled: boolean
   loading: boolean
   dropdownLoading: boolean
@@ -200,7 +227,7 @@ export interface TagValueComponentProp {
 // ====== Emits ======
 
 export type VTagsMultiselectEmits = {
-  'update:modelValue': [value: Record<string, (string | null)[]>]
+  'update:modelValue': [value: ModelValue]
   focus: []
   blur: []
   clear: []

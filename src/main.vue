@@ -181,11 +181,12 @@ import VTagOption from './components/slots/v-option.vue'
 
 // composables
 import type { PropType } from 'vue'
-import type { PlaceholdersModel, OptionsInput, VTagsMultiselectEmits } from './types'
+import type { PlaceholdersModel, OptionsInput, ModelValue, VTagsMultiselectEmits } from './types'
 import useLog from './composables/useLog'
 import useProcessOptions from './composables/useProcessOptions'
 import usePreprocessedData from './composables/usePreprocessedData'
 import useTag from './composables/useTag'
+import useModelValue from './composables/useModelValue'
 import useElInput from './composables/useElInput'
 import useApp from './composables/useApp'
 import useElDropdown from './composables/useElDropdown'
@@ -199,6 +200,8 @@ import useClearable from './composables/useClearable'
 defineOptions({ name: 'v-tags-multiselect' })
 
 const props = defineProps({
+  modelValue: { type: [Array, Object] as PropType<ModelValue>, default: undefined },
+  groupByKey: { type: Boolean as PropType<boolean>, default: false },
   disabled: { type: Boolean as PropType<boolean>, default: false },
   loading: { type: Boolean as PropType<boolean>, default: false },
   dropdownLoading: { type: Boolean as PropType<boolean>, default: false },
@@ -228,6 +231,8 @@ const { dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isPassTagInp
 const { processedOptions } = useProcessOptions(props, { log })
 
 const { tags, stashTag, isEditMode, editTagIndex, tagsGroupByKey, tagsGroupByTitle, updateTag, deleteTags, setStashTag, setTagToTags, isDuplicateTag } = useTag(emit, { log, log2, log3 })
+
+useModelValue(props, emit, { tags, tagsGroupByKey, setTagToTags, editTagIndex, dropdownStatus, log })
 
 const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, { tags, stashTag, appIsLock, appIsFinish, isAllDropdownIsDown })
 

@@ -23,6 +23,10 @@ export type UseProcessOptionsDeps = Pick<LogApi, 'log'>
 
 export type UseTagDeps = Pick<LogApi, 'log' | 'log2' | 'log3'>
 
+export type UseModelValueDeps = Pick<TagApi, 'tags' | 'tagsGroupByKey' | 'setTagToTags' | 'editTagIndex'> &
+  Pick<PreprocessedApi, 'dropdownStatus'> &
+  Pick<LogApi, 'log'>
+
 export type UseElInputDeps = Pick<TagApi, 'tags' | 'stashTag'> &
   Pick<PreprocessedApi, 'appIsLock' | 'appIsFinish' | 'isAllDropdownIsDown'>
 

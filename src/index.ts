@@ -17,6 +17,9 @@ export type {
   ProcessedDropdown,
   ProcessedOption,
   OptionsInput,
+  TagToken,
+  ModelValue,
+  GroupedModelValue,
   VTagsMultiselectEmits,
 } from './types'
 

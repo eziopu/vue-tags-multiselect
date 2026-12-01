@@ -15,10 +15,12 @@
   },
   "attributes": {
     "app": {
-      "v-model": "Binding value",
+      "v-model": "Binding value: a tag array in selection order, each tag is {'{'} key, operator, value {'}'}",
       "disabled": "Whether the component is disabled",
       "loading": "Whether the component is loading",
       "debugLog": "Whether to display console.log in the browser's developer tools",
+      "groupByKey": "Output v-model in the 1.x format {'{'} key: values[] {'}'}",
+      "groupByKey__notice": "This format cannot tell the order of the tags",
       "dropdownLoading": "Whether the dropdown is loading",
       "search": "Filter options by input value",
       "create": "Allow creating tags from input value",
@@ -269,6 +271,38 @@
           "second": {
             "title": "Second Layer Object Parameters",
             "main": "Similar to <code class='tag'>&lt;v-tag-option&gt;</code>, but with an additional 'element' field"
+          }
+        }
+      },
+      "vModel": {
+        "output": {
+          "title": "Output",
+          "mains": {
+            "1": "v-model is a tag array in selection order; each tag is <code class='tag'>{'{'} key, operator, value {'}'}</code>",
+            "2": "Values typed by the user (custom dropdown, or a tag created from the input) also carry <code class='tag'>custom: true</code>",
+            "3": "A tag created directly from the input has no dropdown, so its key is <code class='tag'>null</code>"
+          }
+        },
+        "twoWay": {
+          "title": "Two-way binding",
+          "mains": {
+            "1": "Changing v-model from outside updates the tags; each tag is rendered with the HTML of its matching option",
+            "2": "When no option matches: a dropdown with <code class='tag'>custom</code> keeps the value as plain text, otherwise the value is dropped (turn on <code class='tag'>debugLog</code> to see the warning)",
+            "3": "The <code class='tag'>{'{'} key: values[] {'}'}</code> format of groupByKey is accepted too"
+          },
+          "buttons": {
+            "options": "Set existing options",
+            "custom": "Set a value not in the options (custom dropdown)",
+            "invalid": "Set a value not in the options (non-custom dropdown)",
+            "clear": "Clear"
+          }
+        },
+        "groupByKey": {
+          "title": "groupByKey",
+          "mains": {
+            "1": "With <code class='tag'>groupByKey</code>, v-model uses the 1.x format <code class='tag'>{'{'} key: values[] {'}'}</code>, which makes upgrading from 1.x easier",
+            "2": "Note: this format cannot tell the order of the tags. Values of the same key are grouped together, and the order between different keys is lost",
+            "3": "Select in the same order on both sides and compare the outputs"
           }
         }
       }

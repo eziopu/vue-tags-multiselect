@@ -21,9 +21,9 @@ import ALineCode from './tools/a-line-code.vue'
       </div>
 
       <div>
-        result is object array
+        result is tag array
         <br />
-        <pre><code>{ country: [...], ...}</code></pre>
+        <pre><code>[{ key: "country", operator: "=", value: ... }, ...]</code></pre>
       </div>
     </div>
   </div>

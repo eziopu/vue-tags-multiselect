@@ -54,6 +54,8 @@ export default function useRegistration(props: Readonly<VOptionPropsType>, dep: 
 
     dropdownOptionStatus[registrationName] = {
       value,
+      valueElm: getInnerHTML(),
+      displayValue: props.displayValue,
       isTitle: props.title,
       isHidden: false,
       isSelected: false,

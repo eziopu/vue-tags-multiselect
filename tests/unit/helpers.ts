@@ -2,17 +2,21 @@ import { defineComponent, ref } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import { vTagsMultiselect, vTagDropdown, vTagOption } from '@/index'
-import type { AppProps, TagModel } from '@/types'
+import type { AppProps, ModelValue, TagModel } from '@/types'
 
 /**
  * 以 template 字串組出 <v-tags-multiselect> 的 default slot（dropdown／option），掛到 document.body。
  * 掛到 body 才有真實的 focus／document.activeElement，主元件的 blur 判斷依賴它們。
  */
-export function mountMultiselect(slot: string, props: Partial<AppProps> = {}) {
+export function mountMultiselect(
+  slot: string,
+  props: Partial<AppProps> = {},
+  options: { model?: ModelValue } = {}
+) {
   const Harness = defineComponent({
     components: { vTagsMultiselect, vTagDropdown, vTagOption },
     setup() {
-      return { model: ref({}), appProps: props }
+      return { model: ref<ModelValue | undefined>(options.model), appProps: props }
     },
     template: `<v-tags-multiselect v-bind="appProps" v-model="model">${slot}</v-tags-multiselect>`,
   })
@@ -86,6 +90,17 @@ export class MultiselectDriver {
   stash() {
     const el = this.wrapper.find('.v-tags-multiselect__main--stashTag')
     return el.exists() ? el.text().trim() : null
+  }
+
+  /** 父層目前持有的 v-model 值 */
+  get model(): ModelValue | undefined {
+    return (this.wrapper.vm as unknown as { model: ModelValue | undefined }).model
+  }
+
+  /** 模擬父層從外部改 v-model */
+  async setModel(value: ModelValue) {
+    ;(this.wrapper.vm as unknown as { model: ModelValue | undefined }).model = value
+    await flushPromises()
   }
 
   lastModel() {

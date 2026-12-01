@@ -22,7 +22,7 @@ describe('v-tags-multiselect 基本行為', () => {
     expect(ms.tags()).toEqual([])
   })
 
-  it('選完標題再選值，產生 tag 並 emit update:modelValue', async () => {
+  it('選完標題再選值，產生 tag 並以 tag 陣列 emit update:modelValue', async () => {
     ms = mountMultiselect(COUNTRY)
     await ms.focus()
     await ms.clickOption('Country')
@@ -30,7 +30,7 @@ describe('v-tags-multiselect 基本行為', () => {
 
     expect(ms.tags()).toEqual(['Country Taiwan'])
     expect(ms.stash()).toBeNull()
-    expect(ms.lastModel()).toEqual({ country: ['tw'] })
+    expect(ms.lastModel()).toEqual([{ key: 'country', operator: '=', value: 'tw' }])
   })
 
   it('tag 顯示的是 option 的 HTML 內容', async () => {
@@ -50,7 +50,7 @@ describe('v-tags-multiselect 基本行為', () => {
     await ms.press('Backspace')
 
     expect(ms.tags()).toEqual([])
-    expect(ms.lastModel()).toEqual({})
+    expect(ms.lastModel()).toEqual([])
   })
 
   it('暫存 tag 存在時按 Backspace 只清掉暫存、不刪已完成的 tag', async () => {
@@ -71,6 +71,6 @@ describe('v-tags-multiselect 基本行為', () => {
     await ms.clickOption('Country')
     await ms.clickOption('Taiwan')
 
-    expect(ms.lastModel()).toEqual({ country: ['Taiwan'] })
+    expect(ms.lastModel()).toEqual([{ key: 'country', operator: '=', value: 'Taiwan' }])
   })
 })

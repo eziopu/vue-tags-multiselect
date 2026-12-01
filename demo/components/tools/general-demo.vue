@@ -25,6 +25,7 @@
         :search="appAttributes.search"
         :transition="appAttributes.transition"
         :tagPosition="appAttributes.tagPosition"
+        :groupByKey="appAttributes.groupByKey"
         :create="appAttributes.create"
         :clearable="appAttributes.clearable"
         :merge="appAttributes.merge"
@@ -222,7 +223,7 @@ export default {
     return {
       search: 'true',
       showCode: false,
-      v_model: {}
+      v_model: []
     }
   },
   emits: [

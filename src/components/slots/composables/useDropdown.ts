@@ -190,6 +190,10 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       isAllOptionSelected: false,
       isDown: false,
       values: [],
+      titleElm: null,
+      classList: [],
+      custom: props.custom,
+      options: {},
     };
 
     watchEffect(() => {
@@ -198,9 +202,14 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       status.isHidden = isHidden.value;
       status.isDown = isDown.value;
       // optionStatus 的 key 是「value_innerHTML」註冊名稱，這裡要的是 option 本身的 value
-      status.values = Object.values(optionStatus)
-        .filter((option) => !option.isTitle)
-        .map((option) => option.value);
+      const options = Object.values(optionStatus).filter((option) => !option.isTitle);
+      status.values = options.map((option) => option.value);
+      status.titleElm = getTitleInnerHTML.value;
+      status.classList = classList.value;
+      status.custom = props.custom;
+      status.options = Object.fromEntries(
+        options.map((option) => [option.value, { valueElm: option.valueElm, displayValue: option.displayValue }])
+      );
     });
 
     onBeforeUnmount(() => {

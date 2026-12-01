@@ -43,7 +43,7 @@ export default {
   name: "app-basic",
   data() {
     return {
-      result: {},
+      result: [],
       show_code: false,
     }
   }

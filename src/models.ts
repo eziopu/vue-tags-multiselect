@@ -7,6 +7,9 @@ import type {
   TagsGroupByKeyValueModel,
 } from './types'
 
+/** 預設運算子「等於」；dropdown 沒有設定運算子時一律使用 */
+export const DEFAULT_OPERATOR = '='
+
 const defaultNumber = (input: unknown): number => {
   if (typeof input == 'number') {
     return input

@@ -83,10 +83,6 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     }, {})
   })
 
-  watch(tagsGroupByKey, (value) => {
-    emit('update:modelValue', value)
-  })
-
   // ============== METHODS ==============
 
   const log = dep.log

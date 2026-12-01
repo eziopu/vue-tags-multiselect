@@ -66,7 +66,7 @@ describe('disabled option', () => {
     `)
     await ms.focus()
 
-    expect(ms.lastModel()).toEqual({ country: ['jp'] })
+    expect(ms.lastModel()).toEqual([{ key: 'country', operator: '=', value: 'jp' }])
   })
 })
 
