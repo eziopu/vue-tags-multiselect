@@ -1,0 +1,97 @@
+import { defineComponent, ref } from 'vue'
+import { mount, flushPromises } from '@vue/test-utils'
+import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
+import { vTagsMultiselect, vTagDropdown, vTagOption } from '@/index'
+import type { AppProps } from '@/types'
+
+/**
+ * 以 template 字串組出 <v-tags-multiselect> 的 default slot（dropdown／option），掛到 document.body。
+ * 掛到 body 才有真實的 focus／document.activeElement，主元件的 blur 判斷依賴它們。
+ */
+export function mountMultiselect(slot: string, props: Partial<AppProps> = {}) {
+  const Harness = defineComponent({
+    components: { vTagsMultiselect, vTagDropdown, vTagOption },
+    setup() {
+      return { model: ref({}), appProps: props }
+    },
+    template: `<v-tags-multiselect v-bind="appProps" v-model="model">${slot}</v-tags-multiselect>`,
+  })
+
+  const wrapper = mount(Harness, { attachTo: document.body })
+  return new MultiselectDriver(wrapper)
+}
+
+/** 包裝常用操作，讓測試讀起來像使用者步驟 */
+export class MultiselectDriver {
+  constructor(readonly wrapper: VueWrapper) {}
+
+  get app() {
+    return this.wrapper.findComponent(vTagsMultiselect)
+  }
+
+  get input(): DOMWrapper<HTMLInputElement> {
+    return this.wrapper.find<HTMLInputElement>('.v-tags-multiselect input[type=search]')
+  }
+
+  async focus() {
+    this.input.element.focus()
+    await flushPromises()
+  }
+
+  /** 依文字找 option（含 hidden），找不到直接丟錯，避免測試靜默通過 */
+  option(text: string) {
+    const found = this.wrapper.findAll('.v-option').find((o) => o.text() === text)
+    if (!found) throw new Error(`找不到文字為「${text}」的 option`)
+    return found
+  }
+
+  async clickOption(text: string) {
+    await this.option(text).trigger('click')
+    await flushPromises()
+  }
+
+  /** 系統 option（Undo／OR）的點擊事件綁在內層 div，點外層的 .v-option 不會觸發 */
+  async clickSystemOption(kind: 'undo' | 'conjunction') {
+    await this.wrapper.find(`.v-option.${kind} > div`).trigger('click')
+    await flushPromises()
+  }
+
+  async press(key: string) {
+    await this.wrapper.find('.v-tags-multiselect').trigger('keydown', { key })
+    await flushPromises()
+  }
+
+  async type(text: string) {
+    await this.input.setValue(text)
+    await flushPromises()
+  }
+
+  /** 已完成的 tag（不含暫存中的 stash tag），格式為「標題 值1 值2」 */
+  tags() {
+    return this.wrapper.findAll('.v-tags-multiselect__tags .v-tag').map((t) =>
+      [t.find('.v-tag__title'), ...t.findAll('.v-tag__value--content')]
+        .filter((part) => part.exists())
+        .map((part) => part.text().trim())
+        .join(' ')
+    )
+  }
+
+  /** 目前暫存中（已選標題、尚未選值）的 tag 文字 */
+  stash() {
+    const el = this.wrapper.find('.v-tags-multiselect__main--stashTag')
+    return el.exists() ? el.text().trim() : null
+  }
+
+  lastModel() {
+    const emitted = this.app.emitted('update:modelValue')
+    return emitted ? emitted[emitted.length - 1][0] : undefined
+  }
+
+  isHidden(text: string) {
+    return this.option(text).classes().includes('hidden')
+  }
+
+  unmount() {
+    this.wrapper.unmount()
+  }
+}
