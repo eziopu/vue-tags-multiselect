@@ -49,6 +49,12 @@ html.dark-theme {
         background-color: black;
         color: #999;
       }
+
+      // 與淺色模式同樣的層次：標題最深、運算子居中、值最淺
+      .v-tag__operator {
+        background-color: #121212;
+        color: #e0e0e0;
+      }
     }
   }
 }

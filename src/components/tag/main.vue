@@ -177,8 +177,9 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
     border-radius: inherit;
   }
 
+  // 文字色跟著 tag（用 initial 會在深色 color-scheme 下變成白字配淺底）
   .v-tag__operator {
-    color: initial;
+    color: inherit;
     background-color: #e4e4e4;
     font-weight: bold;
   }
