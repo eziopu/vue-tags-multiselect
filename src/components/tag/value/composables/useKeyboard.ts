@@ -16,7 +16,6 @@ import {
 import type { TagValueProps, UseKeyboardDeps } from "./types";
 
 export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyboardDeps) {
-  const tag = props.tag;
   // ============== REF ================
 
   const elInput = dep.elInput;
@@ -114,7 +113,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
           }
           if (appKeydown.verticalIndex == -1) {
             // dep.checkInputValueIsRepeat();
-            if (appIsOnlyOneTheTag(tag.key, inputValue.value, tag.operator) == false) {
+            if (appIsOnlyOneTheTag(props.tag.key, inputValue.value, props.tag.operator) == false) {
               log(`tag value is duplicated`);
               throw "duplicate";
             }
@@ -130,8 +129,8 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
           appReFocus();
           throw "nothing";
         } catch (msg) {
-          if (msg == "haveSameOptionValue" && tag.key != null) {
-            appRequestOptionClick.key = tag.key;
+          if (msg == "haveSameOptionValue" && props.tag.key != null) {
+            appRequestOptionClick.key = props.tag.key;
             appRequestOptionClick.value = inputValue.value;
           }
           if (msg == "duplicate") {
@@ -194,8 +193,8 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
 
   const appDropdownStatus = inject(appDropdownStatusKey)!;
   const isHaveSameOptionValue = (value: string): boolean => {
-    if (tag.key == null) return false;
-    const values = appDropdownStatus[tag.key].values;
+    if (props.tag.key == null) return false;
+    const values = appDropdownStatus[props.tag.key].values;
     return values.includes(value);
   };
 

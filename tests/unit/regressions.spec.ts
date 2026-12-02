@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 describe('conjunction 與 Backspace', () => {
@@ -137,5 +138,156 @@ describe('卸載後的計時器', () => {
 
     // 失焦判斷的延遲是 200ms（APP_INPUT_BLUR）
     expect(() => vi.advanceTimersByTime(300)).not.toThrow()
+  })
+})
+
+describe('就地編輯 tag 的值', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="age" custom>
+      <v-tag-option title>Age</v-tag-option>
+      <v-tag-option value="18">18</v-tag-option>
+      <v-tag-option value="30">30</v-tag-option>
+      <v-tag-option value="60">60</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+  /** 點 tag 的值進入編輯；已在編輯中時輸入框是顯示的，瀏覽器點下去焦點會直接落在它身上 */
+  const openEdit = async (tagIndex: number) => {
+    const value = ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[tagIndex]
+    await value.trigger('click')
+    await sleep(100)
+    const input = value.find<HTMLInputElement>('.v-tag__value--input')
+    if (input.exists() && input.element.style.display !== 'none') {
+      input.element.focus()
+    }
+    return input
+  }
+
+  /** 進入編輯後從下拉選單挑一個值；比照瀏覽器，按下 option 時焦點先移到 option（輸入框失焦）才 click */
+  const editValue = async (tagIndex: number, value: string) => {
+    await openEdit(tagIndex)
+    ;(ms.option(value).element as HTMLElement).focus()
+    await ms.clickOption(value)
+  }
+
+  it('merge 開啟時（預設），改過值之後再編輯，輸入框顯示的是目前的值', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.clickOption('18')
+    await editValue(0, '30')
+    const input = await openEdit(0)
+
+    expect(input.element.value).toBe('30')
+  })
+
+  it('刪掉前面的 tag 後，編輯後面的 tag 改的是它自己', async () => {
+    ms = mountMultiselect(SLOT, { merge: false })
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.clickOption('Age')
+    await ms.clickOption('18')
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon').trigger('click')
+    await flushPromises()
+    await editValue(0, '30')
+
+    expect(ms.tags()).toEqual(['Age 30'])
+    expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '30' }])
+  })
+})
+
+describe('就地編輯 custom 值：用輸入框改寫', () => {
+  const SLOT = `
+    <v-tag-dropdown value="age" custom>
+      <v-tag-option title>Age</v-tag-option>
+      <v-tag-option value="18"><b>18</b></v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('改成別的值是純文字，改回原本的值會還原 option 的 HTML', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.clickOption('18')
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+
+    await input.setValue('20')
+    await flushPromises()
+    expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '20', custom: true }])
+
+    await input.setValue('18')
+    await flushPromises()
+    expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '18' }])
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value--content').html()).toContain('<b>18</b>')
+  })
+})
+
+describe('conjunction AND：用過的 key 就算選完', () => {
+  const COUNTRY = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('有多個運算子的 dropdown 用過之後，全部選完時 placeholder 顯示 Selected End.', async () => {
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="age" :operators="['=', '>']">
+         <v-tag-option title>Age</v-tag-option>
+         <v-tag-option value="18">18</v-tag-option>
+       </v-tag-dropdown>${COUNTRY}`,
+      { conjunction: 'AND' }
+    )
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.clickOperator('>')
+    await ms.clickOption('18')
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    expect(ms.input.element.placeholder).toBe('Selected End.')
+  })
+
+  it('custom dropdown 用過之後也算選完，tag 的值仍可編輯', async () => {
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="age" custom>
+         <v-tag-option title>Age</v-tag-option>
+         <v-tag-option value="18">18</v-tag-option>
+       </v-tag-dropdown>${COUNTRY}`,
+      { conjunction: 'AND' }
+    )
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.clickOption('18')
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    expect(ms.input.element.placeholder).toBe('Selected End.')
+
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    await ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input').setValue('20')
+    await flushPromises()
+
+    expect(ms.model).toEqual([
+      { key: 'age', operator: '=', value: '20', custom: true },
+      { key: 'country', operator: '=', value: 'tw' },
+    ])
   })
 })

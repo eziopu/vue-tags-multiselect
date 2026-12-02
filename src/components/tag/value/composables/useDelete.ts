@@ -8,7 +8,6 @@ import {
 import type { TagValueProps } from "./types";
 
 export default function useDelete(props: Readonly<TagValueProps>) {
-  const tag = props.tag;
   // ============== INJECT ================
 
   const appDeleteTags = inject(appDeleteTagsKey)!;
@@ -25,7 +24,7 @@ export default function useDelete(props: Readonly<TagValueProps>) {
       `method available${where != "" ? ", called by " + where : ""}
       ${reason != "" ? ", " + reason : ""}`
     );
-    appDeleteTags([tag.index]);
+    appDeleteTags([props.tag.index]);
     appReFocus();
   };
 

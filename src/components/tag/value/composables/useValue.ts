@@ -14,7 +14,7 @@ import {
 import type { TagValueProps, UseValueDeps } from "./types";
 
 export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDeps) {
-  const tag = props.tag;
+  // props.tag 不能先存成變數：merge 時 tag 物件每次都是新的、tag 以位置為 key 會重用元件，存起來會讀到舊的 tag
   // ============== REF ================
 
   const elInput = dep.elInput;
@@ -52,11 +52,11 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
   });
 
   const editMyself = computed(() => {
-    return appEditTagIndex.value == tag.index;
+    return appEditTagIndex.value == props.tag.index;
   });
 
   const editByinput = computed(() => {
-    return tag.custom == true && editMyself.value == true;
+    return props.tag.custom == true && editMyself.value == true;
   });
 
   // ============== WATCH ==============
@@ -67,9 +67,9 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     if (value == false) {
       return;
     }
-    if (tag.custom == true) {
+    if (props.tag.custom == true) {
       keydownHorizontalLock.value = true;
-      inputValue.value = tag.value ?? '';
+      inputValue.value = props.tag.value ?? '';
       await nextTick();
       safeTimeout(() => {
         elInput.value!.focus();
@@ -81,7 +81,7 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
   });
 
   watch(
-    () => tag.value,
+    () => props.tag.value,
     (value: string | null) => {
       inputValue.value = value ?? '';
     },
@@ -97,9 +97,9 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     if (isEditVisible.value == false) return;
 
     if (editMyself.value == false) {
-      appEditTagIndex.value = tag.index;
+      appEditTagIndex.value = props.tag.index;
       appElInputValue.value = "";
-      appSetStashTag(tag);
+      appSetStashTag(props.tag);
       appEnable();
     }
   };

@@ -16,7 +16,6 @@ import {
 import type { TagValueProps, UseInputDeps } from "./types";
 
 export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDeps) {
-  const tag = props.tag;
 
   // ============== REF ================
 
@@ -42,22 +41,35 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   const { safeTimeout, safeClear } = useSafeTimeout();
   let timer: ReturnType<typeof setTimeout> | null = null;
   let flashTimer: ReturnType<typeof setTimeout> | null = null;
-  const orriginalTag = { ...tag };
+  // 進入編輯時的 tag；輸入回原本的值時還原它的 HTML
+  let orriginalTag = { ...props.tag };
   const appIsEnable = inject(appIsEnableKey)!;
   const appIsDuplicateTag = inject(appIsDuplicateTagKey)!;
   const appIsOnlyOneTheTag = inject(appIsOnlyOneTheTagKey)!;
   const appEditTagIndex = inject(appEditTagIndexKey)!;
 
   const editMyself = computed(() => {
-    return appEditTagIndex.value == tag.index;
+    return appEditTagIndex.value == props.tag.index;
+  });
+
+  // 要比 useValue 把 tag 的值填進輸入框更早執行，所以註冊在 inputValue 的 watch 之前
+  watch(editMyself, (value) => {
+    if (value) {
+      orriginalTag = { ...props.tag };
+    }
   });
 
   watch(inputValue, (newValue) => {
     if (
       editMyself.value == false ||
       appIsEnable.value == false ||
-      tag.custom == false
+      props.tag.custom == false
     ) {
+      return;
+    }
+    // 和 tag 目前的值相同：是 tag 被改（例如從下拉選單挑值）後同步回輸入框，不是使用者輸入，
+    // 不能再 updateTag，否則會把 option 的 HTML 蓋成純文字
+    if (newValue == props.tag.value) {
       return;
     }
 
@@ -71,7 +83,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
       newTag.valueElm = orriginalTag.valueElm;
       newTag.displayValue = orriginalTag.displayValue;
     } else {
-      if (appIsDuplicateTag(tag.key, newValue, tag.operator)) {
+      if (appIsDuplicateTag(props.tag.key, newValue, props.tag.operator)) {
         timer = safeTimeout(() => {
           valueRepeatFlashing();
         }, 500);
@@ -133,7 +145,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     if (inputValue.value == "" || inputValue.value == null) {
       deleteTag("elInputBlur", "value is empty");
     } else if (
-      appIsOnlyOneTheTag(tag.key, inputValue.value, tag.operator) == false
+      appIsOnlyOneTheTag(props.tag.key, inputValue.value, props.tag.operator) == false
     ) {
       deleteTag("elInputBlur", "value duplication");
     }

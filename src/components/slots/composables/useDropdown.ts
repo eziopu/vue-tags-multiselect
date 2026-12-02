@@ -177,15 +177,16 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   const isAnyOptionBeSearched = computed(() => optionStatusDerived.value.anySearched);
 
   const isDown = computed(() => {
-    if (isOpenEnded.value == true) {
-      return false;
-    }
-
+    // AND 模式下 key 只能用一次，custom／多運算子的 dropdown 也一樣，要先於 isOpenEnded 判斷
     if (
       appConjunction.value == "AND" &&
       appIsDuplicateTagByKey(props.value) == true
     ) {
       return true;
+    }
+
+    if (isOpenEnded.value == true) {
+      return false;
     }
 
     return isAllOptionSelected.value;
