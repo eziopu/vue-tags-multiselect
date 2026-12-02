@@ -62,14 +62,6 @@ export interface KeydownModel {
   backspaceLock: boolean
 }
 
-export interface AppCallOptionSetTag {
-  key: string | null
-  value: string | null
-  valueIsCustome: boolean
-  /** pushTag() 指定的運算子；null = 使用該 dropdown 的預設 */
-  operator: string | null
-}
-
 // ====== Dropdown Status ======
 
 export interface DropdownStatusEntry {
@@ -103,9 +95,17 @@ export interface OptionStatusEntry {
 
 export type OptionStatusMap = Record<string, OptionStatusEntry>
 
-export interface RequestOptionClick {
-  key: string
-  value: string
+// ====== Option registry ======
+
+/** 每個 `<v-tag-option>` 註冊進來的操作介面；欄位用 getter，prop 改變後讀到的也是最新值 */
+export interface OptionHandle {
+  key: () => string
+  value: () => string
+  isTitle: () => boolean
+  /** 重複而被隱藏的 option 不能用 */
+  isUsable: () => boolean
+  /** 與使用者點選相同的選取流程；operator 為 pushTag() 指定的運算子 */
+  select: (operator?: string | null) => void
 }
 
 // ====== v-model ======

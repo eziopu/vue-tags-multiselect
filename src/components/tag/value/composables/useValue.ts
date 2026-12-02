@@ -4,12 +4,10 @@ import useSafeTimeout from "../../../../composables/useSafeTimeout";
 
 import {
   appPropsKey,
-  appEnableKey,
   appIsLockKey,
-  appElInputValueKey,
   appEditTagIdKey,
   appPlaceholdersKey,
-  appSetStashTagKey,
+  appStartEditTagKey,
 } from "../../../../injectionKeys";
 import type { TagValueProps, UseValueDeps } from "./types";
 
@@ -31,9 +29,7 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
   // ============== INJECT ================
 
   const appProps = inject(appPropsKey)!;
-  const appEnable = inject(appEnableKey)!;
   const appIsLock = inject(appIsLockKey)!;
-  const appElInputValue = inject(appElInputValueKey)!;
   const appEditTagId = inject(appEditTagIdKey)!;
   const appPlaceholders = inject(appPlaceholdersKey)!;
 
@@ -90,17 +86,14 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
 
   // ============== METHODS ==============
 
-  const appSetStashTag = inject(appSetStashTagKey)!;
+  const appStartEditTag = inject(appStartEditTagKey)!;
 
   const handleClick = (event: Event) => {
     event.preventDefault();
     if (isEditVisible.value == false) return;
 
     if (editMyself.value == false) {
-      appEditTagId.value = props.tag.id;
-      appElInputValue.value = "";
-      appSetStashTag(props.tag);
-      appEnable();
+      appStartEditTag(props.tag);
     }
   };
 

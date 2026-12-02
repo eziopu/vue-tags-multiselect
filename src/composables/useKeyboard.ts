@@ -131,7 +131,10 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const init = dep.init
   const isPassTagInputBlur = dep.isPassTagInputBlur
-  const handleKeydown = async (event: KeyboardEvent): Promise<void> => {
+  /**
+   * @param options.fromTagInput tag 輸入框的游標已到頭，把左右鍵轉過來切換 tag（此時忽略 horizontalLock）
+   */
+  const handleKeydown = async (event: KeyboardEvent, options: { fromTagInput?: boolean } = {}): Promise<void> => {
     if (props.keyboard == false) {
       log(
         'method is not yet enabled because the props keyboard value is false.',
@@ -313,6 +316,9 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       case 'ArrowLeft':
       case 'ArrowRight': {
         log(`get ${event.key}`)
+        if (options.fromTagInput == true) {
+          keydown.horizontalLock = false
+        }
         // 正在編輯 tag 的輸入框、或主輸入框有字時，左右鍵用來移動游標，不切換 tag（比照 Backspace）
         if (keydown.horizontalLock == true || elInputValue.value != '') {
           break

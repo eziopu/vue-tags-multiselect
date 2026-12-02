@@ -9,6 +9,7 @@ import type useApp from './useApp'
 import type useSystemOption from './useSystemOption'
 import type useElDropdown from './useElDropdown'
 import type useExposeSetTag from './useExposeSetTag'
+import type useOptionRegistry from './useOptionRegistry'
 
 type LogApi = ReturnType<typeof useLog>
 type PreprocessedApi = ReturnType<typeof usePreprocessedData>
@@ -18,6 +19,7 @@ type AppApi = ReturnType<typeof useApp>
 type SystemOptionApi = ReturnType<typeof useSystemOption>
 type ElDropdownApi = ReturnType<typeof useElDropdown>
 type ExposeSetTagApi = ReturnType<typeof useExposeSetTag>
+type OptionRegistryApi = ReturnType<typeof useOptionRegistry>
 
 export type UseProcessOptionsDeps = Pick<LogApi, 'log'>
 
@@ -96,6 +98,7 @@ export type UseExposeSetTagDeps = Pick<PreprocessedApi, 'appIsLock' | 'dropdownS
     | 'tagsGroupByKey'
   > &
   Pick<AppApi, 'focusApp'> &
+  Pick<OptionRegistryApi, 'selectOption' | 'findTitleOption'> &
   Pick<LogApi, 'log' | 'log3'>
 
 export type UseExposeDeps = Pick<AppApi, 'init' | 'isActive'> &

@@ -570,3 +570,66 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
     expect(ms.app.emitted('remove-tag')).toEqual([[{ key: 'country', value: 'tw' }]])
   })
 })
+
+describe('src 審查：option 註冊表與子元件不直接改狀態（中優先 11）', () => {
+  const SLOT = `
+    <v-tag-dropdown value="color" custom class="palette">
+      <v-tag-option title>Color</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="name" custom>
+      <v-tag-option title>Name</v-tag-option>
+      <v-tag-option value="eren"><b>Eren</b></v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('沒先選標題就 pushTag({ key, valueElm })：valueElm 不會被丟掉', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.pushTag({ key: 'color', value: 'red', valueElm: '<span class="swatch"></span>' })
+
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .swatch').exists()).toBe(true)
+    expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'red' }])
+  })
+
+  it('pushTag() 建立的 tag 保留 dropdown 的 class', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Color')
+    await ms.pushTag({ key: 'color', value: 'red' })
+
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag').classes()).toContain('palette')
+  })
+
+  it('重複的 option 只有一個會回應 pushTag()', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>
+    `, { merge: false })
+    await ms.focus()
+    await ms.pushTag({ key: 'country', value: 'tw' })
+
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+
+  it('就地編輯 custom 值時輸入既有 option 的 value 按 Enter：改用該 option 的 HTML', async () => {
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'name', operator: '=', value: 'Levi' }] })
+    await ms.focus()
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 150))
+
+    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    input.element.focus()
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    await input.setValue('eren')
+    await input.trigger('keyup', { key: 'Enter' })
+    await flushPromises()
+
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag').html()).toContain('<b>Eren</b>')
+    expect(ms.model).toEqual([{ key: 'name', operator: '=', value: 'eren' }])
+  })
+})

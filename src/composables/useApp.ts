@@ -1,5 +1,5 @@
 import { ref, reactive, watch, computed, provide, readonly } from 'vue'
-import type { KeydownModel, AppProps, AppEmit } from '../types'
+import type { KeydownModel, AppProps, AppEmit, TagValueComponentProp } from '../types'
 import type { UseAppDeps } from './types'
 import { getKeydownModel } from '../models'
 import { APP_INPUT_BLUR } from '../timeouts'
@@ -10,6 +10,7 @@ import {
   appKeydownKey,
   appElInputValueKey,
   appIsEnableKey,
+  appStartEditTagKey,
   appIsActiveToFalseKey,
   appEnableKey,
   appReFocusKey,
@@ -96,6 +97,14 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
     isEnable.value = true
   }
 
+  // 點 tag 的值進入編輯（子元件呼叫，不直接改這些狀態）
+  const startEditTag = (tag: TagValueComponentProp): void => {
+    editTagId.value = tag.id
+    elInputValue.value = ''
+    setStashTag(tag)
+    appEnable()
+  }
+
   const focusApp = (): void => {
     if (isEnable.value == true) {
       elInput.value!.focus()
@@ -168,10 +177,11 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   provide(appPropsKey, props)
   provide(appConjunctionKey, readonly(conjunction))
 
-  provide(appKeydownKey, keydown)
-  provide(appElInputValueKey, elInputValue)
+  provide(appKeydownKey, readonly(keydown))
+  provide(appElInputValueKey, readonly(elInputValue))
 
   provide(appIsEnableKey, readonly(isEnable))
+  provide(appStartEditTagKey, startEditTag)
   provide(appIsActiveToFalseKey, () => {
     isActive.value = false
   })

@@ -7,7 +7,7 @@ import {
   appIsLockKey,
   appReFocusKey,
   appIsOnlyOneTheTagKey,
-  appRequestOptionClickKey,
+  appSelectOptionKey,
   logKey,
   appKeydownKey,
   appHandleKeydownKey,
@@ -60,7 +60,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   const appIsLock = inject(appIsLockKey)!;
   const appReFocus = inject(appReFocusKey)!;
   const appIsOnlyOneTheTag = inject(appIsOnlyOneTheTagKey)!;
-  const appRequestOptionClick = inject(appRequestOptionClickKey)!;
+  const appSelectOption = inject(appSelectOptionKey)!;
 
   const publicLog = inject(logKey)!;
   const log = (context: string, type = "info") => {
@@ -130,8 +130,8 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
           throw "nothing";
         } catch (msg) {
           if (msg == "haveSameOptionValue" && props.tag.key != null) {
-            appRequestOptionClick.key = props.tag.key;
-            appRequestOptionClick.value = inputValue.value;
+            // 請該 option 自己選取：編輯中選 option 會用 option 的 HTML 更新這個 tag
+            appSelectOption(props.tag.key, inputValue.value);
           }
           if (msg == "duplicate") {
             dep.valueRepeatFlashing();
@@ -186,8 +186,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   const handleKeydownVerticalBoundary = (event: KeyboardEvent) => {
     log(`pressing the "${event.key}" once will exit the current tag`);
     if (nextKeydownWillUseAppKeydown.value == true) {
-      appKeydown.horizontalLock = false;
-      appHandleKeydown(event);
+      appHandleKeydown(event, { fromTagInput: true });
     }
   };
 

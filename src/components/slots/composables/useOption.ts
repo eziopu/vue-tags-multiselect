@@ -1,4 +1,4 @@
-import { ref, watch, computed, inject, onMounted } from "vue";
+import { ref, computed, inject, onMounted } from "vue";
 
 import {
   appTagsKey,
@@ -11,8 +11,6 @@ import {
   dropdownDisplayAllKey,
   logKey,
   log2Key,
-  appRequestOptionClickKey,
-  appRequestOptionClickInitKey,
 } from "../../../injectionKeys";
 
 import { DEFAULT_OPERATOR } from "../../../models";
@@ -136,23 +134,6 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
       selectOption();
     }
   });
-
-  // ============== App request option to click ====================
-
-  if (props.value != "") {
-    const appRequestOptionClick = inject(appRequestOptionClickKey)!;
-    const appRequestOptionClickInit = inject(appRequestOptionClickInitKey)!;
-    watch(
-      appRequestOptionClick,
-      (value) => {
-        if (value.key == dropdownProps.value && value.value == props.value) {
-          selectOption();
-          appRequestOptionClickInit();
-        }
-      },
-      { immediate: true }
-    );
-  }
 
   return {
     props,

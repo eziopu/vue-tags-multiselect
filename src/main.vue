@@ -204,6 +204,7 @@ import useElDropdown from './composables/useElDropdown'
 import useSystemOption from './composables/useSystemOption'
 import useStatus from './composables/useStatus'
 import useKeyboard from './composables/useKeyboard'
+import useOptionRegistry from './composables/useOptionRegistry'
 import useExposeSetTag from './composables/useExposeSetTag'
 import useExpose from './composables/useExpose'
 import useClearable from './composables/useClearable'
@@ -264,7 +265,9 @@ const { handleKeydown } = useKeyboard(props, { focusApp, tags, tagsGroupByTitle,
 
 const { isClearableVisible, clear } = useClearable(props, emit, { tags, tagsGroupByTitle, elInputValue, isEditMode, init, log })
 
-const { pushTag } = useExposeSetTag(props, { appIsLock, dropdownStatus, isEditMode, stashTag, focusApp, updateTag, isDuplicateTag, setStashTag, setTagToTags, tagsGroupByKey, log, log3 })
+const { selectOption, findTitleOption } = useOptionRegistry()
+
+const { pushTag } = useExposeSetTag(props, { appIsLock, dropdownStatus, isEditMode, stashTag, focusApp, updateTag, isDuplicateTag, setStashTag, setTagToTags, tagsGroupByKey, selectOption, findTitleOption, log, log3 })
 
 const { elAppKeyForRerender, exposed } = useExpose({ init, isActive, elInputValue, tags, pushTag })
 defineExpose(exposed)

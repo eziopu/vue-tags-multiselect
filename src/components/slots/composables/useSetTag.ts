@@ -1,4 +1,4 @@
-import { ref, computed, watch, inject } from "vue";
+import { ref, computed, inject } from "vue";
 
 import { getTagModel } from "../../../models";
 import type { OperatorOption, TagModel, VOptionPropsType } from "../../../types";
@@ -15,8 +15,6 @@ import {
   appNextReFocusDontInitKey,
   appSetStashTagKey,
   appSetTagToTagsKey,
-  appCallOptionSetTagKey,
-  appCallOptionSetTagFinishKey,
   dropdownPropsKey,
   dropdownClassListKey,
   dropdownGetTitleInnerHTMLKey,
@@ -42,8 +40,6 @@ export default function useSetTag(
   const appNextReFocusDontInit = inject(appNextReFocusDontInitKey)!;
   const appSetStashTag = inject(appSetStashTagKey)!;
   const appSetTagToTags = inject(appSetTagToTagsKey)!;
-  const appCallOptionSetTag = inject(appCallOptionSetTagKey)!;
-  const appCallOptionSetTagFinish = inject(appCallOptionSetTagFinishKey)!;
 
   const dropdownProps = inject(dropdownPropsKey, defaultDropdownProps);
   const dropdownClassList = inject(dropdownClassListKey, computed(() => [] as string[]));
@@ -101,14 +97,14 @@ export default function useSetTag(
   });
 
   /** pushTag() 指定運算子時，用它取代目前的運算子（找不到就維持原樣） */
-  const withOperator = (tag: TagModel, operator: string | null): TagModel => {
+  const withOperator = (tag: TagModel, operator: string | null | undefined): TagModel => {
     const matched = dropdownOperators.value.find((item) => item.value === operator);
     return matched ? { ...tag, operator: matched.value, operatorElm: matched.label } : tag;
   };
 
   // 程式觸發的選取（selected prop、pushTag()、custom 值對應到 option）不檢查 disabled，
   // 語意同 HTML 的 <option disabled selected>：已選取、但使用者不能操作
-  const selectOption = (event?: Event, operator: string | null = null) => {
+  const selectOption = (event?: Event, operator: string | null = null): void => {
     emit('click', event);
 
     if (!props.title && props.value == "") {
@@ -139,24 +135,6 @@ export default function useSetTag(
     if (isDisabled.value) return;
     selectOption(event);
   };
-
-  watch(appCallOptionSetTag, (value) => {
-    if (
-      props.title == false &&
-      value.key == dropdownProps.value &&
-      value.value == props.value
-    ) {
-      selectOption(undefined, value.operator);
-      appCallOptionSetTagFinish();
-    } else if (
-      props.title == true &&
-      value.key == dropdownProps.value &&
-      value.valueIsCustome == true
-    ) {
-      selectOption();
-      appCallOptionSetTagFinish();
-    }
-  });
 
   return {
     elOption,

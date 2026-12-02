@@ -3,6 +3,7 @@ import { ref, computed, watch, watchEffect, inject, onBeforeUnmount } from "vue"
 import type { OptionStatusMap, VOptionPropsType } from "../../../types";
 
 import {
+  appRegisterOptionKey,
   dropdownPropsKey,
   dropdownOptionStatusKey,
   logKey,
@@ -97,6 +98,21 @@ export default function useRegistration(props: Readonly<VOptionPropsType>, dep: 
   });
 
   onBeforeUnmount(unregister);
+
+  // ============== OPTION REGISTRY ================
+  // 讓主元件能直接請這個 option 選取（pushTag()、tag 輸入框按 Enter 對到既有 option）
+
+  const registerOption = inject(appRegisterOptionKey, undefined);
+  if (registerOption != undefined && dropdownProps.system != true) {
+    const unregisterHandle = registerOption({
+      key: () => dropdownProps.value,
+      value: () => props.value,
+      isTitle: () => props.title,
+      isUsable: () => !isDuplicateOption.value,
+      select: (operator) => dep.selectOption(undefined, operator),
+    });
+    onBeforeUnmount(unregisterHandle);
+  }
 
   return { isDuplicateOption };
 }

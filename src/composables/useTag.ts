@@ -1,4 +1,4 @@
-import { ref, reactive, provide, computed, watch } from 'vue'
+import { ref, reactive, provide, computed, watch, readonly } from 'vue'
 import type { TagModel, TagsGroupByKeyModel, AppEmit } from '../types'
 import type { UseTagDeps } from './types'
 import {
@@ -128,6 +128,12 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     tag.value = item.value || null
     tag.valueElm = item.valueElm || null
     tag.displayValue = !!item.displayValue
+    // 編輯中的 tag 同時也是暫存 tag（進入編輯時 setStashTag），保持一致
+    if (stashTag.key === tag.key) {
+      stashTag.value = tag.value
+      stashTag.valueElm = tag.valueElm
+      stashTag.displayValue = tag.displayValue
+    }
     log(`${tag.key} tag update`, `success`)
     log2(`old value : ${oldValue}`)
     log2(`new value : ${item.value}`)
@@ -173,8 +179,8 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
   // ============== PROVIDE ==============
 
-  provide(appTagsKey, tags)
-  provide(appStashTagKey, stashTag)
+  provide(appTagsKey, readonly(tags))
+  provide(appStashTagKey, readonly(stashTag))
   provide(appSetStashTagKey, setStashTag)
   provide(appSetTagToTagsKey, setTagToTags)
 
@@ -185,7 +191,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   provide(appIsDuplicateTagKey, isDuplicateTag)
   provide(appIsDuplicateTagByKeyKey, isDuplicateTagByKey)
 
-  provide(appEditTagIdKey, editTagId)
+  provide(appEditTagIdKey, readonly(editTagId))
 
   // ============== EMIT ==============
 

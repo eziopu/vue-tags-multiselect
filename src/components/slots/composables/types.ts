@@ -14,6 +14,7 @@ export interface UseOptionDeps {
 
 export interface UseRegistrationDeps {
   innerHTML: ComputedRef<string | null>
+  selectOption: (event?: Event, operator?: string | null) => void
   isHidden: ComputedRef<boolean>
   isSelected: ComputedRef<boolean>
   isSearchable: ComputedRef<boolean>

@@ -7,11 +7,10 @@ import {
   appIsOnlyOneTheTagKey,
   appEditTagIdKey,
   appUpdateTagKey,
-  appStashTagKey,
   appBlurKey,
   appIsActiveToFalseKey,
   isActiveElementContainAppKey,
-  appIsPassTagInputBlurKey,
+  appConsumePassTagInputBlurKey,
 } from "../../../../injectionKeys";
 import type { TagValueProps, UseInputDeps } from "./types";
 
@@ -96,14 +95,8 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
 
   // ============== METHODS ==============
 
-  const appUpdateTag = inject(appUpdateTagKey)!;
-  const appStashTag = inject(appStashTagKey)!;
-  const updateTag = (newTag: { value: string; valueElm: string | null; displayValue: boolean }) => {
-    appUpdateTag(newTag);
-    appStashTag.value = newTag.value;
-    appStashTag.valueElm = newTag.valueElm;
-    appStashTag.displayValue = newTag.displayValue;
-  };
+  // 主元件的 updateTag 會一併同步暫存 tag
+  const updateTag = inject(appUpdateTagKey)!;
 
   const valueRepeatFlashing = () => {
     isInputValueRepeat.value = true;
@@ -135,10 +128,9 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   };
 
   const deleteTag = dep.deleteTag;
-  const appIsPassTagInputBlur = inject(appIsPassTagInputBlurKey)!;
+  const appConsumePassTagInputBlur = inject(appConsumePassTagInputBlurKey)!;
   const elInputBlur = () => {
-    if (appIsPassTagInputBlur.value == true) {
-      appIsPassTagInputBlur.value = false;
+    if (appConsumePassTagInputBlur()) {
       return;
     }
 

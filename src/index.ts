@@ -9,7 +9,6 @@ export type {
   TagModel,
   PlaceholdersModel,
   KeydownModel,
-  AppCallOptionSetTag,
   TagsGroupByKeyModel,
   TagsGroupByKeyValueModel,
   DropdownStatusMap,

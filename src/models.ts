@@ -2,7 +2,6 @@ import type {
   TagModel,
   PlaceholdersModel,
   KeydownModel,
-  AppCallOptionSetTag,
   TagsGroupByKeyModel,
   TagsGroupByKeyValueModel,
 } from './types'
@@ -51,15 +50,6 @@ export function getTagModel(item: Partial<TagModel> = {}): TagModel {
     // 明確給 null 代表「運算子尚未選定」，要保留；沒給才用預設
     operator: item.operator === undefined ? DEFAULT_OPERATOR : item.operator,
     operatorElm: item.operatorElm ?? null,
-  }
-}
-
-export function getAppCallOptionSetTag(item: Partial<AppCallOptionSetTag> = {}): AppCallOptionSetTag {
-  return {
-    key: item.key || null,
-    value: item.value || null,
-    valueIsCustome: item.valueIsCustome || false,
-    operator: item.operator ?? null,
   }
 }
 

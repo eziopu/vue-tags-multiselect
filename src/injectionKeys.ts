@@ -1,11 +1,11 @@
-import type { InjectionKey, Ref } from 'vue'
+import type { DeepReadonly, InjectionKey, Ref } from 'vue'
 import type {
   TagModel,
+  TagValueComponentProp,
   KeydownModel,
   PlaceholdersModel,
   DropdownStatusMap,
-  RequestOptionClick,
-  AppCallOptionSetTag,
+  OptionHandle,
   OptionStatusMap,
   OperatorOption,
   AppProps,
@@ -17,25 +17,30 @@ export const logKey: InjectionKey<(...args: string[]) => void> = Symbol('log')
 export const log2Key: InjectionKey<(content: string) => void> = Symbol('log2')
 export const log3Key: InjectionKey<(content: string, parameter: unknown) => void> = Symbol('log3')
 
+// 子元件只讀的狀態一律以 readonly 提供；要改狀態請呼叫主元件提供的函式（直接改會在 dev 印警告）
+
 // === useTag ===
-export const appTagsKey: InjectionKey<TagModel[]> = Symbol('appTags')
-export const appStashTagKey: InjectionKey<TagModel> = Symbol('appStashTag')
+export const appTagsKey: InjectionKey<DeepReadonly<TagModel[]>> = Symbol('appTags')
+export const appStashTagKey: InjectionKey<DeepReadonly<TagModel>> = Symbol('appStashTag')
 export const appSetStashTagKey: InjectionKey<(item?: Partial<TagModel>) => void> = Symbol('appSetStashTag')
 export const appSetTagToTagsKey: InjectionKey<(item?: Partial<TagModel>) => void> = Symbol('appSetTagToTags')
+/** 更新編輯中的 tag（暫存 tag 會跟著同步） */
 export const appUpdateTagKey: InjectionKey<(item: Partial<TagModel>) => void> = Symbol('appUpdateTag')
 export const appDeleteTagsKey: InjectionKey<(ids: number[]) => void> = Symbol('appDeleteTags')
 export const appIsOnlyOneTheTagKey: InjectionKey<(keyName: string | null, value: string | null, operator?: string | null) => boolean> = Symbol('appIsOnlyOneTheTag')
 export const appIsDuplicateTagKey: InjectionKey<(keyName: string | null, value: string | null, operator?: string | null) => boolean> = Symbol('appIsDuplicateTag')
 export const appIsDuplicateTagByKeyKey: InjectionKey<(keyName: string) => boolean> = Symbol('appIsDuplicateTagByKey')
 /** 編輯中 tag 的 id；-1 = 沒有在編輯 */
-export const appEditTagIdKey: InjectionKey<Ref<number>> = Symbol('appEditTagId')
+export const appEditTagIdKey: InjectionKey<Readonly<Ref<number>>> = Symbol('appEditTagId')
 
 // === useApp ===
 export const appPropsKey: InjectionKey<Readonly<AppProps>> = Symbol('appProps')
-export const appConjunctionKey: InjectionKey<Ref<string>> = Symbol('appConjunction')
-export const appKeydownKey: InjectionKey<KeydownModel> = Symbol('appKeydown')
-export const appElInputValueKey: InjectionKey<Ref<string>> = Symbol('appElInputValue')
-export const appIsEnableKey: InjectionKey<Ref<boolean>> = Symbol('appIsEnable')
+export const appConjunctionKey: InjectionKey<Readonly<Ref<string>>> = Symbol('appConjunction')
+export const appKeydownKey: InjectionKey<DeepReadonly<KeydownModel>> = Symbol('appKeydown')
+export const appElInputValueKey: InjectionKey<Readonly<Ref<string>>> = Symbol('appElInputValue')
+export const appIsEnableKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsEnable')
+/** 點 tag 的值進入編輯 */
+export const appStartEditTagKey: InjectionKey<(tag: TagValueComponentProp) => void> = Symbol('appStartEditTag')
 export const appIsActiveToFalseKey: InjectionKey<() => void> = Symbol('appIsActiveToFalse')
 export const appEnableKey: InjectionKey<() => void> = Symbol('appEnable')
 export const appReFocusKey: InjectionKey<(from?: string) => void> = Symbol('appReFocus')
@@ -44,25 +49,27 @@ export const appNextReFocusDontInitKey: InjectionKey<() => void> = Symbol('appNe
 export const isActiveElementContainAppKey: InjectionKey<() => boolean> = Symbol('isActiveElementContainApp')
 
 // === usePreprocessedData ===
-export const appRequestOptionClickKey: InjectionKey<RequestOptionClick> = Symbol('appRequestOptionClick')
-export const appRequestOptionClickInitKey: InjectionKey<() => void> = Symbol('appRequestOptionClickInit')
+/** 各 dropdown 以 value 為 key 註冊自己的狀態；每個 dropdown 只寫自己那一筆 */
 export const appDropdownStatusKey: InjectionKey<DropdownStatusMap> = Symbol('appDropdownStatus')
-export const appIsLockKey: InjectionKey<Ref<boolean>> = Symbol('appIsLock')
-export const appIsPassTagInputBlurKey: InjectionKey<Ref<boolean>> = Symbol('appIsPassTagInputBlur')
+export const appIsLockKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsLock')
+/** 鍵盤 Enter 選 option 時，略過一次 tag 輸入框的 blur 檢查；回傳是否要略過並重設 */
+export const appConsumePassTagInputBlurKey: InjectionKey<() => boolean> = Symbol('appConsumePassTagInputBlur')
+
+// === useOptionRegistry ===
+export const appRegisterOptionKey: InjectionKey<(handle: OptionHandle) => () => void> = Symbol('appRegisterOption')
+/** 請指定的 option 選取（與使用者點選相同）；找不到回傳 false */
+export const appSelectOptionKey: InjectionKey<(key: string, value: string, operator?: string | null) => boolean> = Symbol('appSelectOption')
 
 // === useElInput ===
-export const appPlaceholdersKey: InjectionKey<Ref<PlaceholdersModel>> = Symbol('appPlaceholders')
+export const appPlaceholdersKey: InjectionKey<Readonly<Ref<PlaceholdersModel>>> = Symbol('appPlaceholders')
 
 // === useSystemOption ===
-export const appIsUndoOptionVisibleKey: InjectionKey<Ref<boolean>> = Symbol('appIsUndoOptionVisible')
-export const appIsORConjunctionOptionVisibleKey: InjectionKey<Ref<boolean>> = Symbol('appIsORConjunctionOptionVisible')
-
-// === useExposeSetTag ===
-export const appCallOptionSetTagKey: InjectionKey<AppCallOptionSetTag> = Symbol('appCallOptionSetTag')
-export const appCallOptionSetTagFinishKey: InjectionKey<() => void> = Symbol('appCallOptionSetTagFinish')
+export const appIsUndoOptionVisibleKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsUndoOptionVisible')
+export const appIsORConjunctionOptionVisibleKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsORConjunctionOptionVisible')
 
 // === useKeyboard ===
-export const appHandleKeydownKey: InjectionKey<(event: KeyboardEvent) => Promise<void>> = Symbol('appHandleKeydown')
+/** fromTagInput：tag 輸入框的游標已到頭，把左右鍵轉給主元件切換 tag */
+export const appHandleKeydownKey: InjectionKey<(event: KeyboardEvent, options?: { fromTagInput?: boolean }) => Promise<void>> = Symbol('appHandleKeydown')
 
 // === v-dropdown composable ===
 export const dropdownPropsKey: InjectionKey<Readonly<VDropdownPropsType>> = Symbol('dropdownProps')

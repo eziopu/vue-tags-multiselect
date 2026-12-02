@@ -1,11 +1,6 @@
-import { reactive, provide } from 'vue'
-import type { TagModel, AppCallOptionSetTag, AppProps } from '../types'
+import type { TagModel, AppProps } from '../types'
 import type { UseExposeSetTagDeps } from './types'
-import { DEFAULT_OPERATOR, getTagModel, getAppCallOptionSetTag } from '../models'
-import {
-  appCallOptionSetTagKey,
-  appCallOptionSetTagFinishKey,
-} from '../injectionKeys'
+import { DEFAULT_OPERATOR, getTagModel } from '../models'
 
 export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExposeSetTagDeps) {
   // ============== DATA ==============
@@ -17,10 +12,6 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
   const isEditMode = dep.isEditMode
 
   const stashTag = dep.stashTag
-
-  const appCallOptionSetTag: AppCallOptionSetTag = reactive(getAppCallOptionSetTag())
-
-  provide(appCallOptionSetTagKey, appCallOptionSetTag)
 
   // ============== METHODS ==============
 
@@ -36,16 +27,9 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
 
   const tagsGroupByKey = dep.tagsGroupByKey
 
-  const callOptionSetTag = (item: Partial<AppCallOptionSetTag> = {}): void => {
-    Object.assign(appCallOptionSetTag, { ...getAppCallOptionSetTag(item) })
-  }
+  const selectOption = dep.selectOption
 
-  provide(appCallOptionSetTagFinishKey, () => {
-    if (appCallOptionSetTag.valueIsCustome == true) {
-      mergeStashTagToFinish({ value: appCallOptionSetTag.value, operator: appCallOptionSetTag.operator })
-    }
-    callOptionSetTag()
-  })
+  const findTitleOption = dep.findTitleOption
 
   /**
    * 依 dropdown 的運算子清單決定最終運算子：指定的有在清單裡就用，否則用第一個。
@@ -85,7 +69,8 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     const newTag: Partial<TagModel> = {
       value: input.value,
       valueElm: input.valueElm || null,
-      classList: input.classList,
+      // 沒指定 class 時沿用暫存 tag 的（dropdown 給的 class），不要蓋成空陣列
+      classList: input.classList?.length ? input.classList : stashTag.classList,
       // 暫存 tag 可能還在「選運算子」階段（operator 為 null），這裡一定要決定出運算子
       ...resolveOperator(stashTag.key, input.operator ?? stashTag.operator),
     }
@@ -129,8 +114,8 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
       // 是否有對應的value
       const isMach = getIsMach(targetKey!, input.value!)
       if (isMach.value == true) {
-        // 有對應的value 請求 該option 觸發自動點擊
-        callOptionSetTag({ key: targetKey!, value: input.value!, operator: requestedOperator })
+        // 有對應的 value：請該 option 自己選取（與使用者點選相同）
+        selectOption(targetKey!, input.value!, requestedOperator)
         throw ['success', 'call option set tag']
       }
 
@@ -158,13 +143,14 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
       // input 自己有key 且 有對應的key
       const isInputKeyMach = getIsMach(input.key!, input.value!)
       if (isInputKeyMach.key == true) {
-        callOptionSetTag({
-          key: input.key!,
-          value: input.value!,
-          valueIsCustome: isInputKeyMach.value == false,
-          operator: requestedOperator,
-        })
-        throw ['success', 'call option set tag']
+        // 值對不到 option（前面已比對過）：先選該 dropdown 的標題，再把值併進暫存 tag
+        const title = findTitleOption(input.key!)
+        if (title == undefined) {
+          throw ['error', `dropdown "${input.key}" has no title option to select`]
+        }
+        title.select()
+        mergeStashTagToFinish({ value: input.value, valueElm: input.valueElm, classList: input.classList, operator: requestedOperator })
+        throw ['success', 'select the title and merge the value']
       }
 
       if (props.create == false) {

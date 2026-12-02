@@ -1,11 +1,9 @@
 import { ref, reactive, computed, provide, readonly } from 'vue'
-import type { AppProps, DropdownStatusMap, RequestOptionClick } from '../types'
+import type { AppProps, DropdownStatusMap } from '../types'
 import {
-  appRequestOptionClickKey,
-  appRequestOptionClickInitKey,
   appDropdownStatusKey,
   appIsLockKey,
-  appIsPassTagInputBlurKey,
+  appConsumePassTagInputBlurKey,
 } from '../injectionKeys'
 
 export default function usePreprocessedData(props: Readonly<AppProps>) {
@@ -14,17 +12,8 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
 
   const dropdownStatus: DropdownStatusMap = reactive({})
 
-  const getRequestOptionClickModel = (): RequestOptionClick => {
-    return { key: '', value: '' }
-  }
-  const requestOptionClick: RequestOptionClick = reactive(getRequestOptionClickModel())
-
   // ============== PROVIDE ==============
 
-  provide(appRequestOptionClickKey, requestOptionClick)
-  provide(appRequestOptionClickInitKey, () => {
-    Object.assign(requestOptionClick, getRequestOptionClickModel())
-  })
   provide(appDropdownStatusKey, dropdownStatus)
 
   // ============== COMPUTED ================
@@ -56,12 +45,16 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
 
   provide(appIsLockKey, readonly(appIsLock))
 
-  // ================= Tag custome edit input ====================
-  // ============== REF ================
+  // ================= Tag custom edit input ====================
+  // 鍵盤 Enter 選 option 時設為 true（主元件的 useKeyboard），tag 輸入框的 blur 讀到後重設
   const isPassTagInputBlur = ref(false)
 
   // ============== PROVIDE ==============
-  provide(appIsPassTagInputBlurKey, isPassTagInputBlur)
+  provide(appConsumePassTagInputBlurKey, () => {
+    const isPass = isPassTagInputBlur.value
+    isPassTagInputBlur.value = false
+    return isPass
+  })
 
 
   return {
