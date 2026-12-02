@@ -23,6 +23,9 @@ const statusOperators = [
 const ageResult = ref([])
 const statusResult = ref([])
 
+// 兩個示範共用；'null' 即預設模式（先點 OR 才能重複選同一個 key）
+const conjunction = ref('null')
+
 const format = (value) => JSON.stringify(value, null, 2)
 </script>
 
@@ -39,11 +42,20 @@ const format = (value) => JSON.stringify(value, null, 2)
       </ul>
     </div>
 
+    <div class="dropdown-operators__controls">
+      <LabelAndControls label="conjunction" v-model="conjunction" :values="['null', 'OR', 'AND']" />
+    </div>
+
     <div class="dropdown-operators__demos">
       <div>
         <h6>{{ $t(`${i18n}.demos.string`) }}</h6>
         <div class="demo-component relative">
-          <v-tags-multiselect v-if="reloadByI18n" v-model="ageResult" conjunction="OR">
+          <v-tags-multiselect
+            v-if="reloadByI18n"
+            :key="conjunction"
+            v-model="ageResult"
+            :conjunction="conjunction"
+          >
             <v-tag-dropdown value="age" custom :operators="ageOperators">
               <v-tag-option title><i class="fa fa-user"></i> Age (custom)</v-tag-option>
               <v-tag-option value="18">18</v-tag-option>
@@ -66,7 +78,12 @@ const format = (value) => JSON.stringify(value, null, 2)
       <div>
         <h6>{{ $t(`${i18n}.demos.object`) }}</h6>
         <div class="demo-component relative">
-          <v-tags-multiselect v-if="reloadByI18n" v-model="statusResult" conjunction="OR">
+          <v-tags-multiselect
+            v-if="reloadByI18n"
+            :key="conjunction"
+            v-model="statusResult"
+            :conjunction="conjunction"
+          >
             <v-tag-dropdown value="status" :operators="statusOperators">
               <v-tag-option title>Status</v-tag-option>
               <v-tag-option value="open">open</v-tag-option>
@@ -87,6 +104,10 @@ const format = (value) => JSON.stringify(value, null, 2)
 </template>
 
 <style scoped lang="scss">
+.dropdown-operators__controls {
+  margin-bottom: 12px;
+}
+
 .dropdown-operators__demos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

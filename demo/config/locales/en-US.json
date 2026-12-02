@@ -316,7 +316,7 @@
           "2": "With a single operator it is applied directly without an extra step; without operators it is the default \"equals\" (=), exactly like a normal dropdown",
           "3": "The default \"equals\" is not shown on the tag; other operators are shown between the title and the value",
           "4": "The same value can be used with different operators as separate tags; <code class='tag'>merge</code> only merges values with the same key and operator",
-          "5": "Like <code class='tag'>custom</code>, a dropdown with several operators is never 'finished'; use OR mode to pick the same key again"
+          "5": "Like <code class='tag'>custom</code>, a dropdown with several operators is never 'finished'; whether the same key can be picked again depends on <code class='tag'>conjunction</code> (switch it below): null needs OR clicked first, OR always allows it, AND never does. AND/OR is not written to v-model; how the conditions relate is up to your app"
         },
         "demos": {
           "string": "String shorthand: the value is also the label",

@@ -316,7 +316,7 @@
           "2": "只有一個運算子時直接帶入、不會多出選運算子的步驟；沒設定時就是預設的「等於」(=)，與一般 dropdown 完全相同",
           "3": "預設的「等於」不會顯示在 tag 上，其他運算子會顯示在標題與值之間",
           "4": "同一個值可以搭配不同運算子各成一個 tag；<code class='tag'>merge</code> 只會合併同 key、同運算子的值",
-          "5": "有多個運算子的 dropdown 跟 <code class='tag'>custom</code> 一樣不會被「選完」；同一個 key 要重複選，請用 OR 模式"
+          "5": "有多個運算子的 dropdown 跟 <code class='tag'>custom</code> 一樣不會被「選完」；同一個 key 能不能重複選，由 <code class='tag'>conjunction</code> 決定（可用下方切換）：null 要先點 OR、OR 一律可以、AND 不行。AND／OR 不會寫進 v-model，條件之間的關係由使用端決定"
         },
         "demos": {
           "string": "字串簡寫：value 與顯示文字相同",
