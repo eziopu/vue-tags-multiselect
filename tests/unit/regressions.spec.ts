@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 describe('conjunction 與 Backspace', () => {
@@ -117,5 +117,25 @@ describe('pushTag() 比對既有 option', () => {
     await ms.pushTag({ key: 'country', value: 'tw' })
 
     expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag').html()).toContain('<b>Taiwan</b>')
+  })
+})
+
+describe('卸載後的計時器', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('輸入框失焦後馬上卸載元件，不會在計時器裡讀到已卸載的 DOM', async () => {
+    const ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+    // 只假造 setTimeout：flushPromises 依賴 setImmediate，不能一起假造
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    ms.input.element.blur()
+    ms.unmount()
+
+    // 失焦判斷的延遲是 200ms（APP_INPUT_BLUR）
+    expect(() => vi.advanceTimersByTime(300)).not.toThrow()
   })
 })

@@ -1,5 +1,6 @@
 import { ref, nextTick, watch, provide } from 'vue'
 import { APP_KEYDOWN_LOCK_BY_TAG_INPUT_FOCUS } from '../timeouts'
+import useSafeTimeout from './useSafeTimeout'
 import { appHandleKeydownKey } from '../injectionKeys'
 import type { AppProps } from '../types'
 import type { UseKeyboardDeps } from './types'
@@ -76,6 +77,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   )
 
   const editTagIndex = dep.editTagIndex
+  const { safeTimeout } = useSafeTimeout()
   watch(editTagIndex, async (value: number) => {
     if (value == -1) {
       return
@@ -94,7 +96,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         keydown.horizontalIndex = targetIndex
       }
     }
-    setTimeout(() => {
+    safeTimeout(() => {
       if (isActiveElementContainApp() == true) {
         const actElm = document.activeElement as HTMLElement
         const isTagValueInput = actElm.classList.contains('v-tag__value--input')

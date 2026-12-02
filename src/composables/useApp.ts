@@ -3,6 +3,7 @@ import type { KeydownModel, AppProps, AppEmit } from '../types'
 import type { UseAppDeps } from './types'
 import { getKeydownModel } from '../models'
 import { APP_INPUT_BLUR } from '../timeouts'
+import useSafeTimeout from './useSafeTimeout'
 import {
   appPropsKey,
   appConjunctionKey,
@@ -102,9 +103,12 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   }
 
   const isActiveElementContainApp = (): boolean => {
-    const actElm = document.activeElement
-    return elApp.value!.contains(actElm)
+    // 元件已卸載時 elApp 為 null，視為焦點不在元件內
+    return elApp.value?.contains(document.activeElement) ?? false
   }
+
+  // 卸載時自動清掉，避免失焦判斷在元件消失後才執行
+  const { safeTimeout } = useSafeTimeout()
 
   const elAppFocus = (): void => {
     if (!props.disabled) {
@@ -133,7 +137,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   }
 
   const elInputBlur = (): void => {
-    setTimeout(() => {
+    safeTimeout(() => {
       if (isActiveElementContainApp() == false) {
         dep.log(`InputBlur`, `available`)
         dep.log3(`actElm`, document.activeElement)
