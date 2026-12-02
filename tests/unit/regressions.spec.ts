@@ -525,7 +525,8 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
   afterEach(() => ms?.unmount())
 
   it('用 Enter 建立 tag 時不會建出重複的（沒有 key 的、custom 的）', async () => {
-    ms = mountMultiselect(SLOT, { merge: false })
+    // OR：同一個 key 可以再選，第二輪才點得到 Color
+    ms = mountMultiselect(SLOT, { merge: false, conjunction: 'OR' })
     await ms.focus()
     for (let i = 0; i < 2; i++) {
       await ms.type('abc')
