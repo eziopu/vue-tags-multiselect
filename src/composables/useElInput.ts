@@ -32,8 +32,9 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
   })
 
   const elInputMaxlength = computed(() => {
+    // 運算子還沒選時不能輸入（輸入值要等運算子確定）
     return elInputDisabled.value == true ||
-      (stashTag.key != null && stashTag.custom == false)
+      (stashTag.key != null && (stashTag.custom == false || stashTag.operator == null))
       ? 0
       : 99
   })

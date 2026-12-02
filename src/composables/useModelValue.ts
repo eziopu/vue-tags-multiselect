@@ -19,7 +19,7 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
   const toToken = (tag: TagModel): TagToken => {
     const token: TagToken = {
       key: tag.key,
-      operator: DEFAULT_OPERATOR,
+      operator: tag.operator ?? DEFAULT_OPERATOR,
       value: tag.value ?? '',
     }
     // 從 option 選出來的 tag 一定有 valueElm（option 的 innerHTML）；沒有代表是使用者自己輸入的
@@ -35,6 +35,9 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
   const output = computed<ModelValue>(() => (props.groupByKey ? tagsGroupByKey.value : tagTokens.value))
 
   watch(output, (value) => {
+    if (props.groupByKey && tagTokens.value.some((token) => token.operator !== DEFAULT_OPERATOR)) {
+      warn('groupByKey format { key: values[] } cannot keep operators; use the default tag array format')
+    }
     emit('update:modelValue', value)
   })
 
@@ -70,12 +73,25 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
         warn(`ignored "${value}": a tag without key needs props create to be true`)
         return null
       }
-      return { key: null, value, valueElm: null, displayValue: true }
+      if (token.operator != null && token.operator !== DEFAULT_OPERATOR) {
+        warn(`ignored "${value}": a tag without key only supports the default operator "${DEFAULT_OPERATOR}"`)
+        return null
+      }
+      return { key: null, value, valueElm: null, displayValue: true, operator: DEFAULT_OPERATOR, operatorElm: DEFAULT_OPERATOR }
     }
 
     const status = dropdownStatus[key]
     if (status == undefined) {
       warn(`ignored "${value}": no <v-tag-dropdown> with value "${key}"`)
+      return null
+    }
+
+    // 沒給運算子就用 dropdown 的第一個；給了但不在清單裡就丟棄
+    const operator = token.operator == null
+      ? status.operators[0]
+      : status.operators.find((item) => item.value === token.operator)
+    if (operator == undefined) {
+      warn(`ignored "${value}": dropdown "${key}" has no operator "${token.operator}"`)
       return null
     }
 
@@ -85,6 +101,8 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
       titleElm: status.titleElm,
       classList: status.classList,
       custom: status.custom,
+      operator: operator.value,
+      operatorElm: operator.label,
     }
 
     const option = status.options[value]

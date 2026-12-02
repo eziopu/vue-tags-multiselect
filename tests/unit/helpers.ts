@@ -54,6 +54,18 @@ export class MultiselectDriver {
     await flushPromises()
   }
 
+  /** 系統選單目前列出的運算子 */
+  operatorOptions() {
+    return this.wrapper.findAll('.v-option.operator').map((o) => o.text())
+  }
+
+  async clickOperator(text: string) {
+    const found = this.wrapper.findAll('.v-option.operator').find((o) => o.text() === text)
+    if (!found) throw new Error(`找不到運算子「${text}」`)
+    await found.trigger('click')
+    await flushPromises()
+  }
+
   /** 系統 option（Undo／OR）的點擊事件綁在內層 div，點外層的 .v-option 不會觸發 */
   async clickSystemOption(kind: 'undo' | 'conjunction') {
     await this.wrapper.find(`.v-option.${kind} > div`).trigger('click')
@@ -76,10 +88,10 @@ export class MultiselectDriver {
     await flushPromises()
   }
 
-  /** 已完成的 tag（不含暫存中的 stash tag），格式為「標題 值1 值2」 */
+  /** 已完成的 tag（不含暫存中的 stash tag），格式為「標題 [運算子] 值1 值2」 */
   tags() {
     return this.wrapper.findAll('.v-tags-multiselect__tags .v-tag').map((t) =>
-      [t.find('.v-tag__title'), ...t.findAll('.v-tag__value--content')]
+      [t.find('.v-tag__title'), t.find('.v-tag__operator'), ...t.findAll('.v-tag__value--content')]
         .filter((part) => part.exists())
         .map((part) => part.text().trim())
         .join(' ')

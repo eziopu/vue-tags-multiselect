@@ -133,7 +133,8 @@
           "titleElm": "HTML element for the title display",
           "classList": "Custom class names",
           "custom": "After completing the tag, whether to allow freely modifying the tag value",
-          "displayValue": "After completing the tag, whether to display the raw value instead"
+          "displayValue": "After completing the tag, whether to display the raw value instead",
+          "operator": "The tag's operator; defaults to the dropdown's first operator"
         }
       }
     },
@@ -145,7 +146,8 @@
       "custom": "Whether to allow freely modifying the tag value",
       "disabled": "Whether to disable all options in this dropdown",
       "divided": "Whether to display a top divider",
-      "values": "Selectable options"
+      "values": "Selectable options",
+      "operators": "Operator list (strings, or {'{'} value, label {'}'} where label can be HTML). Without it there is only the default \"equals\", and the flow is the same as a normal dropdown"
     },
     "option": {
       "value": "Tag value",
@@ -302,8 +304,22 @@
           "mains": {
             "1": "With <code class='tag'>groupByKey</code>, v-model uses the 1.x format <code class='tag'>{'{'} key: values[] {'}'}</code>, which makes upgrading from 1.x easier",
             "2": "Note: this format cannot tell the order of the tags. Values of the same key are grouped together, and the order between different keys is lost",
-            "3": "Select in the same order on both sides and compare the outputs"
+            "3": "Select in the same order on both sides and compare the outputs",
+            "4": "Operators are lost as well (this format only has keys and values)"
           }
+        }
+      },
+      "operators": {
+        "mains": {
+          "1": "With two or more operators, choosing the title lists the operators first and the values after one is picked; the <code class='tag'>operator</code> in v-model is the chosen operator's value",
+          "2": "With a single operator it is applied directly without an extra step; without operators it is the default \"equals\" (=), exactly like a normal dropdown",
+          "3": "The default \"equals\" is not shown on the tag; other operators are shown between the title and the value",
+          "4": "The same value can be used with different operators as separate tags; <code class='tag'>merge</code> only merges values with the same key and operator",
+          "5": "Like <code class='tag'>custom</code>, a dropdown with several operators is never 'finished'; use OR mode to pick the same key again"
+        },
+        "demos": {
+          "string": "String shorthand: the value is also the label",
+          "object": "Object form: label can be HTML, v-model outputs the value"
         }
       }
     },

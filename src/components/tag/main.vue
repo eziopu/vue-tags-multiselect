@@ -16,6 +16,7 @@
         'no-value': !tag.values && !tag.value,
       }"
     />
+    <div v-if="isOperatorVisible" class="v-tag__operator" v-html="tag.operatorElm" />
     <ValueRender v-if="tag.valueElm || tag.value" :tag="toTagValueProp(tag)" />
 
     <div class="v-tag__values" v-if="tag.values">
@@ -49,6 +50,7 @@ import ValueRender from './value/index.vue'
 import PartialClose from '../partial/close.vue'
 
 import { computed, inject } from 'vue'
+import { DEFAULT_OPERATOR } from '../../models'
 import type { TagComponentProp, TagValueComponentProp } from '../../types'
 import {
   appPropsKey,
@@ -84,6 +86,12 @@ const childrenEditing = computed(() => {
     : [tag.index ?? -1]
 
   return indexs.includes(appEditTagIndex.value)
+})
+
+// 預設的「等於」不顯示，維持 1.x 的外觀
+const isOperatorVisible = computed(() => {
+  const { operator, operatorElm } = props.tag
+  return operator != null && operator !== DEFAULT_OPERATOR && operatorElm != null
 })
 
 const deleteWhere = computed(() => {
@@ -146,6 +154,7 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
   }
 
   .v-tag__title,
+  .v-tag__operator,
   .v-tag__value {
     display: flex;
     align-items: center;
@@ -166,6 +175,12 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
   }
   .v-tag__title.no-value {
     border-radius: inherit;
+  }
+
+  .v-tag__operator {
+    color: initial;
+    background-color: #e4e4e4;
+    font-weight: bold;
   }
 
   .v-tag__value {

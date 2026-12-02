@@ -188,6 +188,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
           if (
             stashTag.key != null &&
             stashTag.value == null &&
+            stashTag.operator != null &&
             stashTag.custom == true
           ) {
             log(`generate a tag`)

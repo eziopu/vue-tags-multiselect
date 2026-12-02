@@ -1,12 +1,14 @@
 import { ref, computed, watch, inject } from "vue";
 
 import { getTagModel } from "../../../models";
-import type { VOptionPropsType } from "../../../types";
+import type { OperatorOption, TagModel, VOptionPropsType } from "../../../types";
 
 import clearHTML from "../../../utils/clearHTML";
+import normalizeOperators from "../../../utils/operators";
 
 import {
   appPropsKey,
+  appStashTagKey,
   appEditTagIndexKey,
   appUpdateTagKey,
   appReFocusKey,
@@ -18,6 +20,7 @@ import {
   dropdownPropsKey,
   dropdownClassListKey,
   dropdownGetTitleInnerHTMLKey,
+  dropdownOperatorsKey,
 } from "../../../injectionKeys";
 
 import { defaultDropdownProps } from "../models";
@@ -45,6 +48,8 @@ export default function useSetTag(
   const dropdownProps = inject(dropdownPropsKey, defaultDropdownProps);
   const dropdownClassList = inject(dropdownClassListKey, computed(() => [] as string[]));
   const dropdownGetTitleInnerHTML = inject(dropdownGetTitleInnerHTMLKey, computed((): string | null => ""));
+  const dropdownOperators = inject(dropdownOperatorsKey, computed(() => normalizeOperators([])));
+  const appStashTag = inject(appStashTagKey)!;
 
   // ============== COMPUTED ==============
 
@@ -62,6 +67,15 @@ export default function useSetTag(
     return clearHTML(elOption.value.innerHTML) || "";
   });
 
+  // 值要搭配的運算子：正在這個 dropdown 選值時，用暫存 tag 已選好的運算子；
+  // 否則（例如 display-all 直接點值）用第一個運算子
+  const currentOperator = computed<OperatorOption>(() => {
+    if (appStashTag.key == dropdownProps.value && appStashTag.operator != null) {
+      return { value: appStashTag.operator, label: appStashTag.operatorElm ?? appStashTag.operator };
+    }
+    return dropdownOperators.value[0];
+  });
+
   const prototypeStashTag = computed(() => {
     const result = Object.seal({ ...getTagModel() });
     result.custom = dropdownProps.custom;
@@ -71,36 +85,50 @@ export default function useSetTag(
     if (props.title) {
       result.key = dropdownProps.value;
       result.titleElm = innerHTML.value;
+      // 有多個運算子時先留空（null），由使用者在下一步選；只有一個就直接帶入
+      const operators = dropdownOperators.value;
+      result.operator = operators.length > 1 ? null : operators[0].value;
+      result.operatorElm = operators.length > 1 ? null : operators[0].label;
     } else {
       result.key = dropdownProps.value;
       result.titleElm = dropdownGetTitleInnerHTML.value;
       result.value = props.value;
       result.valueElm = innerHTML.value;
+      result.operator = currentOperator.value.value;
+      result.operatorElm = currentOperator.value.label;
     }
     return result;
   });
 
+  /** pushTag() 指定運算子時，用它取代目前的運算子（找不到就維持原樣） */
+  const withOperator = (tag: TagModel, operator: string | null): TagModel => {
+    const matched = dropdownOperators.value.find((item) => item.value === operator);
+    return matched ? { ...tag, operator: matched.value, operatorElm: matched.label } : tag;
+  };
+
   // 程式觸發的選取（selected prop、pushTag()、custom 值對應到 option）不檢查 disabled，
   // 語意同 HTML 的 <option disabled selected>：已選取、但使用者不能操作
-  const selectOption = (event?: Event) => {
+  const selectOption = (event?: Event, operator: string | null = null) => {
     emit('click', event);
 
     if (!props.title && props.value == "") {
       return;
     }
 
+    const tag = props.title ? prototypeStashTag.value : withOperator(prototypeStashTag.value, operator);
+
     // 編輯模式
     if (appEditTagIndex.value != -1) {
-      appUpdateTag(prototypeStashTag.value);
+      appUpdateTag(tag);
       appReFocus();
       return;
     }
 
-    if (prototypeStashTag.value.valueElm != null) {
-      appSetTagToTags(prototypeStashTag.value);
+    if (tag.valueElm != null) {
+      appSetTagToTags(tag);
       appSetStashTag();
     } else {
-      appSetStashTag(prototypeStashTag.value);
+      appSetStashTag(tag);
       appNextReFocusDontInit();
     }
     appReFocus();
@@ -118,7 +146,7 @@ export default function useSetTag(
       value.key == dropdownProps.value &&
       value.value == props.value
     ) {
-      selectOption();
+      selectOption(undefined, value.operator);
       appCallOptionSetTagFinish();
     } else if (
       props.title == true &&
@@ -134,6 +162,7 @@ export default function useSetTag(
     elOption,
     isDisabled,
     selectOption,
+    currentOperator,
     innerHTML,
     handleClick,
   };

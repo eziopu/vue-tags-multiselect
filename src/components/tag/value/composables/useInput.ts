@@ -71,7 +71,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
       newTag.valueElm = orriginalTag.valueElm;
       newTag.displayValue = orriginalTag.displayValue;
     } else {
-      if (appIsDuplicateTag(tag.key, newValue)) {
+      if (appIsDuplicateTag(tag.key, newValue, tag.operator)) {
         timer = safeTimeout(() => {
           valueRepeatFlashing();
         }, 500);
@@ -133,7 +133,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     if (inputValue.value == "" || inputValue.value == null) {
       deleteTag("elInputBlur", "value is empty");
     } else if (
-      appIsOnlyOneTheTag(tag.key, inputValue.value) == false
+      appIsOnlyOneTheTag(tag.key, inputValue.value, tag.operator) == false
     ) {
       deleteTag("elInputBlur", "value duplication");
     }

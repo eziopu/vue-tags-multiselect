@@ -1,5 +1,5 @@
 import { computed, provide, readonly } from 'vue'
-import type { DropdownStatusMap } from '../types'
+import type { DropdownStatusMap, OperatorOption } from '../types'
 import type { UseSystemOptionDeps } from './types'
 import {
   appIsUndoOptionVisibleKey,
@@ -47,6 +47,14 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
     return stashTag.key != null && isEditMode.value == false
   })
 
+  // 選了標題、但該 dropdown 有多個運算子還沒選時，列出運算子讓使用者選
+  const pendingOperators = computed<OperatorOption[]>(() => {
+    if (stashTag.key == null || stashTag.operator != null || isEditMode.value == true) {
+      return []
+    }
+    return dropdownStatus[stashTag.key]?.operators ?? []
+  })
+
   // ============== METHODS ==============
 
   const setStashTag = dep.setStashTag
@@ -62,6 +70,16 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
     dep.log('OR conjunction, reset input value refocus app')
     elInputValue.value = ''
     conjunction.value = 'OR'
+
+    focusReInit.value = false
+    elAppFocus()
+  }
+
+  const selectOperator = (operator: OperatorOption): void => {
+    dep.log(`operator "${operator.value}" selected, refocus app`)
+    stashTag.operator = operator.value
+    stashTag.operatorElm = operator.label
+    elInputValue.value = ''
 
     focusReInit.value = false
     elAppFocus()
@@ -95,5 +113,8 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
 
     elOptionUndo,
     elOptionORConjunction,
+
+    pendingOperators,
+    selectOperator,
   }
 }

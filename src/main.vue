@@ -100,6 +100,15 @@
                   <slot name="option-undo"> <i class="v-option__undo--arrow-left"></i>Undo </slot>
                 </div>
               </VTagOption>
+              <!-- 運算子：v-tag-option 的 click 事件在滑鼠點擊與鍵盤 Enter（option.click()）都會觸發 -->
+              <VTagOption
+                v-for="operator in pendingOperators"
+                :key="`operator_${operator.value}`"
+                class="operator"
+                @click="selectOperator(operator)"
+              >
+                <div v-html="operator.label"></div>
+              </VTagOption>
               <VTagOption v-if="isORConjunctionOptionVisible" class="conjunction">
                 <!-- :divided="haveOptionCanSelect" -->
                 <div @click="elOptionORConjunction()">
@@ -118,6 +127,7 @@
               :hidden="dropdown.hidden"
               :custom="dropdown.custom"
               :value="dropdown.value"
+              :operators="dropdown.operators"
               :class="dropdown.class"
             >
               <VTagOption
@@ -238,7 +248,7 @@ const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInp
 
 const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, keydown, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagIndex, elInputValue, log, log2, log3, setStashTag })
 
-const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction } = useSystemOption({ tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
+const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, pendingOperators, selectOperator } = useSystemOption({ tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
 const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props, emit, { isActive, editTagIndex, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
 

@@ -114,7 +114,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
           }
           if (appKeydown.verticalIndex == -1) {
             // dep.checkInputValueIsRepeat();
-            if (appIsOnlyOneTheTag(tag.key, inputValue.value) == false) {
+            if (appIsOnlyOneTheTag(tag.key, inputValue.value, tag.operator) == false) {
               log(`tag value is duplicated`);
               throw "duplicate";
             }

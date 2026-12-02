@@ -15,6 +15,7 @@ import {
   appRequestOptionClickInitKey,
 } from "../../../injectionKeys";
 
+import { DEFAULT_OPERATOR } from "../../../models";
 import { defaultDropdownProps } from "../models";
 import type { VOptionPropsType } from "../../../types";
 import type { UseOptionDeps } from "./types";
@@ -38,14 +39,16 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
 
   // ============== COMPUTED ==============
 
-  const { isCanSearch, isSearchable } = dep;
+  const { isCanSearch, isSearchable, currentOperator } = dep;
 
+  // 同一個值可以搭配不同運算子各成一個 tag，所以只看目前運算子下有沒有選過
   const isSelected = computed(() => {
     return appTags.find((tag) => {
       return (
         tag != undefined &&
         tag.key == dropdownProps.value &&
-        tag.value == props.value
+        tag.value == props.value &&
+        (tag.operator ?? DEFAULT_OPERATOR) == currentOperator.value.value
       );
     })
       ? true
@@ -95,9 +98,12 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
     if (appStashTag.key != undefined) {
       if (appStashTag.key != dropdownProps.value) {
         return true;
-      } else {
-        return isTitle ? true : false;
       }
+      if (isTitle) {
+        return true;
+      }
+      // 運算子還沒選（系統選單正在列出運算子）時，先不顯示值
+      return appStashTag.operator == null;
     }
 
     if (isCanSearch.value == true) {

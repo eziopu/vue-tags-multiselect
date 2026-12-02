@@ -26,6 +26,15 @@ const options4 = [
   },
   { value: 'remark', values: ['yes'] }
 ]
+const options5 = [
+  {
+    value: 'age',
+    custom: true,
+    operators: ['=', '>', '<'],
+    values: [{ title: true, element: 'age' }, '18', '30']
+  },
+  { value: 'remark', values: ['yes'] }
+]
 
 const i18n = 'ui.page.dataMode'
 </script>
@@ -55,6 +64,12 @@ const i18n = 'ui.page.dataMode'
     >
       <template #depiction>
         <p>class `v-red` style like custom-style demo page</p>
+      </template>
+    </DemoTemplate>
+
+    <DemoTemplate label="demo5: [object(operators: [strings]), object]" :datas="options5">
+      <template #depiction>
+        <p>operators: like <code class="tag">&lt;v-tag-dropdown :operators&gt;</code>, see Slot Dropdown page</p>
       </template>
     </DemoTemplate>
 

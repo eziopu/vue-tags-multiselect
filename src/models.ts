@@ -48,6 +48,9 @@ export function getTagModel(item: Partial<TagModel> = {}): TagModel {
     classList: item.classList || [],
     custom: item.custom || false,
     displayValue: item.displayValue || false,
+    // 明確給 null 代表「運算子尚未選定」，要保留；沒給才用預設
+    operator: item.operator === undefined ? DEFAULT_OPERATOR : item.operator,
+    operatorElm: item.operatorElm ?? null,
   }
 }
 
@@ -56,12 +59,15 @@ export function getAppCallOptionSetTag(item: Partial<AppCallOptionSetTag> = {}):
     key: item.key || null,
     value: item.value || null,
     valueIsCustome: item.valueIsCustome || false,
+    operator: item.operator ?? null,
   }
 }
 
 export function getTagsGroupByKeyModel(item: Partial<TagsGroupByKeyModel> = {}): TagsGroupByKeyModel {
   return {
     key: item.key || null,
+    operator: item.operator ?? DEFAULT_OPERATOR,
+    operatorElm: item.operatorElm ?? null,
     values: item.values || [],
     titleElm: item.titleElm || getTagModel().titleElm,
     classList: item.classList || getTagModel().classList,
@@ -72,6 +78,7 @@ export function getTagsGroupByKeyValueModel(item: Partial<TagsGroupByKeyValueMod
   return {
     index: defaultNumber(item.index),
     key: item.key || getTagModel().key,
+    operator: item.operator ?? DEFAULT_OPERATOR,
     custom: item.custom || getTagModel().custom,
     value: item.value || getTagModel().value,
     valueElm: item.valueElm || getTagModel().valueElm,

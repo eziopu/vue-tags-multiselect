@@ -20,6 +20,8 @@ export type {
   TagToken,
   ModelValue,
   GroupedModelValue,
+  OperatorInput,
+  OperatorOption,
   VTagsMultiselectEmits,
 } from './types'
 

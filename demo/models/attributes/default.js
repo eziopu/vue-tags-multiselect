@@ -68,7 +68,8 @@ export const EXPOSES__PUSHTAG_PARAMETER = {
   valueElm: 'null',
   titleElm: 'null',
   classList: [],
-  custom: false
+  custom: false,
+  operator: 'null'
 }
 
 //------------------------------------------------------------------------------
@@ -98,6 +99,7 @@ export const V_DROPDOWN_PROPS = {
   displayAll: false,
   hidden: false,
   custom: false,
+  operators: [],
   class: []
 }
 

@@ -7,6 +7,7 @@ import type {
   RequestOptionClick,
   AppCallOptionSetTag,
   OptionStatusMap,
+  OperatorOption,
   AppProps,
   VDropdownPropsType,
 } from './types'
@@ -23,8 +24,8 @@ export const appSetStashTagKey: InjectionKey<(item?: Partial<TagModel>) => void>
 export const appSetTagToTagsKey: InjectionKey<(item?: Partial<TagModel>) => void> = Symbol('appSetTagToTags')
 export const appUpdateTagKey: InjectionKey<(item: Partial<TagModel>) => void> = Symbol('appUpdateTag')
 export const appDeleteTagsKey: InjectionKey<(indexs: number[]) => void> = Symbol('appDeleteTags')
-export const appIsOnlyOneTheTagKey: InjectionKey<(keyName: string | null, value: string | null) => boolean> = Symbol('appIsOnlyOneTheTag')
-export const appIsDuplicateTagKey: InjectionKey<(keyName: string | null, value: string | null) => boolean> = Symbol('appIsDuplicateTag')
+export const appIsOnlyOneTheTagKey: InjectionKey<(keyName: string | null, value: string | null, operator?: string | null) => boolean> = Symbol('appIsOnlyOneTheTag')
+export const appIsDuplicateTagKey: InjectionKey<(keyName: string | null, value: string | null, operator?: string | null) => boolean> = Symbol('appIsDuplicateTag')
 export const appIsDuplicateTagByKeyKey: InjectionKey<(keyName: string) => boolean> = Symbol('appIsDuplicateTagByKey')
 export const appEditTagIndexKey: InjectionKey<Ref<number>> = Symbol('appEditTagIndex')
 
@@ -70,3 +71,4 @@ export const dropdownGetTitleInnerHTMLKey: InjectionKey<Ref<string | null>> = Sy
 export const dropdownClassListKey: InjectionKey<Ref<string[]>> = Symbol('dropdownClassList')
 export const dropdownIsAnyOptionBeSearchedKey: InjectionKey<Ref<boolean>> = Symbol('dropdownIsAnyOptionBeSearched')
 export const dropdownOptionStatusKey: InjectionKey<OptionStatusMap> = Symbol('dropdownOptionStatus')
+export const dropdownOperatorsKey: InjectionKey<Ref<OperatorOption[]>> = Symbol('dropdownOperators')

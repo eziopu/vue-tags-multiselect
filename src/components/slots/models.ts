@@ -1,5 +1,5 @@
 import type { PropType } from 'vue';
-import type { VDropdownPropsType } from '../../types';
+import type { OperatorInput, VDropdownPropsType } from '../../types';
 
 export const defaultDropdownProps: Readonly<VDropdownPropsType> = {
   disabled: false,
@@ -9,6 +9,7 @@ export const defaultDropdownProps: Readonly<VDropdownPropsType> = {
   custom: false,
   system: false,
   value: '',
+  operators: [],
 };
 
 export function vDropdownProps() {
@@ -20,6 +21,8 @@ export function vDropdownProps() {
     custom: { type: Boolean as PropType<boolean>, default: false },
     system: { type: Boolean as PropType<boolean>, default: false },
     value: { type: String as PropType<string>, default: '' },
+    /** 運算子；沒設定時只有預設的「等於」，流程與 1.x 相同 */
+    operators: { type: Array as PropType<OperatorInput[]>, default: () => [] },
   };
 }
 

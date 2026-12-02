@@ -9,6 +9,7 @@ import {
 } from "vue";
 
 import clearHTML from "../../../utils/clearHTML";
+import normalizeOperators from "../../../utils/operators";
 
 import type { OptionStatusMap, VDropdownPropsType } from "../../../types";
 
@@ -36,6 +37,7 @@ import {
   dropdownClassListKey,
   dropdownIsAnyOptionBeSearchedKey,
   dropdownOptionStatusKey,
+  dropdownOperatorsKey,
 } from "../../../injectionKeys";
 
 export default function useDropdown(props: Readonly<VDropdownPropsType>) {
@@ -54,6 +56,11 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   const appEditTagIndex = inject(appEditTagIndexKey)!;
 
   // ============== COMPUTED ================
+
+  const operators = computed(() => normalizeOperators(props.operators));
+
+  // 有多個運算子時，同一個值可以搭配不同運算子重複使用，跟 custom 一樣不會「選完」
+  const isOpenEnded = computed(() => props.custom == true || operators.value.length > 1);
 
   const getTitleInnerHTML = computed(() => {
     if (elDropdown.value == null) {
@@ -111,7 +118,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       if (hasVNodeTitle.value == false || isChildEditing.value == true) {
         return true;
       }
-      if (appConjunction.value != "OR" && props.custom != true) {
+      if (appConjunction.value != "OR" && isOpenEnded.value != true) {
         return true;
       }
     }
@@ -170,7 +177,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   const isAnyOptionBeSearched = computed(() => optionStatusDerived.value.anySearched);
 
   const isDown = computed(() => {
-    if (props.custom == true) {
+    if (isOpenEnded.value == true) {
       return false;
     }
 
@@ -194,6 +201,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       classList: [],
       custom: props.custom,
       options: {},
+      operators: operators.value,
     };
 
     watchEffect(() => {
@@ -207,6 +215,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       status.titleElm = getTitleInnerHTML.value;
       status.classList = classList.value;
       status.custom = props.custom;
+      status.operators = operators.value;
       status.options = Object.fromEntries(
         options.map((option) => [option.value, { valueElm: option.valueElm, displayValue: option.displayValue }])
       );
@@ -232,6 +241,8 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   provide(dropdownIsAnyOptionBeSearchedKey, isAnyOptionBeSearched);
 
   provide(dropdownOptionStatusKey, optionStatus);
+
+  provide(dropdownOperatorsKey, operators);
 
   return {
     elDropdown,

@@ -133,7 +133,8 @@
           "titleElm": "title的顯示元件",
           "classList": "自訂的class name",
           "custom": "完成tag後, 是否允許任意修改標籤的value值",
-          "displayValue": "完成tag後, 是否改顯示標籤的value值"
+          "displayValue": "完成tag後, 是否改顯示標籤的value值",
+          "operator": "標籤的運算子；沒給時使用該 dropdown 的第一個運算子"
         }
       }
     },
@@ -145,7 +146,8 @@
       "custom": "是否允許任意修改標籤的value值",
       "disabled": "是否禁用該dropdown內的所有的option",
       "divided": "是否頂部有分隔線",
-      "values": "可選擇的options"
+      "values": "可選擇的options",
+      "operators": "運算子清單（字串，或 {'{'} value, label {'}'}，label 可放 HTML）；沒設定時只有預設的「等於」，流程與一般 dropdown 相同"
     },
     "option": {
       "value": "標籤的value值",
@@ -302,8 +304,22 @@
           "mains": {
             "1": "開啟 <code class='tag'>groupByKey</code> 後，v-model 改用 1.x 的 <code class='tag'>{'{'} key: values[] {'}'}</code> 格式，方便從 1.x 升級",
             "2": "注意：此格式無法得知 tag 的順序 —— 同一個 key 的值會被歸在一起，不同 key 之間的先後順序也會遺失",
-            "3": "請在左右兩邊依相同順序選取，比較輸出的差異"
+            "3": "請在左右兩邊依相同順序選取，比較輸出的差異",
+            "4": "運算子資訊也會遺失（這個格式只有 key 與 value）"
           }
+        }
+      },
+      "operators": {
+        "mains": {
+          "1": "設定兩個以上的運算子時，選完標題會先列出運算子，選好後才列出值；v-model 的 <code class='tag'>operator</code> 就是所選運算子的 value",
+          "2": "只有一個運算子時直接帶入、不會多出選運算子的步驟；沒設定時就是預設的「等於」(=)，與一般 dropdown 完全相同",
+          "3": "預設的「等於」不會顯示在 tag 上，其他運算子會顯示在標題與值之間",
+          "4": "同一個值可以搭配不同運算子各成一個 tag；<code class='tag'>merge</code> 只會合併同 key、同運算子的值",
+          "5": "有多個運算子的 dropdown 跟 <code class='tag'>custom</code> 一樣不會被「選完」；同一個 key 要重複選，請用 OR 模式"
+        },
+        "demos": {
+          "string": "字串簡寫：value 與顯示文字相同",
+          "object": "物件寫法：label 可放 HTML，v-model 輸出的是 value"
         }
       }
     },

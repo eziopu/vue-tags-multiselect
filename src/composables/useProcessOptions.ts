@@ -3,13 +3,16 @@ import type { AppProps, ProcessedDropdown, ProcessedOption, OptionsInput, Dropdo
 import type { UseProcessOptionsDeps } from './types'
 import { vDropdownProps, vOptionProps } from '../components/slots/models'
 
-type PropsDefaults<T extends Record<string, { default: unknown }>> = { [K in keyof T]: T[K]['default'] }
+// 陣列／物件 prop 的 default 是工廠函式，要呼叫後才是預設值
+type DefaultValue<D> = D extends (...args: never[]) => infer R ? R : D
+type PropsDefaults<T extends Record<string, { default: unknown }>> = { [K in keyof T]: DefaultValue<T[K]['default']> }
 
 function extractDefaults<T extends Record<string, { default: unknown }>>(propsDefinition: T): PropsDefaults<T> {
   const defaults = {} as PropsDefaults<T>
 
   for (const key of Object.keys(propsDefinition) as (keyof T)[]) {
-    defaults[key] = propsDefinition[key].default
+    const value = propsDefinition[key].default
+    defaults[key] = (typeof value === 'function' ? value() : value) as PropsDefaults<T>[typeof key]
   }
 
   return defaults

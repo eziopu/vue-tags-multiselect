@@ -32,9 +32,9 @@ defineOptions({ name: 'v-option' })
 
 const props = defineProps(vOptionProps())
 const emit = defineEmits<{ click: [event?: Event] }>()
-const { elOption, innerHTML, isDisabled, handleClick, selectOption } = useSetTag(props, emit)
+const { elOption, innerHTML, isDisabled, handleClick, selectOption, currentOperator } = useSetTag(props, emit)
 const { isCanSearch, isSearchable } = useSearch(props, { innerHTML })
-const { isSelected, isHover, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption })
+const { isSelected, isHover, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator })
 const { isDuplicateOption } = useRegistration(props, { elOption, isHidden, isSelected, isSearchable })
 </script>
 

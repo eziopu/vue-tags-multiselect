@@ -2,6 +2,7 @@ import { ref, reactive, provide, computed, watch } from 'vue'
 import type { TagModel, TagsGroupByKeyModel, AppEmit } from '../types'
 import type { UseTagDeps } from './types'
 import {
+  DEFAULT_OPERATOR,
   getTagModel,
   getTagsGroupByKeyModel,
   getTagsGroupByKeyValueModel,
@@ -36,8 +37,9 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
   const tagsGroupByTitle = computed<TagsGroupByKeyModel[]>(() => {
     const group: TagsGroupByKeyModel[] = tags.reduce((result: TagsGroupByKeyModel[], item: TagModel) => {
+      // merge 時同 key、同運算子的值合併成一個 tag；不同運算子各自一個 tag
       const existing = result.find(
-        (i) => i.key === item.key && i.titleElm != null
+        (i) => i.key === item.key && i.operator === item.operator && i.titleElm != null
       )
       if (existing) {
         existing.values.push(getTagsGroupByKeyValueModel(item))
@@ -45,6 +47,8 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
         result.push(
           getTagsGroupByKeyModel({
             key: item.key,
+            operator: item.operator,
+            operatorElm: item.operatorElm,
             classList: item.classList,
             values: [getTagsGroupByKeyValueModel(item)],
             titleElm: item.titleElm,
@@ -59,9 +63,10 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
       return group
     }
 
-    if (lastTag.key != group[group.length-1].key) {
-      // 找到包含指定鍵的物件
-      const index = group.findIndex(obj => obj.key === lastTag.key)
+    const lastGroup = group[group.length - 1]
+    if (lastTag.key != lastGroup.key || lastTag.operator != lastGroup.operator) {
+      // 找到包含指定鍵（與運算子）的物件
+      const index = group.findIndex(obj => obj.key === lastTag.key && obj.operator === lastTag.operator)
 
       if (index !== -1) {
         // 將該物件從原始位置移除並放到陣列的最後
@@ -100,7 +105,8 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
   const setTagToTags = (item: Partial<TagModel> = {}): void => {
     (item as TagModel).index = tags.length
-    tags.push({ ...getTagModel(item) })
+    // 完成的 tag 一定要有運算子；null 只允許出現在暫存 tag
+    tags.push({ ...getTagModel({ ...item, operator: item.operator ?? DEFAULT_OPERATOR }) })
     log(`stashTag to tags`, `success`)
   }
 
@@ -144,21 +150,21 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     }
   }
 
-  const isOnlyOneTheTag = (keyName: string | null, value: string | null): boolean => {
+  const isOnlyOneTheTag = (keyName: string | null, value: string | null, operator: string | null = DEFAULT_OPERATOR): boolean => {
     const filterTags = tags.filter((tag) => {
-      return tag.key == keyName && tag.value == value
+      return tag.key == keyName && tag.value == value && tag.operator == operator
     })
 
     return filterTags.length == 1
   }
 
-  const isDuplicateTag = (keyName: string | null, value: string | null): boolean => {
+  const isDuplicateTag = (keyName: string | null, value: string | null, operator: string | null = DEFAULT_OPERATOR): boolean => {
     return tags
       .filter((tag) => {
         return tag.key != undefined
       })
       .find((tag) => {
-        return tag.key == keyName && tag.value == value
+        return tag.key == keyName && tag.value == value && tag.operator == operator
       })
       ? true
       : false

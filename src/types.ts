@@ -9,10 +9,16 @@ export interface TagModel {
   classList: string[]
   custom: boolean
   displayValue: boolean
+  /** 運算子；null 只會出現在暫存 tag 的「選運算子」階段 */
+  operator: string | null
+  /** 運算子的顯示 HTML（label） */
+  operatorElm: string | null
 }
 
 export interface TagsGroupByKeyModel {
   key: string | null
+  operator: string | null
+  operatorElm: string | null
   values: TagsGroupByKeyValueModel[]
   titleElm: string | null
   classList: string[]
@@ -21,10 +27,21 @@ export interface TagsGroupByKeyModel {
 export interface TagsGroupByKeyValueModel {
   index: number
   key: string | null
+  operator: string | null
   custom: boolean
   value: string | null
   valueElm: string | null
   displayValue: boolean
+}
+
+// ====== Operators ======
+
+/** `<v-tag-dropdown :operators>` 的寫法：字串是簡寫，物件的 label 可放 HTML */
+export type OperatorInput = string | { value: string; label?: string }
+
+export interface OperatorOption {
+  value: string
+  label: string
 }
 
 export interface PlaceholdersModel {
@@ -48,6 +65,8 @@ export interface AppCallOptionSetTag {
   key: string | null
   value: string | null
   valueIsCustome: boolean
+  /** pushTag() 指定的運算子；null = 使用該 dropdown 的預設 */
+  operator: string | null
 }
 
 // ====== Dropdown Status ======
@@ -63,6 +82,8 @@ export interface DropdownStatusEntry {
   classList: string[]
   custom: boolean
   options: Record<string, { valueElm: string | null; displayValue: boolean }>
+  /** 正規化後的運算子，至少一個（沒設定時為預設的「等於」） */
+  operators: OperatorOption[]
 }
 
 export type DropdownStatusMap = Record<string, DropdownStatusEntry>
@@ -113,6 +134,7 @@ export interface ProcessedDropdown {
   custom: boolean
   value: string
   class?: string
+  operators: OperatorInput[]
   values: ProcessedOption[]
 }
 
@@ -152,6 +174,7 @@ export interface DropdownInputObject {
   custom?: boolean
   value?: string
   class?: string
+  operators?: OperatorInput[]
   values: (string | OptionInputObject)[]
 }
 
@@ -186,6 +209,7 @@ export interface VDropdownPropsType {
   custom: boolean
   system: boolean
   value: string
+  operators: OperatorInput[]
 }
 
 export interface VOptionPropsType {
@@ -209,6 +233,8 @@ export interface TagComponentProp {
   classList: string[]
   custom?: boolean
   displayValue?: boolean
+  operator?: string | null
+  operatorElm?: string | null
   values?: TagsGroupByKeyValueModel[]
 }
 
@@ -216,6 +242,7 @@ export interface TagComponentProp {
 export interface TagValueComponentProp {
   index: number
   key: string | null
+  operator: string | null
   value: string | null
   valueElm: string | null
   custom: boolean
