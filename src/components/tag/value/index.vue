@@ -5,7 +5,7 @@
       editing: editMyself,
       pointer: isEditVisible,
     }"
-    :data-index="tag.index"
+    :data-tag-id="tag.id"
     tabindex="0"
     @click="handleClick"
   >

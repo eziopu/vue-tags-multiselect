@@ -25,8 +25,7 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
 
   // ============== OUTPUT ==============
 
-  // tags 刪除時用 delete 留洞，filter 會略過洞
-  const tagTokens = computed<TagToken[]>(() => tags.filter((tag) => tag !== undefined).map(toTagToken))
+  const tagTokens = computed<TagToken[]>(() => tags.map(toTagToken))
 
   const output = computed<ModelValue>(() => (props.groupByKey ? tagsGroupByKey.value : tagTokens.value))
 
@@ -150,7 +149,7 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
       }
     }
 
-    dep.editTagIndex.value = -1
+    dep.editTagId.value = -1
     tags.splice(0, tags.length)
     resolved.forEach((tag) => dep.setTagToTags(tag))
     pendingModelValue = isWaiting ? input : null

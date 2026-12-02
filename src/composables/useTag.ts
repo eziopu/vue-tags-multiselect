@@ -17,7 +17,7 @@ import {
   appIsOnlyOneTheTagKey,
   appIsDuplicateTagKey,
   appIsDuplicateTagByKeyKey,
-  appEditTagIndexKey,
+  appEditTagIdKey,
 } from '../injectionKeys'
 
 export default function useTag(emit: AppEmit, dep: UseTagDeps) {
@@ -25,14 +25,17 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
   const tags: TagModel[] = reactive([])
 
+  // 每個 tag 的穩定 id：刪除用 splice，陣列位置會變、id 不會；畫面上的 :key 也用它
+  let nextTagId = 0
+
   const stashTag: TagModel = reactive(getTagModel())
 
-  const editTagIndex = ref(-1)
+  const editTagId = ref(-1)
 
   // ============== COMPUTED ==============
 
   const isEditMode = computed(() => {
-    return editTagIndex.value != -1
+    return editTagId.value != -1
   })
 
   const tagsGroupByTitle = computed<TagsGroupByKeyModel[]>(() => {
@@ -104,19 +107,18 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   }
 
   const setTagToTags = (item: Partial<TagModel> = {}): void => {
-    (item as TagModel).index = tags.length
     // 完成的 tag 一定要有運算子；null 只允許出現在暫存 tag
-    tags.push({ ...getTagModel({ ...item, operator: item.operator ?? DEFAULT_OPERATOR }) })
+    tags.push({ ...getTagModel({ ...item, operator: item.operator ?? DEFAULT_OPERATOR }), id: nextTagId++ })
     log(`stashTag to tags`, `success`)
   }
 
   const updateTag = (item: Partial<TagModel> = {}): void => {
-    if (editTagIndex.value == -1) {
+    if (editTagId.value == -1) {
       log(`cannot update the tag, not in edit mode`, `error`)
       return
     }
 
-    const tag = tags[editTagIndex.value]
+    const tag = tags.find((tag) => tag.id === editTagId.value)
     if (tag == undefined) {
       log(`cannot update the tag, tag is undefined`, `error`)
       return
@@ -131,22 +133,24 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     log2(`new value : ${item.value}`)
   }
 
-  const deleteTags = (indexs: number[] = []): void => {
-    if (indexs.length == 0) {
-      log(`delete tag indexs length is 0`, `error`)
+  const deleteTags = (ids: number[] = []): void => {
+    if (ids.length == 0) {
+      log(`delete tag ids length is 0`, `error`)
       return
     }
 
-    for (const index of indexs) {
-      // Do not use splice.
-      // deleting or updating tag by index may affect the calculation of the index.
+    for (const id of ids) {
+      const position = tags.findIndex((tag) => tag.id === id)
+      if (position === -1) {
+        log(`delete tag: no tag with id ${id}`, `error`)
+        continue
+      }
       emit('remove-tag', {
-        key: tags[index].key,
-        value: tags[index].value,
+        key: tags[position].key,
+        value: tags[position].value,
       })
-      delete tags[index]
-      // tags.splice(index, 1);
-      log(`delete tag by index is ${index}`, `success`)
+      tags.splice(position, 1)
+      log(`delete tag ${id}`, `success`)
     }
   }
 
@@ -159,15 +163,8 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   }
 
   const isDuplicateTag = (keyName: string | null, value: string | null, operator: string | null = DEFAULT_OPERATOR): boolean => {
-    return tags
-      .filter((tag) => {
-        return tag.key != undefined
-      })
-      .find((tag) => {
-        return tag.key == keyName && tag.value == value && tag.operator == operator
-      })
-      ? true
-      : false
+    // 沒有 key 的 tag（從輸入框直接建立）也要比對
+    return tags.some((tag) => tag.key == keyName && tag.value == value && tag.operator == operator)
   }
 
   const isDuplicateTagByKey = (keyName: string): boolean => {
@@ -188,14 +185,14 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   provide(appIsDuplicateTagKey, isDuplicateTag)
   provide(appIsDuplicateTagByKeyKey, isDuplicateTagByKey)
 
-  provide(appEditTagIndexKey, editTagIndex)
+  provide(appEditTagIdKey, editTagId)
 
   // ============== EMIT ==============
 
   watch(stashTag, (value) => {
     if (value.key) {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { index, ...rest } = value
+      const { id, ...rest } = value
       emit('selecting-tag', rest)
     } else {
       emit('selecting-tag', {})
@@ -207,7 +204,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     stashTag,
     isEditMode,
 
-    editTagIndex,
+    editTagId,
 
     tagsGroupByKey,
     tagsGroupByTitle,

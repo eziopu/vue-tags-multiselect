@@ -510,3 +510,63 @@ describe('src 審查：props 響應性與註冊（中優先 7、8）', () => {
     expect(emitted.some((value, i) => i > 0 && value === emitted[i - 1])).toBe(false)
   })
 })
+
+describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="color" custom>
+      <v-tag-option title>Color</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('用 Enter 建立 tag 時不會建出重複的（沒有 key 的、custom 的）', async () => {
+    ms = mountMultiselect(SLOT, { merge: false })
+    await ms.focus()
+    for (let i = 0; i < 2; i++) {
+      await ms.type('abc')
+      await ms.press('Enter')
+      await ms.focus()
+      await ms.clickOption('Color')
+      await ms.type('red')
+      await ms.press('Enter')
+      await ms.focus()
+    }
+
+    expect(ms.tags()).toEqual(['abc', 'Color red'])
+    expect(ms.input.element.value).toBe('')
+  })
+
+  it('pushTag() 不會建出重複的沒有 key 的 tag', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.pushTag({ value: 'abc' })
+    await ms.pushTag({ value: 'abc' })
+
+    expect(ms.tags()).toEqual(['abc'])
+  })
+
+  it('刪掉前面的 tag 後，後面 tag 的元件不會被改拿去顯示別的 tag', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, {
+      model: [
+        { key: 'country', operator: '=', value: 'tw' },
+        { key: 'color', operator: '=', value: 'red' },
+      ],
+    })
+    await ms.focus()
+    const second = ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag')[1].element
+
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon').trigger('click')
+    await flushPromises()
+
+    const remaining = ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag')
+    expect(remaining).toHaveLength(1)
+    expect(remaining[0].element).toBe(second)
+    expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'red', custom: true }])
+    expect(ms.app.emitted('remove-tag')).toEqual([[{ key: 'country', value: 'tw' }]])
+  })
+})

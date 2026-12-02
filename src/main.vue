@@ -17,11 +17,8 @@
   >
     <div class="v-tags-multiselect__tags v-overflow-tags" ref="elTags" v-if="isTagPositionVisible">
       <VTag
-        v-for="(tag, index) in merge == true
-          ? tagsGroupByTitle
-          : tags.filter((tag) => tag !== undefined)"
-        ref="elTag"
-        :key="`tag-${index}`"
+        v-for="tag in displayTags"
+        :key="tagKey(tag)"
         :tag="tag"
       >
         <template v-slot:tag-conjunction>
@@ -47,11 +44,8 @@
         v-if="!isTagPositionVisible"
       >
         <VTag
-          v-for="(tag, index) in merge == true
-            ? tagsGroupByTitle
-            : tags.filter((tag) => tag !== undefined)"
-          ref="elTag"
-          :key="`tag-${index}`"
+          v-for="tag in displayTags"
+          :key="tagKey(tag)"
           :tag="tag"
         >
           <template v-slot:tag-conjunction>
@@ -196,8 +190,9 @@ import VTagDropdown from './components/slots/v-dropdown.vue'
 import VTagOption from './components/slots/v-option.vue'
 
 // composables
+import { computed } from 'vue'
 import type { PropType } from 'vue'
-import type { PlaceholdersModel, OptionsInput, ModelValue, VTagsMultiselectEmits } from './types'
+import type { PlaceholdersModel, OptionsInput, ModelValue, VTagsMultiselectEmits, TagModel, TagsGroupByKeyModel } from './types'
 import useLog from './composables/useLog'
 import useProcessOptions from './composables/useProcessOptions'
 import usePreprocessedData from './composables/usePreprocessedData'
@@ -246,21 +241,26 @@ const { dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isPassTagInp
 
 const { processedOptions } = useProcessOptions(props, { log })
 
-const { tags, stashTag, isEditMode, editTagIndex, tagsGroupByKey, tagsGroupByTitle, updateTag, deleteTags, setStashTag, setTagToTags, isDuplicateTag } = useTag(emit, { log, log2, log3 })
+const { tags, stashTag, isEditMode, editTagId, tagsGroupByKey, tagsGroupByTitle, updateTag, deleteTags, setStashTag, setTagToTags, isDuplicateTag } = useTag(emit, { log, log2, log3 })
 
-useModelValue(props, emit, { tags, tagsGroupByKey, setTagToTags, editTagIndex, dropdownStatus, log })
+// merge 時同 key＋運算子的值合併成一個 tag
+const displayTags = computed<(TagModel | TagsGroupByKeyModel)[]>(() => (props.merge ? tagsGroupByTitle.value : tags))
+// 用 tag 的 id 當 key（合併後用第一個值的 id）：刪除或重排時，元件不會被拿去顯示別的 tag
+const tagKey = (tag: TagModel | TagsGroupByKeyModel): number => ('values' in tag ? tag.values[0].id : tag.id)
+
+useModelValue(props, emit, { tags, tagsGroupByKey, setTagToTags, editTagId, dropdownStatus, log })
 
 const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, { tags, stashTag, appIsLock, appIsFinish, isAllDropdownIsDown })
 
-const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, keydown, tabindex, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagIndex, elInputValue, log, log2, log3, setStashTag })
+const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, keydown, tabindex, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagId, elInputValue, log, log2, log3, setStashTag })
 
 const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, pendingOperators, selectOperator } = useSystemOption({ tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
-const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props, emit, { isActive, editTagIndex, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
+const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props, emit, { isActive, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
 
 useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 
-const { handleKeydown } = useKeyboard(props, { focusApp, tags, tagsGroupByTitle, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagIndex, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction })
+const { handleKeydown } = useKeyboard(props, { focusApp, tags, tagsGroupByTitle, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, isDuplicateTag, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction })
 
 const { isClearableVisible, clear } = useClearable(props, emit, { tags, tagsGroupByTitle, elInputValue, isEditMode, init, log })
 

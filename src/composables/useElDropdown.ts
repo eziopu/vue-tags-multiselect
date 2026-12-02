@@ -7,7 +7,7 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
 
   const appIsActive = dep.isActive
 
-  const editTagIndex = dep.editTagIndex
+  const editTagId = dep.editTagId
 
   const stashTag = dep.stashTag
 
@@ -33,7 +33,7 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
 
 
   const isElDropdownVisible = computed(() => {
-    if (editTagIndex.value != -1) {
+    if (editTagId.value != -1) {
       if (stashTag.key == null) {
         return false
       }
@@ -73,7 +73,7 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
     left: '0px'
   })
 
-  watch(editTagIndex, async (value: number) => {
+  watch(editTagId, async (value: number) => {
     await nextTick()
 
     const elControlsRect = elControls.value!.getBoundingClientRect()

@@ -7,14 +7,14 @@ import {
   appEnableKey,
   appIsLockKey,
   appElInputValueKey,
-  appEditTagIndexKey,
+  appEditTagIdKey,
   appPlaceholdersKey,
   appSetStashTagKey,
 } from "../../../../injectionKeys";
 import type { TagValueProps, UseValueDeps } from "./types";
 
 export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDeps) {
-  // props.tag 不能先存成變數：merge 時 tag 物件每次都是新的、tag 以位置為 key 會重用元件，存起來會讀到舊的 tag
+  // props.tag 不能先存成變數：merge 時 tag 物件每次重算都是新的，存起來會讀到舊的 tag
   // ============== REF ================
 
   const elInput = dep.elInput;
@@ -34,7 +34,7 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
   const appEnable = inject(appEnableKey)!;
   const appIsLock = inject(appIsLockKey)!;
   const appElInputValue = inject(appElInputValueKey)!;
-  const appEditTagIndex = inject(appEditTagIndexKey)!;
+  const appEditTagId = inject(appEditTagIdKey)!;
   const appPlaceholders = inject(appPlaceholdersKey)!;
 
   // ============== COMPUTED ==============
@@ -52,7 +52,7 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
   });
 
   const editMyself = computed(() => {
-    return appEditTagIndex.value == props.tag.index;
+    return appEditTagId.value == props.tag.id;
   });
 
   const editByinput = computed(() => {
@@ -97,7 +97,7 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     if (isEditVisible.value == false) return;
 
     if (editMyself.value == false) {
-      appEditTagIndex.value = props.tag.index;
+      appEditTagId.value = props.tag.id;
       appElInputValue.value = "";
       appSetStashTag(props.tag);
       appEnable();

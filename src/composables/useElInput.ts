@@ -39,8 +39,6 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
       : 99
   })
 
-  // 刪除 tag 是 delete 留洞，tags.length 不會變小，要看還有沒有實際的 tag
-  const hasTags = computed(() => tags.some((tag) => tag !== undefined))
 
   const isAllDropdownIsDown = dep.isAllDropdownIsDown
   const elInputPlaceholder = computed(() => {
@@ -53,7 +51,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
     if (props.loading == true) return loading
     if (appIsFinish.value == true) return finish
 
-    if (!hasTags.value && !stashTag.key) {
+    if (tags.length == 0 && !stashTag.key) {
       return initial
     }
 

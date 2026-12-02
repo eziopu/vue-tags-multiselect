@@ -23,11 +23,12 @@ export const appStashTagKey: InjectionKey<TagModel> = Symbol('appStashTag')
 export const appSetStashTagKey: InjectionKey<(item?: Partial<TagModel>) => void> = Symbol('appSetStashTag')
 export const appSetTagToTagsKey: InjectionKey<(item?: Partial<TagModel>) => void> = Symbol('appSetTagToTags')
 export const appUpdateTagKey: InjectionKey<(item: Partial<TagModel>) => void> = Symbol('appUpdateTag')
-export const appDeleteTagsKey: InjectionKey<(indexs: number[]) => void> = Symbol('appDeleteTags')
+export const appDeleteTagsKey: InjectionKey<(ids: number[]) => void> = Symbol('appDeleteTags')
 export const appIsOnlyOneTheTagKey: InjectionKey<(keyName: string | null, value: string | null, operator?: string | null) => boolean> = Symbol('appIsOnlyOneTheTag')
 export const appIsDuplicateTagKey: InjectionKey<(keyName: string | null, value: string | null, operator?: string | null) => boolean> = Symbol('appIsDuplicateTag')
 export const appIsDuplicateTagByKeyKey: InjectionKey<(keyName: string) => boolean> = Symbol('appIsDuplicateTagByKey')
-export const appEditTagIndexKey: InjectionKey<Ref<number>> = Symbol('appEditTagIndex')
+/** 編輯中 tag 的 id；-1 = 沒有在編輯 */
+export const appEditTagIdKey: InjectionKey<Ref<number>> = Symbol('appEditTagId')
 
 // === useApp ===
 export const appPropsKey: InjectionKey<Readonly<AppProps>> = Symbol('appProps')

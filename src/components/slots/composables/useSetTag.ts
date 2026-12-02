@@ -9,7 +9,7 @@ import normalizeOperators from "../../../utils/operators";
 import {
   appPropsKey,
   appStashTagKey,
-  appEditTagIndexKey,
+  appEditTagIdKey,
   appUpdateTagKey,
   appReFocusKey,
   appNextReFocusDontInitKey,
@@ -36,7 +36,7 @@ export default function useSetTag(
   // ============== INJECTs ================
 
   const appProps = inject(appPropsKey)!;
-  const appEditTagIndex = inject(appEditTagIndexKey)!;
+  const appEditTagId = inject(appEditTagIdKey)!;
   const appUpdateTag = inject(appUpdateTagKey)!;
   const appReFocus = inject(appReFocusKey)!;
   const appNextReFocusDontInit = inject(appNextReFocusDontInitKey)!;
@@ -118,7 +118,7 @@ export default function useSetTag(
     const tag = props.title ? prototypeStashTag.value : withOperator(prototypeStashTag.value, operator);
 
     // 編輯模式
-    if (appEditTagIndex.value != -1) {
+    if (appEditTagId.value != -1) {
       appUpdateTag(tag);
       appReFocus();
       return;

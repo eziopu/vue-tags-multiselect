@@ -40,7 +40,7 @@ export function getKeydownModel(item: Partial<KeydownModel> = {}): KeydownModel 
 
 export function getTagModel(item: Partial<TagModel> = {}): TagModel {
   return {
-    index: defaultNumber(item.index),
+    id: defaultNumber(item.id),
     key: item.key || null,
     value: item.value || null,
     valueElm: item.valueElm || null,
@@ -76,7 +76,7 @@ export function getTagsGroupByKeyModel(item: Partial<TagsGroupByKeyModel> = {}):
 
 export function getTagsGroupByKeyValueModel(item: Partial<TagsGroupByKeyValueModel> = {}): TagsGroupByKeyValueModel {
   return {
-    index: defaultNumber(item.index),
+    id: defaultNumber(item.id),
     key: item.key || getTagModel().key,
     operator: item.operator ?? DEFAULT_OPERATOR,
     custom: item.custom || getTagModel().custom,

@@ -2,7 +2,7 @@ import { ref, watch, computed, inject, onMounted } from "vue";
 
 import {
   appTagsKey,
-  appEditTagIndexKey,
+  appEditTagIdKey,
   appStashTagKey,
   appConjunctionKey,
   dropdownPropsKey,
@@ -24,7 +24,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
   // ============== INJECTs ================
 
   const appTags = inject(appTagsKey)!;
-  const appEditTagIndex = inject(appEditTagIndexKey)!;
+  const appEditTagId = inject(appEditTagIdKey)!;
   const appStashTag = inject(appStashTagKey)!;
   const appConjunction = inject(appConjunctionKey)!;
 
@@ -45,7 +45,6 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
   const isSelected = computed(() => {
     return appTags.find((tag) => {
       return (
-        tag != undefined &&
         tag.key == dropdownProps.value &&
         tag.value == props.value &&
         (tag.operator ?? DEFAULT_OPERATOR) == currentOperator.value.value
@@ -57,7 +56,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
 
   const isSelectedByKey = computed(() => {
     return appTags.find((tag) => {
-      return tag != undefined && tag.key == dropdownProps.value;
+      return tag.key == dropdownProps.value;
     })
       ? true
       : false;
@@ -75,7 +74,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
     }
 
     // 編輯模式
-    if (appEditTagIndex.value != -1) {
+    if (appEditTagId.value != -1) {
       if (isTitle) {
         return true;
       }

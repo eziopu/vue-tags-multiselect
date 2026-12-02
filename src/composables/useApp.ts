@@ -41,7 +41,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
   const conjunction = ref('')
 
-  const editTagIndex = dep.editTagIndex
+  const editTagId = dep.editTagId
 
   const elInputValue = dep.elInputValue
 
@@ -69,11 +69,11 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
       `app initialize${where != '' ? ', called by ' + where : ''}`
     )
     dep.log2(`reset stashTag`)
-    dep.log2(`reset edit tag index`)
+    dep.log2(`reset edit tag id`)
     dep.log2(`reset keydown index`)
     dep.log2(`reset conjunction`)
     elInputValue.value = ''
-    editTagIndex.value = -1
+    editTagId.value = -1
     setStashTag()
 
     initKeydown()

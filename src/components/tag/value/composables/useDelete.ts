@@ -24,7 +24,7 @@ export default function useDelete(props: Readonly<TagValueProps>) {
       `method available${where != "" ? ", called by " + where : ""}
       ${reason != "" ? ", " + reason : ""}`
     );
-    appDeleteTags([props.tag.index]);
+    appDeleteTags([props.tag.id]);
     appReFocus();
   };
 

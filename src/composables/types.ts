@@ -23,7 +23,7 @@ export type UseProcessOptionsDeps = Pick<LogApi, 'log'>
 
 export type UseTagDeps = Pick<LogApi, 'log' | 'log2' | 'log3'>
 
-export type UseModelValueDeps = Pick<TagApi, 'tags' | 'tagsGroupByKey' | 'setTagToTags' | 'editTagIndex'> &
+export type UseModelValueDeps = Pick<TagApi, 'tags' | 'tagsGroupByKey' | 'setTagToTags' | 'editTagId'> &
   Pick<PreprocessedApi, 'dropdownStatus'> &
   Pick<LogApi, 'log'>
 
@@ -31,7 +31,7 @@ export type UseElInputDeps = Pick<TagApi, 'tags' | 'stashTag'> &
   Pick<PreprocessedApi, 'appIsLock' | 'appIsFinish' | 'isAllDropdownIsDown'>
 
 export type UseAppDeps = Pick<ElInputApi, 'elInput' | 'elInputValue'> &
-  Pick<TagApi, 'editTagIndex' | 'setStashTag'> &
+  Pick<TagApi, 'editTagId' | 'setStashTag'> &
   Pick<LogApi, 'log' | 'log2' | 'log3'>
 
 export type UseSystemOptionDeps = Pick<
@@ -44,7 +44,7 @@ export type UseSystemOptionDeps = Pick<
   Pick<LogApi, 'log'>
 
 export type UseElDropdownDeps = Pick<AppApi, 'isActive' | 'elApp' | 'elControls'> &
-  Pick<TagApi, 'editTagIndex' | 'stashTag'> &
+  Pick<TagApi, 'editTagId' | 'stashTag'> &
   Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown' | 'isAllDropdownIsHidden'> &
   Pick<SystemOptionApi, 'isUndoOptionVisible' | 'isORConjunctionOptionVisible'>
 
@@ -67,7 +67,8 @@ export type UseKeyboardDeps = Pick<
     | 'setTagToTags'
     | 'setStashTag'
     | 'deleteTags'
-    | 'editTagIndex'
+    | 'editTagId'
+    | 'isDuplicateTag'
   > &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<ElDropdownApi, 'elDropdown'> &

@@ -26,7 +26,7 @@
     <div class="v-tag__values" v-if="tag.values">
       <template
         v-for="(value, childIndex) in tag.values"
-        :key="`v-tag__value--${childIndex}`"
+        :key="value.id"
       >
         <ValueRender :tag="value">
           <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
@@ -34,7 +34,7 @@
         <div
           v-if="childIndex + 1 != tag.values.length"
           class="v-tag__values--conjunction"
-          :key="`v-tag__values--conjunction--${childIndex}`"
+          :key="`conjunction-${value.id}`"
         >
           <slot name="tag-conjunction">&</slot>
         </div>
@@ -56,7 +56,7 @@ import type { TagComponentProp, TagValueComponentProp } from '../../types'
 import {
   appPropsKey,
   appIsLockKey,
-  appEditTagIndexKey,
+  appEditTagIdKey,
   appDeleteTagsKey,
   logKey,
 } from '../../injectionKeys'
@@ -74,21 +74,19 @@ const props = defineProps({
 
 const appProps = inject(appPropsKey)!
 const appIsLock = inject(appIsLockKey)!
-const appEditTagIndex = inject(appEditTagIndexKey)!
+const appEditTagId = inject(appEditTagIdKey)!
 const appDeleteTags = inject(appDeleteTagsKey)!
 const log = inject(logKey)!
 
 // ============== COMPUTED ==============
 
 const childrenEditing = computed(() => {
-  if (appEditTagIndex.value == -1) return false
+  if (appEditTagId.value == -1) return false
 
   const tag = props.tag
-  const indexs = tag.values
-    ? tag.values.map((t) => t.index)
-    : [tag.index ?? -1]
+  const ids = tag.values ? tag.values.map((t) => t.id) : [tag.id ?? -1]
 
-  return indexs.includes(appEditTagIndex.value)
+  return ids.includes(appEditTagId.value)
 })
 
 // 預設的「等於」不顯示，維持 1.x 的外觀
@@ -125,16 +123,13 @@ const deletes = (event: Event) => {
   }
 
   const tag = props.tag
-  let indexs = [tag.index ?? -1]
-  if (tag.values) {
-    indexs = tag.values.map((value) => value.index)
-  }
-  appDeleteTags(indexs)
+  const ids = tag.values ? tag.values.map((value) => value.id) : [tag.id ?? -1]
+  appDeleteTags(ids)
   return
 }
 
-// TagComponentProp.index 為 optional，但 ValueRender 需要 TagValueComponentProp（index required）
-// v-if="tag.valueElm || tag.value" 條件下 tag 必為有 index 的完整 tag
+// TagComponentProp.id 為 optional，但 ValueRender 需要 TagValueComponentProp（id required）
+// v-if="tag.valueElm || tag.value" 條件下 tag 必為有 id 的完整 tag
 const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponentProp
 </script>
 

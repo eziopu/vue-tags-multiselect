@@ -5,7 +5,7 @@ import {
   appIsEnableKey,
   appIsDuplicateTagKey,
   appIsOnlyOneTheTagKey,
-  appEditTagIndexKey,
+  appEditTagIdKey,
   appUpdateTagKey,
   appStashTagKey,
   appBlurKey,
@@ -46,10 +46,10 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   const appIsEnable = inject(appIsEnableKey)!;
   const appIsDuplicateTag = inject(appIsDuplicateTagKey)!;
   const appIsOnlyOneTheTag = inject(appIsOnlyOneTheTagKey)!;
-  const appEditTagIndex = inject(appEditTagIndexKey)!;
+  const appEditTagId = inject(appEditTagIdKey)!;
 
   const editMyself = computed(() => {
-    return appEditTagIndex.value == props.tag.index;
+    return appEditTagId.value == props.tag.id;
   });
 
   // 要比 useValue 把 tag 的值填進輸入框更早執行，所以註冊在 inputValue 的 watch 之前

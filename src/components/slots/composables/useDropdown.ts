@@ -29,7 +29,7 @@ const CLASS_BLACKLIST = new Set([
 
 import {
   appStashTagKey,
-  appEditTagIndexKey,
+  appEditTagIdKey,
   appIsDuplicateTagByKeyKey,
   appIsUndoOptionVisibleKey,
   appIsORConjunctionOptionVisibleKey,
@@ -58,7 +58,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
   const appStashTag = inject(appStashTagKey)!;
 
-  const appEditTagIndex = inject(appEditTagIndexKey)!;
+  const appEditTagId = inject(appEditTagIdKey)!;
 
   // ============== COMPUTED ================
 
@@ -86,7 +86,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   });
 
   const isChildEditing = computed(() => {
-    if (appStashTag.key == props.value && appEditTagIndex.value != -1) {
+    if (appStashTag.key == props.value && appEditTagId.value != -1) {
       return true;
     }
     return false;
@@ -101,12 +101,12 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
     if (
       props.hidden == true ||
-      (appEditTagIndex.value == -1 && isDown.value == true)
+      (appEditTagId.value == -1 && isDown.value == true)
     ) {
       return true;
     }
 
-    if (appEditTagIndex.value != -1) {
+    if (appEditTagId.value != -1) {
       if (isChildEditing.value == false) {
         return true;
       }

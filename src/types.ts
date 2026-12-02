@@ -1,7 +1,8 @@
 // ====== Core Data Models ======
 
 export interface TagModel {
-  index: number
+  /** 穩定的 id（建立順序遞增，刪除不會重排）；也是畫面上 tag 的 :key */
+  id: number
   key: string | null
   value: string | null
   valueElm: string | null
@@ -25,7 +26,7 @@ export interface TagsGroupByKeyModel {
 }
 
 export interface TagsGroupByKeyValueModel {
-  index: number
+  id: number
   key: string | null
   operator: string | null
   custom: boolean
@@ -225,7 +226,7 @@ export interface VOptionPropsType {
 // tag/main.vue 的 tag prop 可能是 TagModel（未合併）或 TagsGroupByKeyModel（合併後），
 // Vue template 無法有效 narrow union type，因此使用合併介面。
 export interface TagComponentProp {
-  index?: number
+  id?: number
   key: string | null
   value?: string | null
   valueElm?: string | null
@@ -240,7 +241,7 @@ export interface TagComponentProp {
 
 // tag/value/index.vue 的 tag prop，同時涵蓋 TagModel 和 TagsGroupByKeyValueModel 的共有欄位
 export interface TagValueComponentProp {
-  index: number
+  id: number
   key: string | null
   operator: string | null
   value: string | null

@@ -2,6 +2,7 @@ import { ref, nextTick, watch, provide } from 'vue'
 import { APP_KEYDOWN_LOCK_BY_TAG_INPUT_FOCUS } from '../timeouts'
 import useSafeTimeout from './useSafeTimeout'
 import { appHandleKeydownKey } from '../injectionKeys'
+import { DEFAULT_OPERATOR } from '../models'
 import type { AppProps } from '../types'
 import type { UseKeyboardDeps } from './types'
 
@@ -76,9 +77,9 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     }
   )
 
-  const editTagIndex = dep.editTagIndex
+  const editTagId = dep.editTagId
   const { safeTimeout } = useSafeTimeout()
-  watch(editTagIndex, async (value: number) => {
+  watch(editTagId, async (value: number) => {
     if (value == -1) {
       return
     }
@@ -89,7 +90,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     for (let index = 0; index < tagValues.length; index++) {
       const targetIndex = tagValues.length - 1 - index
       if (
-        Number((tagValues[index] as HTMLElement).dataset.index) == value &&
+        Number((tagValues[index] as HTMLElement).dataset.tagId) == value &&
         keydown.horizontalIndex != targetIndex
       ) {
         horizontalClickEnable.value = false
@@ -112,6 +113,8 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   const setStashTag = dep.setStashTag
 
   const deleteTags = dep.deleteTags
+
+  const isDuplicateTag = dep.isDuplicateTag
 
   const getDisplayOptionElms = (): NodeListOf<Element> => {
     return elDropdown.value!.querySelectorAll('.v-option:not(.hidden)')
@@ -176,13 +179,18 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
             value: elInputValue.value,
           }
 
+          // 同一個值（含運算子）已經有 tag 時不再建一個，其餘照建立成功處理（清掉輸入）
           if (
             props.create == true &&
             stashTag.key == null &&
             isEditMode.value == false
           ) {
-            log(`generate a tag`)
-            setTagToTags(newTag)
+            if (isDuplicateTag(null, newTag.value, DEFAULT_OPERATOR)) {
+              log(`the tag already exists, not generated`, 'warning')
+            } else {
+              log(`generate a tag`)
+              setTagToTags(newTag)
+            }
             log(`initialize`)
             init()
           }
@@ -193,11 +201,15 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
             stashTag.operator != null &&
             stashTag.custom == true
           ) {
-            log(`generate a tag`)
-            setTagToTags({
-              ...stashTag,
-              ...newTag,
-            })
+            if (isDuplicateTag(stashTag.key, newTag.value, stashTag.operator)) {
+              log(`the tag already exists, not generated`, 'warning')
+            } else {
+              log(`generate a tag`)
+              setTagToTags({
+                ...stashTag,
+                ...newTag,
+              })
+            }
             setStashTag()
             log(`initialize`)
             init()
@@ -225,7 +237,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
           if (isEditMode.value == true && stashTag.custom == false) {
             log(`delete the tag`)
-            deleteTags([editTagIndex.value])
+            deleteTags([editTagId.value])
             focusApp()
             isExecuted = true
           }
@@ -243,23 +255,16 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
           if (isExecuted == false && tagsGroupByTitle.value.length != 0) {
             if (props.merge == true) {
-              const indexs = tagsGroupByTitle.value[
+              const ids = tagsGroupByTitle.value[
                 tagsGroupByTitle.value.length - 1
-              ].values.map((value: { index: number }) => value.index)
+              ].values.map((value) => value.id)
 
               log(`delete tags`)
-              deleteTags(indexs)
+              deleteTags(ids)
               throw ''
             } else {
-              const getLastTag = () => {
-                const clearTags = tags.filter(
-                  (tag) => tag != null && tag != undefined
-                )
-                return clearTags[clearTags.length - 1]
-              }
-              const indexs = [getLastTag().index]
               log(`delete the last tag`)
-              deleteTags(indexs)
+              deleteTags([tags[tags.length - 1].id])
               throw ''
             }
           }
@@ -286,12 +291,12 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
               ? keydown.verticalIndex - 1
               : keydown.verticalIndex + 1
 
-          const navigationMaxNumber = editTagIndex.value == -1 ? -1 : -2
+          const navigationMaxNumber = editTagId.value == -1 ? -1 : -2
 
           if (newIndex <= navigationMaxNumber) {
             newIndex = numElements - 1
           } else if (newIndex >= numElements) {
-            newIndex = editTagIndex.value == -1 ? 0 : -1
+            newIndex = editTagId.value == -1 ? 0 : -1
           }
 
           keydown.verticalIndex = newIndex
