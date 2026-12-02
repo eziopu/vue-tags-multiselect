@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { reactive } from 'vue'
+import { flushPromises } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 const SLOT = `
@@ -85,17 +87,25 @@ describe('從外部設定 v-model', () => {
     expect(ms.tags()).toEqual(['Name Levi'])
   })
 
-  it('對不到 option、dropdown 沒開 custom：丟棄，v-model 也不保留', async () => {
-    ms = mountMultiselect(SLOT, {}, {
-      model: [
-        { key: 'country', operator: '=', value: 'kr' },
-        { key: 'country', operator: '=', value: 'tw' },
-      ],
-    })
+  it('對不到 option、dropdown 沒開 custom：先不顯示，父層的值不被改掉', async () => {
+    const model = [
+      { key: 'country', operator: '=', value: 'kr' },
+      { key: 'country', operator: '=', value: 'tw' },
+    ]
+    ms = mountMultiselect(SLOT, {}, { model })
     await ms.focus()
 
     expect(ms.tags()).toEqual(['Country Taiwan'])
-    expect(ms.model).toEqual([{ key: 'country', operator: '=', value: 'tw' }])
+    expect(ms.model).toEqual(model)
+  })
+
+  it('外部設值不會 emit 回父層', async () => {
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'country', operator: '=', value: 'tw' }] })
+    await ms.focus()
+    await ms.setModel([{ key: 'country', operator: '=', value: 'jp' }])
+
+    expect(ms.tags()).toEqual(['Country Japan'])
+    expect(ms.app.emitted('update:modelValue')).toBeUndefined()
   })
 
   it('外部清空 v-model 會清掉所有 tag', async () => {
@@ -119,5 +129,80 @@ describe('從外部設定 v-model', () => {
 
     expect(ms.tags()).toEqual(['Country Taiwan'])
     expect(ms.model).toEqual([{ key: 'country', operator: '=', value: 'tw' }])
+  })
+})
+
+describe('從外部設定 v-model：選項之後才載入', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  // country 的 option 從 state 來，模擬 API 載入；name 是一開始就有的 dropdown
+  const ASYNC_SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option v-for="c in state.countries" :key="c.value" :value="c.value">{{ c.label }}</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="name">
+      <v-tag-option title>Name</v-tag-option>
+      <v-tag-option value="eren">Eren</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown v-if="state.cityReady" value="city">
+      <v-tag-option title>City</v-tag-option>
+      <v-tag-option value="tpe">Taipei</v-tag-option>
+    </v-tag-dropdown>
+  `
+  const loadCountries = (state: { countries: { value: string; label: string }[] }) =>
+    state.countries.push({ value: 'tw', label: 'Taiwan' }, { value: 'jp', label: 'Japan' })
+
+  it('option 載入後補上 tag，父層的值全程不變', async () => {
+    const state = reactive({ countries: [] as { value: string; label: string }[], cityReady: false })
+    const model = [{ key: 'country', operator: '=', value: 'tw' }]
+    ms = mountMultiselect(ASYNC_SLOT, {}, { model, state })
+    await ms.focus()
+
+    expect(ms.tags()).toEqual([])
+    expect(ms.model).toEqual(model)
+
+    loadCountries(state)
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+    expect(ms.model).toEqual(model)
+    expect(ms.app.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('dropdown 之後才掛載也會補上，且保留原本的順序', async () => {
+    const state = reactive({ countries: [] as { value: string; label: string }[], cityReady: false })
+    const model = [
+      { key: 'city', operator: '=', value: 'tpe' },
+      { key: 'name', operator: '=', value: 'eren' },
+    ]
+    ms = mountMultiselect(ASYNC_SLOT, { merge: false }, { model, state })
+    await ms.focus()
+
+    expect(ms.tags()).toEqual(['Name Eren'])
+    expect(ms.model).toEqual(model)
+
+    state.cityReady = true
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['City Taipei', 'Name Eren'])
+    expect(ms.model).toEqual(model)
+  })
+
+  it('使用者改過 tag 之後以畫面為準，之後載入的選項不再補上', async () => {
+    const state = reactive({ countries: [] as { value: string; label: string }[], cityReady: false })
+    ms = mountMultiselect(ASYNC_SLOT, {}, { model: [{ key: 'country', operator: '=', value: 'tw' }], state })
+    await ms.focus()
+    await ms.clickOption('Name')
+    await ms.clickOption('Eren')
+
+    expect(ms.model).toEqual([{ key: 'name', operator: '=', value: 'eren' }])
+
+    loadCountries(state)
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Name Eren'])
+    expect(ms.model).toEqual([{ key: 'name', operator: '=', value: 'eren' }])
   })
 })

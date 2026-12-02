@@ -289,8 +289,9 @@
           "title": "雙向綁定",
           "mains": {
             "1": "從外部修改 v-model，tag 會跟著更新，並使用對應 option 的 HTML 顯示",
-            "2": "對不到 option 時：dropdown 有開 <code class='tag'>custom</code> 就以純文字收下，沒開就丟棄（開啟 <code class='tag'>debugLog</code> 可看到警告）",
-            "3": "也接受 groupByKey 的 <code class='tag'>{'{'} key: values[] {'}'}</code> 格式"
+            "2": "對不到 option 時：dropdown 有開 <code class='tag'>custom</code> 就以純文字收下，沒開就先不顯示（開啟 <code class='tag'>debugLog</code> 可看到警告）",
+            "3": "也接受 groupByKey 的 <code class='tag'>{'{'} key: values[] {'}'}</code> 格式",
+            "4": "和原生 <code class='tag'>&lt;select v-model&gt;</code> 一樣，外部設值不會被改寫：對不到的值仍留在 v-model 裡。使用者改動 tag 之前，之後才載入的 dropdown／option（例如從 API 取得）會自動補上；使用者一改動，v-model 就以畫面上的 tag 為準"
           },
           "buttons": {
             "options": "設為既有 option",

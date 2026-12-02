@@ -7,12 +7,20 @@ import type { UseModelValueDeps } from './types'
  * v-model 的輸出與雙向綁定。
  * - 預設輸出 tag 陣列（TagToken[]），`groupByKey` 開啟時輸出 1.x 的 `{ key: values[] }`
  * - 外部設值時依 dropdown 的 option 組出與點選相同的 tag；對不到 option 時，
- *   dropdown 有開 custom 就收下（純文字），否則丟棄並在 debugLog 警告
+ *   dropdown 有開 custom 就收下（純文字），否則先不顯示並在 debugLog 警告
+ * - 外部設值不回寫父層（同原生 `<select v-model>`）：對不到的值仍留在父層。
+ *   使用者改動 tag 之前，有新的 dropdown／option／運算子註冊時會再套用一次，
+ *   選項從 API 載入也能補上；使用者一改動，就以畫面為準 emit
  */
 export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, dep: UseModelValueDeps) {
   const { tags, tagsGroupByKey, dropdownStatus } = dep
 
   const warn = (message: string) => dep.log('v-model', message, 'warning')
+
+  // 最後一次外部設定、且有值還對不到選項的 v-model；使用者改動 tag 後清掉
+  let pendingModelValue: ModelValue | null = null
+  // 套用外部值後的輸出；輸出等於它代表變動來自外部設值，不 emit
+  let appliedOutput: string | null = null
 
   // ============== OUTPUT ==============
 
@@ -35,6 +43,15 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
   const output = computed<ModelValue>(() => (props.groupByKey ? tagsGroupByKey.value : tagTokens.value))
 
   watch(output, (value) => {
+    if (appliedOutput !== null && JSON.stringify(value) === appliedOutput) {
+      return
+    }
+    if (pendingModelValue !== null) {
+      warn('tags changed by the user; values from v-model that never matched an option are dropped')
+    }
+    pendingModelValue = null
+    appliedOutput = null
+
     if (props.groupByKey && tagTokens.value.some((token) => token.operator !== DEFAULT_OPERATOR)) {
       warn('groupByKey format { key: values[] } cannot keep operators; use the default tag array format')
     }
@@ -60,7 +77,10 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
     return JSON.stringify(input) === JSON.stringify(current)
   }
 
-  const resolveToken = (token: TagToken): Partial<TagModel> | null => {
+  /** 對不到 dropdown／option／運算子：之後註冊進來就可能對得到，先等著 */
+  const WAITING = 'waiting'
+
+  const resolveToken = (token: TagToken): Partial<TagModel> | typeof WAITING | null => {
     const { key, value } = token
 
     if (value == null || value === '') {
@@ -82,17 +102,17 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
 
     const status = dropdownStatus[key]
     if (status == undefined) {
-      warn(`ignored "${value}": no <v-tag-dropdown> with value "${key}"`)
-      return null
+      warn(`not shown yet "${value}": no <v-tag-dropdown> with value "${key}"`)
+      return WAITING
     }
 
-    // 沒給運算子就用 dropdown 的第一個；給了但不在清單裡就丟棄
+    // 沒給運算子就用 dropdown 的第一個；給了但不在清單裡就先等
     const operator = token.operator == null
       ? status.operators[0]
       : status.operators.find((item) => item.value === token.operator)
     if (operator == undefined) {
-      warn(`ignored "${value}": dropdown "${key}" has no operator "${token.operator}"`)
-      return null
+      warn(`not shown yet "${value}": dropdown "${key}" has no operator "${token.operator}"`)
+      return WAITING
     }
 
     const base: Partial<TagModel> = {
@@ -114,8 +134,8 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
       return { ...base, valueElm: null, displayValue: true }
     }
 
-    warn(`ignored "${value}": dropdown "${key}" has no such option and custom is false`)
-    return null
+    warn(`not shown yet "${value}": dropdown "${key}" has no such option and custom is false`)
+    return WAITING
   }
 
   const applyModelValue = (input: ModelValue | undefined): void => {
@@ -125,6 +145,7 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
 
     const seen = new Set<string>()
     const resolved: Partial<TagModel>[] = []
+    let isWaiting = false
     for (const token of toTokens(input)) {
       const id = JSON.stringify([token.key, token.operator ?? DEFAULT_OPERATOR, token.value])
       if (seen.has(id)) {
@@ -134,7 +155,9 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
       seen.add(id)
 
       const tag = resolveToken(token)
-      if (tag != null) {
+      if (tag === WAITING) {
+        isWaiting = true
+      } else if (tag != null) {
         resolved.push(tag)
       }
     }
@@ -142,8 +165,30 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
     dep.editTagIndex.value = -1
     tags.splice(0, tags.length)
     resolved.forEach((tag) => dep.setTagToTags(tag))
+    pendingModelValue = isWaiting ? input : null
+    appliedOutput = JSON.stringify(output.value)
     dep.log('v-model', `applied ${resolved.length} tag(s) from v-model`, 'success')
   }
+
+  // 目前註冊了哪些 dropdown／option／運算子。dropdownStatus 每次更新都會換成新物件，
+  // 不能直接 deep watch（套用 tag 也會觸發它），所以只比對這份字串
+  const registeredOptions = computed(() =>
+    JSON.stringify(
+      Object.entries(dropdownStatus).map(([key, status]) => [
+        key,
+        status.custom,
+        status.operators.map((operator) => operator.value),
+        Object.keys(status.options),
+      ])
+    )
+  )
+
+  watch(registeredOptions, () => {
+    if (pendingModelValue !== null) {
+      dep.log('v-model', 'options changed, apply v-model again')
+      applyModelValue(pendingModelValue)
+    }
+  })
 
   // 子元件（dropdown／option）都掛載完才能比對 option；dropdown 把 option 資訊寫進
   // dropdownStatus 是 watchEffect，要等下一次 flush，所以先 nextTick。

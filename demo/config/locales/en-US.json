@@ -289,8 +289,9 @@
           "title": "Two-way binding",
           "mains": {
             "1": "Changing v-model from outside updates the tags; each tag is rendered with the HTML of its matching option",
-            "2": "When no option matches: a dropdown with <code class='tag'>custom</code> keeps the value as plain text, otherwise the value is dropped (turn on <code class='tag'>debugLog</code> to see the warning)",
-            "3": "The <code class='tag'>{'{'} key: values[] {'}'}</code> format of groupByKey is accepted too"
+            "2": "When no option matches: a dropdown with <code class='tag'>custom</code> keeps the value as plain text, otherwise the value is not shown (turn on <code class='tag'>debugLog</code> to see the warning)",
+            "3": "The <code class='tag'>{'{'} key: values[] {'}'}</code> format of groupByKey is accepted too",
+            "4": "Like a native <code class='tag'>&lt;select v-model&gt;</code>, a value set from outside is never rewritten: unmatched values stay in v-model. Until the user changes the tags, dropdowns and options that load later (e.g. from an API) are filled in automatically; once the user changes the tags, v-model follows the tags on screen"
           },
           "buttons": {
             "options": "Set existing options",

@@ -63,7 +63,7 @@ const byKey = ref({})
     <!-- 雙向綁定 -->
     <ToolTitle>{{ $t(`${i18n}.twoWay.title`) }}</ToolTitle>
     <div class="depiction">
-      <p v-for="index in [1, 2, 3]" :key="index" v-html="$t(`${i18n}.twoWay.mains.${index}`)"></p>
+      <p v-for="index in [1, 2, 3, 4]" :key="index" v-html="$t(`${i18n}.twoWay.mains.${index}`)"></p>
     </div>
     <div class="v-model-buttons">
       <button

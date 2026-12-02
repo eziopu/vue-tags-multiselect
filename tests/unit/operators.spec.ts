@@ -166,16 +166,16 @@ describe('運算子與 v-model／pushTag／data mode', () => {
     expect(ms.tags()).toEqual(['Age 大於 18'])
   })
 
-  it('外部設定的運算子不在清單裡就丟棄', async () => {
-    ms = mountMultiselect(AGE(), {}, {
-      model: [
-        { key: 'age', operator: 'lt', value: '18' },
-        { key: 'age', operator: 'gt', value: '30' },
-      ],
-    })
+  it('外部設定的運算子不在清單裡就不顯示，父層的值不被改掉', async () => {
+    const model = [
+      { key: 'age', operator: 'lt', value: '18' },
+      { key: 'age', operator: 'gt', value: '30' },
+    ]
+    ms = mountMultiselect(AGE(), {}, { model })
     await ms.focus()
 
-    expect(ms.model).toEqual([{ key: 'age', operator: 'gt', value: '30' }])
+    expect(ms.tags()).toEqual(['Age 大於 30'])
+    expect(ms.model).toEqual(model)
   })
 
   it('pushTag() 可以指定運算子', async () => {

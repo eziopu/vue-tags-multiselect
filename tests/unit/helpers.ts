@@ -7,16 +7,17 @@ import type { AppProps, ModelValue, TagModel } from '@/types'
 /**
  * 以 template 字串組出 <v-tags-multiselect> 的 default slot（dropdown／option），掛到 document.body。
  * 掛到 body 才有真實的 focus／document.activeElement，主元件的 blur 判斷依賴它們。
+ * `state` 傳入 reactive 物件時，slot 可用 `state.xxx` 讀取，測試改它就能模擬選項之後才載入。
  */
 export function mountMultiselect(
   slot: string,
   props: Partial<AppProps> = {},
-  options: { model?: ModelValue } = {}
+  options: { model?: ModelValue; state?: Record<string, unknown> } = {}
 ) {
   const Harness = defineComponent({
     components: { vTagsMultiselect, vTagDropdown, vTagOption },
     setup() {
-      return { model: ref<ModelValue | undefined>(options.model), appProps: props }
+      return { model: ref<ModelValue | undefined>(options.model), appProps: props, state: options.state ?? {} }
     },
     template: `<v-tags-multiselect v-bind="appProps" v-model="model">${slot}</v-tags-multiselect>`,
   })
