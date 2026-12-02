@@ -1,6 +1,7 @@
 import { computed, watch, onMounted, nextTick } from 'vue'
 import type { AppEmit, AppProps, ModelValue, TagModel, TagToken } from '../types'
 import { DEFAULT_OPERATOR } from '../models'
+import toTagToken from '../utils/toTagToken'
 import type { UseModelValueDeps } from './types'
 
 /**
@@ -24,21 +25,8 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
 
   // ============== OUTPUT ==============
 
-  const toToken = (tag: TagModel): TagToken => {
-    const token: TagToken = {
-      key: tag.key,
-      operator: tag.operator ?? DEFAULT_OPERATOR,
-      value: tag.value ?? '',
-    }
-    // 從 option 選出來的 tag 一定有 valueElm（option 的 innerHTML）；沒有代表是使用者自己輸入的
-    if (tag.valueElm == null) {
-      token.custom = true
-    }
-    return token
-  }
-
   // tags 刪除時用 delete 留洞，filter 會略過洞
-  const tagTokens = computed<TagToken[]>(() => tags.filter((tag) => tag !== undefined).map(toToken))
+  const tagTokens = computed<TagToken[]>(() => tags.filter((tag) => tag !== undefined).map(toTagToken))
 
   const output = computed<ModelValue>(() => (props.groupByKey ? tagsGroupByKey.value : tagTokens.value))
 

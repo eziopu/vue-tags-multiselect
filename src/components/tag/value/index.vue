@@ -21,11 +21,17 @@
         transition: appProps.transition,
         outline: editMyself,
       }"
-      v-html="diplayElm()"
       tabindex="0"
       ref="elTagValueContent"
       @blur="blur"
-    />
+    >
+      <!-- 沒給 tag-value slot、或 slot 對這個 tag 沒渲染任何東西時，顯示預設內容 -->
+      <slot name="tag-value" :tag="slotTag">
+        <!-- 只有 option 的內容（開發者寫的 HTML）用 v-html；value 可能來自使用者輸入或外部 v-model，一律純文字 -->
+        <span v-if="valueHtml != null" class="v-tag__value--html" v-html="valueHtml" />
+        <template v-else>{{ tag.value }}</template>
+      </slot>
+    </div>
     <input
       type="text"
       class="v-tag__value--input"
@@ -41,8 +47,10 @@
   </div>
 </template>
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { PropType } from 'vue'
 import type { TagValueComponentProp } from '../../../types'
+import toTagToken from '../../../utils/toTagToken'
 import useDelete from './composables/useDelete'
 import useInput from './composables/useInput'
 import useValue from './composables/useValue'
@@ -62,10 +70,13 @@ const { elInput, inputValue, inputWidth, isInputValueRepeat, nextWillDelete, val
 const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByinput, editMyself, keydownHorizontalLock, handleClick } = useValue(props, { elInput, inputValue })
 const { handleKeyup } = useKeyboard(props, { elInput, inputValue, nextWillDelete, keydownHorizontalLock, editByinput, deleteTag, valueRepeatFlashing })
 
-const diplayElm = () => {
+// option 的 HTML；displayValue 或沒有 option HTML（使用者輸入的值）時為 null，改顯示純文字的 value
+const valueHtml = computed(() => {
   const tag = props.tag
-  return (tag.displayValue || !tag.valueElm) ? tag.value : tag.valueElm
-}
+  return tag.displayValue || !tag.valueElm ? null : tag.valueElm
+})
+
+const slotTag = computed(() => toTagToken(props.tag))
 </script>
 
 <style scoped lang="scss">
@@ -93,6 +104,10 @@ const diplayElm = () => {
   }
 
   .v-tag__value--content {
+    // 包 option HTML 的 span 不影響排版
+    .v-tag__value--html {
+      display: contents;
+    }
     &.transition:after {
       transform-origin: 0% 50%;
       transition: transform 250ms ease-in-out;

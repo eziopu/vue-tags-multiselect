@@ -49,13 +49,13 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
 
   /**
    * 依 dropdown 的運算子清單決定最終運算子：指定的有在清單裡就用，否則用第一個。
-   * key 對不到 dropdown（例如沒有 key 的 tag）時直接用指定值或預設「等於」。
+   * key 對不到 dropdown（例如沒有 key 的 tag）時直接用指定值或預設「等於」；
+   * 這時沒有 label，operatorElm 留 null，tag 會以純文字顯示運算子（指定值可能來自外部資料，不能當 HTML）
    */
   const resolveOperator = (key: string | null, requested: string | null | undefined): Pick<TagModel, 'operator' | 'operatorElm'> => {
     const operators = key != null ? dropdownStatus[key]?.operators : undefined
     if (operators == undefined) {
-      const operator = requested ?? DEFAULT_OPERATOR
-      return { operator, operatorElm: operator }
+      return { operator: requested ?? DEFAULT_OPERATOR, operatorElm: null }
     }
     const matched = operators.find((item) => item.value === requested) ?? operators[0]
     return { operator: matched.value, operatorElm: matched.label }

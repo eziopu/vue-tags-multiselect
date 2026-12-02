@@ -27,6 +27,9 @@
         <template v-slot:tag-conjunction>
           <slot name="tag-conjunction"></slot>
         </template>
+        <template #tag-value="slotProps">
+          <slot name="tag-value" v-bind="slotProps"></slot>
+        </template>
       </VTag>
     </div>
 
@@ -53,6 +56,9 @@
         >
           <template v-slot:tag-conjunction>
             <slot name="tag-conjunction"></slot>
+          </template>
+          <template #tag-value="slotProps">
+            <slot name="tag-value" v-bind="slotProps"></slot>
           </template>
         </VTag>
       </div>

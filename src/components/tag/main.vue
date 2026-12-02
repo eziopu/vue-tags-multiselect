@@ -16,15 +16,21 @@
         'no-value': !tag.values && !tag.value,
       }"
     />
-    <div v-if="isOperatorVisible" class="v-tag__operator" v-html="tag.operatorElm" />
-    <ValueRender v-if="tag.valueElm || tag.value" :tag="toTagValueProp(tag)" />
+    <!-- operatorElm 是 dropdown 設定的 label（開發者寫的 HTML）；沒有時是 pushTag() 指定的運算子，用純文字 -->
+    <div v-if="isOperatorVisible && tag.operatorElm != null" class="v-tag__operator" v-html="tag.operatorElm" />
+    <div v-else-if="isOperatorVisible" class="v-tag__operator">{{ tag.operator }}</div>
+    <ValueRender v-if="tag.valueElm || tag.value" :tag="toTagValueProp(tag)">
+      <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
+    </ValueRender>
 
     <div class="v-tag__values" v-if="tag.values">
       <template
         v-for="(value, childIndex) in tag.values"
         :key="`v-tag__value--${childIndex}`"
       >
-        <ValueRender :tag="value" />
+        <ValueRender :tag="value">
+          <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
+        </ValueRender>
         <div
           v-if="childIndex + 1 != tag.values.length"
           class="v-tag__values--conjunction"
@@ -90,8 +96,8 @@ const childrenEditing = computed(() => {
 
 // 預設的「等於」不顯示，維持 1.x 的外觀
 const isOperatorVisible = computed(() => {
-  const { operator, operatorElm } = props.tag
-  return operator != null && operator !== DEFAULT_OPERATOR && operatorElm != null
+  const { operator } = props.tag
+  return operator != null && operator !== DEFAULT_OPERATOR
 })
 
 const deleteWhere = computed(() => {
