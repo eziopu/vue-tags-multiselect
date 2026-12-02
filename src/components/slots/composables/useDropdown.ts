@@ -13,11 +13,15 @@ import normalizeOperators from "../../../utils/operators";
 
 import type { OptionStatusMap, VDropdownPropsType } from "../../../types";
 
+// v-dropdown.vue 自己綁的 class，不是使用者給的，不能帶到 tag 上
 const CLASS_BLACKLIST = new Set([
   "v-dropdown",
+  "no-title",
   "display-all",
   "disabled",
   "divided",
+  "selecting",
+  "editing",
   "hidden",
   "hover",
 ]);

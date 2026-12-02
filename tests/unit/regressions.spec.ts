@@ -291,3 +291,55 @@ describe('conjunction AND：用過的 key 就算選完', () => {
     ])
   })
 })
+
+describe('src 審查：高優先修正', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country" class="my-class">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp" disabled>Japan</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('刪光 tag 後 placeholder 回到 initial（刪除留洞，tags.length 不會變小）', async () => {
+    ms = mountMultiselect(SLOT, { placeholders: { initial: 'Start here' } })
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    expect(ms.input.element.placeholder).not.toBe('Start here')
+
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon').trigger('click')
+    await flushPromises()
+
+    expect(ms.tags()).toEqual([])
+    expect(ms.input.element.placeholder).toBe('Start here')
+  })
+
+  it('tag 只帶使用者給 dropdown 的 class，不帶 v-dropdown 自己的 class', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag').classes()).toEqual(['v-tag', 'my-class'])
+  })
+
+  it('option 一律不進 Tab 順序（disabled 的也一樣）', async () => {
+    ms = mountMultiselect(SLOT)
+
+    expect(ms.option('Taiwan').attributes('tabindex')).toBe('-1')
+    expect(ms.option('Japan').attributes('tabindex')).toBe('-1')
+  })
+
+  it.each([
+    [true, '-1'],
+    [false, '0'],
+  ])('disabled: %s 時根元素與輸入框的 tabindex 為 %s', async (disabled, tabindex) => {
+    ms = mountMultiselect(SLOT, { disabled })
+
+    expect(ms.wrapper.find('.v-tags-multiselect').attributes('tabindex')).toBe(tabindex)
+    expect(ms.input.attributes('tabindex')).toBe(tabindex)
+  })
+})

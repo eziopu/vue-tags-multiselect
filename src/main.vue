@@ -2,7 +2,7 @@
   <div
     class="v-tags-multiselect"
     hidefocus="true"
-    tabindex="0"
+    :tabindex="tabindex"
     ref="elApp"
     @focus="elAppFocus"
     @keydown="handleKeydown"
@@ -171,7 +171,7 @@
             v-model="elInputValue"
             ref="elInput"
             autocomplete="off"
-            tabindex="0"
+            :tabindex="tabindex"
             type="search"
             @focus="elInputFocus"
             @blur="elInputBlur"
@@ -252,7 +252,7 @@ useModelValue(props, emit, { tags, tagsGroupByKey, setTagToTags, editTagIndex, d
 
 const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, { tags, stashTag, appIsLock, appIsFinish, isAllDropdownIsDown })
 
-const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, keydown, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagIndex, elInputValue, log, log2, log3, setStashTag })
+const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, keydown, tabindex, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagIndex, elInputValue, log, log2, log3, setStashTag })
 
 const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, pendingOperators, selectOperator } = useSystemOption({ tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
@@ -443,7 +443,7 @@ defineExpose(exposed)
     align-items: center;
   }
 
-  .slide-enter,
+  .slide-enter-from,
   .slide-leave-to {
     transform: scaleY(0);
   }

@@ -14,7 +14,7 @@
     @mouseleave="isHover = false"
     @click="handleClick"
     :aria-disabled="isDisabled"
-    :tabindex="isDisabled ? 0 : -1"
+    tabindex="-1"
     collapse="false"
   >
     <slot></slot>
