@@ -1,4 +1,4 @@
-import type { ComputedRef } from "vue";
+import type { ComputedRef, Ref } from "vue";
 import type { OperatorOption } from "../../../types";
 
 export interface UseSearchDeps {
@@ -10,6 +10,7 @@ export interface UseOptionDeps {
   isSearchable: ComputedRef<boolean>
   selectOption: (event?: Event) => void
   currentOperator: ComputedRef<OperatorOption>
+  elOption: Readonly<Ref<HTMLElement | null>>
 }
 
 export interface UseRegistrationDeps {

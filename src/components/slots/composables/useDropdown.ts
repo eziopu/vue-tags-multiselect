@@ -10,6 +10,7 @@ import {
 } from "vue";
 
 import clearHTML from "../../../utils/clearHTML";
+import useDomVersion from "../../../composables/useDomVersion";
 import normalizeOperators from "../../../utils/operators";
 
 import type { OptionStatusMap, VDropdownPropsType } from "../../../types";
@@ -67,7 +68,18 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // 有多個運算子時，同一個值可以搭配不同運算子重複使用，跟 custom 一樣不會「選完」
   const isOpenEnded = computed(() => props.custom == true || operators.value.length > 1);
 
+  // 標題 HTML 與使用者綁的 class 從 DOM 讀；掛載後改變（切換語系、綁定的 class）由 domVersion 觸發重算。
+  // 不改成等 option 註冊：`selected` option 在自己的 onMounted 就選取，那時標題 option 可能還沒註冊
+  const domVersion = useDomVersion(elDropdown, {
+    attributes: true,
+    attributeFilter: ["class"],
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+
   const getTitleInnerHTML = computed(() => {
+    void domVersion.value;
     if (elDropdown.value == null) {
       return null;
     }
@@ -139,10 +151,13 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     }
   });
 
-  const classList = computed(() => {
-    if (elDropdown.value == null) return [] as string[];
-    const list = [...elDropdown.value.classList];
-    return list.filter((x) => !CLASS_BLACKLIST.has(x));
+  // 使用者加在 dropdown 上的 class（新 tag 會帶上）。內容沒變就沿用舊陣列，
+  // 避免 DOM 每次變動（option 的 hover 等）都讓依賴它的 watchEffect 重跑
+  const classList = computed<string[]>((oldValue) => {
+    void domVersion.value;
+    if (elDropdown.value == null) return [];
+    const list = [...elDropdown.value.classList].filter((x) => !CLASS_BLACKLIST.has(x));
+    return oldValue != undefined && oldValue.join(" ") === list.join(" ") ? oldValue : list;
   });
 
   // == System hidden ==============

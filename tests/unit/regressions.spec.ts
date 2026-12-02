@@ -633,3 +633,89 @@ describe('src 審查：option 註冊表與子元件不直接改狀態（中優�
     expect(ms.model).toEqual([{ key: 'name', operator: '=', value: 'eren' }])
   })
 })
+
+describe('src 審查：option 內容／class 變動與鍵盤高亮（中優先 10）', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('option 與標題的內容在掛載後改變（例如切換語系）：搜尋與新的 tag 用新內容', async () => {
+    const state = reactive({ title: 'Country', taiwan: 'Taiwan' })
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>{{ state.title }}</v-tag-option>
+        <v-tag-option value="tw">{{ state.taiwan }}</v-tag-option>
+        <v-tag-option value="jp">Japan</v-tag-option>
+      </v-tag-dropdown>
+    `, {}, { state })
+    await ms.focus()
+    state.title = '國家'
+    state.taiwan = '臺灣'
+    await flushPromises()
+
+    await ms.type('臺')
+    expect(ms.isHidden('臺灣')).toBe(false)
+    expect(ms.isHidden('Japan')).toBe(true)
+
+    await ms.clickOption('臺灣')
+    expect(ms.tags()).toEqual(['國家 臺灣'])
+  })
+
+  it('dropdown 的 class 在掛載後改變：新的 tag 用新 class', async () => {
+    const state = reactive({ theme: 'old-theme' })
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country" :class="state.theme">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>
+    `, {}, { state })
+    await ms.focus()
+    state.theme = 'new-theme'
+    await flushPromises()
+
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    const classes = ms.wrapper.find('.v-tags-multiselect__tags .v-tag').classes()
+    expect(classes).toContain('new-theme')
+    expect(classes).not.toContain('old-theme')
+  })
+
+  it('鍵盤選到的 option 重新渲染後仍保持高亮，Enter 可選取', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+    await ms.press('ArrowDown')
+    const option = ms.option('Country')
+    expect(option.classes()).toContain('hover')
+
+    // 滑鼠經過再離開：option 的 class 會被 Vue 重新渲染
+    await option.trigger('mouseover')
+    await option.trigger('mouseleave')
+    expect(option.classes()).toContain('hover')
+
+    await ms.press('Enter')
+    expect(ms.stash()).toBe('Country')
+  })
+
+  it('按上下鍵時清掉滑鼠停留的高亮，只留一個', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>
+      <v-tag-dropdown value="color">
+        <v-tag-option title>Color</v-tag-option>
+        <v-tag-option value="red">Red</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+    await ms.option('Color').trigger('mouseover')
+    expect(ms.option('Color').classes()).toContain('hover')
+    await ms.press('ArrowDown')
+
+    expect(ms.wrapper.findAll('.v-option.hover').map((o) => o.text())).toEqual(['Country'])
+  })
+})

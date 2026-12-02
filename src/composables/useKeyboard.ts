@@ -1,7 +1,7 @@
-import { ref, nextTick, watch, provide } from 'vue'
+import { ref, shallowRef, computed, nextTick, watch, provide } from 'vue'
 import { APP_KEYDOWN_LOCK_BY_TAG_INPUT_FOCUS } from '../timeouts'
 import useSafeTimeout from './useSafeTimeout'
-import { appHandleKeydownKey } from '../injectionKeys'
+import { appHandleKeydownKey, appKeyboardActiveOptionKey } from '../injectionKeys'
 import { DEFAULT_OPERATOR } from '../models'
 import type { AppProps } from '../types'
 import type { UseKeyboardDeps } from './types'
@@ -39,18 +39,19 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   // ============== WATCH ==============
 
+  // 鍵盤上下選到的 option。由各 option 依此加上 hover 樣式，不直接改 option 的 classList：
+  // option 的 class 由 Vue 渲染，重新渲染時手動加的 class 會被蓋掉
+  const keyboardActiveOption = shallowRef<HTMLElement | null>(null)
   watch(
     () => keydown.verticalIndex,
     async (value: number) => {
       await nextTick()
-      const displayOptions = getDisplayOptionElms()
-      displayOptions.forEach((option: Element) => {
-        option.classList.remove('hover')
-      })
-      if (value != -1) {
-        displayOptions[value].classList.add('hover')
-        keydown.enterLock = false
+      if (value == -1) {
+        keyboardActiveOption.value = null
+        return
       }
+      keyboardActiveOption.value = (getDisplayOptionElms()[value] as HTMLElement | undefined) ?? null
+      keydown.enterLock = false
     }
   )
 
@@ -158,16 +159,17 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         await nextTick()
 
         if (keydown.verticalIndex != -1) {
-          const displayOptions = getDisplayOptionElms()
-          const option = displayOptions[keydown.verticalIndex] as HTMLElement
+          // 只選鍵盤選到、而且還顯示著的 option（搜尋後可能已被隱藏）
+          const option = keyboardActiveOption.value
+          const isDisplayed = option != null && [...getDisplayOptionElms()].includes(option)
 
-          if (option != undefined && option.classList.contains('hover')) {
+          if (isDisplayed) {
             if (isHoverSystemOption() == true) {
               handleSystemOption()
             } else {
               log(`click option`)
               isPassTagInputBlur.value = true
-              option.click()
+              option!.click()
             }
             keydown.verticalIndex = -1
             elInputValue.value = ''
@@ -372,6 +374,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   // ============== PROVIDE ==============
   provide(appHandleKeydownKey, handleKeydown)
+  provide(appKeyboardActiveOptionKey, computed(() => keyboardActiveOption.value))
 
   return {
     handleKeydown,

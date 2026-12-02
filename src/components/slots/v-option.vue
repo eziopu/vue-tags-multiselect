@@ -6,7 +6,7 @@
       title: props.title == true,
       disabled: isDisabled,
       divided: props.divided,
-      hover: isHover,
+      hover: isHighlighted,
       'no-value': props.value == undefined || props.value == '',
       hidden: isDuplicateOption || isHidden,
     }"
@@ -34,7 +34,7 @@ const props = defineProps(vOptionProps())
 const emit = defineEmits<{ click: [event?: Event] }>()
 const { elOption, innerHTML, isDisabled, handleClick, selectOption, currentOperator } = useSetTag(props, emit)
 const { isCanSearch, isSearchable } = useSearch(props, { innerHTML })
-const { isSelected, isHover, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator })
+const { isSelected, isHover, isHighlighted, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator, elOption })
 const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, isHidden, isSelected, isSearchable })
 </script>
 

@@ -1,10 +1,11 @@
-import { ref, computed, inject, onMounted } from "vue";
+import { ref, computed, watch, inject, onMounted } from "vue";
 
 import {
   appTagsKey,
   appEditTagIdKey,
   appStashTagKey,
   appConjunctionKey,
+  appKeyboardActiveOptionKey,
   dropdownPropsKey,
   dropdownIsDownKey,
   dropdownIsAnyOptionBeSearchedKey,
@@ -25,6 +26,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
   const appEditTagId = inject(appEditTagIdKey)!;
   const appStashTag = inject(appStashTagKey)!;
   const appConjunction = inject(appConjunctionKey)!;
+  const appKeyboardActiveOption = inject(appKeyboardActiveOptionKey, null);
 
   const dropdownProps = inject(dropdownPropsKey, defaultDropdownProps);
   const dropdownIsDown = inject(dropdownIsDownKey, computed(() => false));
@@ -33,7 +35,24 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
 
   // ============== DATA ==============
 
+  // 滑鼠停留
   const isHover = ref(false);
+
+  // 鍵盤上下選到自己
+  const isKeyboardActive = computed(
+    () => appKeyboardActiveOption?.value != null && appKeyboardActiveOption.value === dep.elOption.value
+  );
+
+  // 按上下鍵時清掉滑鼠停留的高亮，畫面上只留鍵盤選到的那一個
+  if (appKeyboardActiveOption != null) {
+    watch(appKeyboardActiveOption, (option) => {
+      if (option != null) {
+        isHover.value = false;
+      }
+    });
+  }
+
+  const isHighlighted = computed(() => isHover.value || isKeyboardActive.value);
 
   // ============== COMPUTED ==============
 
@@ -139,6 +158,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
     props,
     isSelected,
     isHover,
+    isHighlighted,
     isHidden,
   };
 }

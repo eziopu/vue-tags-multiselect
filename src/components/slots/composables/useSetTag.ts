@@ -4,6 +4,7 @@ import { getTagModel } from "../../../models";
 import type { OperatorOption, TagModel, VOptionPropsType } from "../../../types";
 
 import clearHTML from "../../../utils/clearHTML";
+import useDomVersion from "../../../composables/useDomVersion";
 import normalizeOperators from "../../../utils/operators";
 
 import {
@@ -56,7 +57,16 @@ export default function useSetTag(
     return props.disabled || appProps.disabled;
   });
 
+  // option 的內容（slot 渲染出的 HTML）：掛載後才有；之後內容改變（例如切換語系）也會重算，
+  // 搜尋、註冊名稱與新 tag 的 HTML 都讀它。已經建立的 tag 保留建立當時的 HTML
+  const contentVersion = useDomVersion(
+    elOption,
+    { childList: true, subtree: true, characterData: true, attributes: true },
+    // 只有 option 自己的屬性變了（hover、hidden 等 class）不影響內容
+    (mutations) => mutations.some((mutation) => mutation.type !== "attributes" || mutation.target !== elOption.value)
+  );
   const innerHTML = computed(() => {
+    void contentVersion.value;
     if (elOption.value == null) {
       return null;
     }

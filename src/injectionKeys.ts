@@ -70,6 +70,8 @@ export const appIsORConjunctionOptionVisibleKey: InjectionKey<Readonly<Ref<boole
 // === useKeyboard ===
 /** fromTagInput：tag 輸入框的游標已到頭，把左右鍵轉給主元件切換 tag */
 export const appHandleKeydownKey: InjectionKey<(event: KeyboardEvent, options?: { fromTagInput?: boolean }) => Promise<void>> = Symbol('appHandleKeydown')
+/** 鍵盤上下選到的 option 元素；option 依此顯示 hover 樣式 */
+export const appKeyboardActiveOptionKey: InjectionKey<Readonly<Ref<HTMLElement | null>>> = Symbol('appKeyboardActiveOption')
 
 // === v-dropdown composable ===
 export const dropdownPropsKey: InjectionKey<Readonly<VDropdownPropsType>> = Symbol('dropdownProps')
