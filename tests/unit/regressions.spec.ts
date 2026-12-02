@@ -343,3 +343,69 @@ describe('src 審查：高優先修正', () => {
     expect(ms.input.attributes('tabindex')).toBe(tabindex)
   })
 })
+
+describe('src 審查：中優先修正', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="color" custom>
+      <v-tag-option title>Color</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => {
+    vi.restoreAllMocks()
+    ms?.unmount()
+  })
+
+  /** 回傳派送當下預設行為是否被擋掉（事件處理完後才呼叫的 preventDefault 不算） */
+  const pressArrowLeft = () => {
+    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })
+    return !ms.input.element.dispatchEvent(event)
+  }
+
+  it('主輸入框有字時，← 只移動游標：不進入 tag 編輯、不清掉輸入', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.type('ja')
+
+    const prevented = pressArrowLeft()
+    await new Promise((resolve) => setTimeout(resolve, 300))
+
+    expect(prevented).toBe(false)
+    expect(ms.wrapper.findAll('.v-tag.editing')).toHaveLength(0)
+    expect(ms.input.element.value).toBe('ja')
+  })
+
+  it('主輸入框沒字時，← 進入最後一個 tag 的編輯，且同步擋掉預設行為', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    const prevented = pressArrowLeft()
+    await new Promise((resolve) => setTimeout(resolve, 300))
+
+    expect(prevented).toBe(true)
+    expect(ms.wrapper.findAll('.v-tag.editing')).toHaveLength(1)
+  })
+
+  it('鎖定時刪除 tag：不刪、也不在沒開 debugLog 時印 console', async () => {
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {})
+    ms = mountMultiselect(SLOT, { disabled: true }, { model: [{ key: 'country', operator: '=', value: 'tw' }] })
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const close = ms.wrapper.find('.v-tags-multiselect__tags .v-partial__close-icon')
+    expect(close.attributes('disabled')).toBeUndefined()
+    await close.trigger('click')
+
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+    expect(consoleLog).not.toHaveBeenCalled()
+  })
+})

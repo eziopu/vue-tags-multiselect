@@ -308,35 +308,30 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       case 'ArrowLeft':
       case 'ArrowRight': {
         log(`get ${event.key}`)
+        // 正在編輯 tag 的輸入框、或主輸入框有字時，左右鍵用來移動游標，不切換 tag（比照 Backspace）
+        if (keydown.horizontalLock == true || elInputValue.value != '') {
+          break
+        }
+        // 要在 await 之前呼叫：await 之後事件已經處理完，preventDefault 沒有作用
+        event.preventDefault()
         await nextTick()
 
-        try {
-          if (keydown.horizontalLock == true) throw 'locked'
-          event.preventDefault()
+        keydown.verticalIndex = -1
+        const tagValues = getTagValueElms()
+        const numElements = tagValues.length || 0
+        let newIndex =
+          event.key == 'ArrowRight'
+            ? keydown.horizontalIndex - 1
+            : keydown.horizontalIndex + 1
 
-          keydown.verticalIndex = -1
-          const tagValues = getTagValueElms()
-          const numElements = tagValues.length || 0
-          let newIndex =
-            event.key == 'ArrowRight'
-              ? keydown.horizontalIndex - 1
-              : keydown.horizontalIndex + 1
-
-          if (newIndex == -2 && keydown.horizontalIndex == -1) {
-            newIndex = numElements - 1
-          }
-          if (newIndex >= numElements) {
-            newIndex = -1
-          }
-
-          keydown.horizontalIndex = newIndex
-        } catch (error) {
-          if (error != 'locked') {
-            log(error as string, `error`)
-            keydown.horizontalIndex = -1
-          }
+        if (newIndex == -2 && keydown.horizontalIndex == -1) {
+          newIndex = numElements - 1
+        }
+        if (newIndex >= numElements) {
+          newIndex = -1
         }
 
+        keydown.horizontalIndex = newIndex
         break
       }
     }

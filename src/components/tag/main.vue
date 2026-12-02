@@ -41,12 +41,7 @@
       </template>
     </div>
 
-    <PartialClose
-      v-if="isDeleteVisible"
-      @click="deletes"
-      :disabled="appIsLock == false"
-    >
-    </PartialClose>
+    <PartialClose v-if="isDeleteVisible" @click="deletes" />
   </div>
 </template>
 
@@ -63,6 +58,7 @@ import {
   appIsLockKey,
   appEditTagIndexKey,
   appDeleteTagsKey,
+  logKey,
 } from '../../injectionKeys'
 
 defineOptions({ name: 'v-tag' })
@@ -80,6 +76,7 @@ const appProps = inject(appPropsKey)!
 const appIsLock = inject(appIsLockKey)!
 const appEditTagIndex = inject(appEditTagIndexKey)!
 const appDeleteTags = inject(appDeleteTagsKey)!
+const log = inject(logKey)!
 
 // ============== COMPUTED ==============
 
@@ -123,9 +120,7 @@ const isDeleteVisible = computed(() => {
 const deletes = (event: Event) => {
   event.preventDefault()
   if (appIsLock.value == true) {
-    console.log(
-      '[v-tags-multiselect]: tag delete method is not available while the app is locked'
-    )
+    log('tag delete', 'method is not available while the app is locked', 'warning')
     return
   }
 
