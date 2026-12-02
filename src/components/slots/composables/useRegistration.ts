@@ -1,5 +1,4 @@
-import { ref, watchEffect, inject, onMounted, onBeforeUnmount } from "vue";
-import clearHTML from "../../../utils/clearHTML";
+import { ref, computed, watch, watchEffect, inject, onBeforeUnmount } from "vue";
 
 import type { OptionStatusMap, VOptionPropsType } from "../../../types";
 
@@ -13,65 +12,91 @@ import {
 import { defaultDropdownProps } from "../models";
 import type { UseRegistrationDeps } from "./types";
 
+/**
+ * option 註冊到所屬 dropdown 的 optionStatus（只寫自己這一筆），並偵測重複 option。
+ * 註冊名稱是「value_innerHTML」：innerHTML 要掛載後才有，value 也可能改變，所以名稱變了就重新註冊。
+ */
 export default function useRegistration(props: Readonly<VOptionPropsType>, dep: UseRegistrationDeps) {
+  // ============== INJECT ================
+
+  const dropdownProps = inject(dropdownPropsKey) || defaultDropdownProps;
+  const dropdownOptionStatus = inject(dropdownOptionStatusKey) || ({} as OptionStatusMap);
+  const log = inject(logKey, () => {});
+  const log2 = inject(log2Key, () => {});
+
   // ============== DATA ================
 
   const isDuplicateOption = ref(false);
 
-  // ============== METHODS ================
+  // 目前由這個 option 註冊、之後要負責刪掉的名稱
+  const ownedName = ref<string | null>(null);
 
-  const getInnerHTML = (): string | null => {
-    if (dep.elOption.value == null) {
+  // 標題 option 以所屬 dropdown 的 value 註冊
+  const value = computed(() => (props.title ? dropdownProps.value : props.value));
+
+  const registrationName = computed(() => {
+    if (dropdownProps.system == true || dep.innerHTML.value == null) {
       return null;
     }
-    return clearHTML(dep.elOption.value.innerHTML);
+    return `${value.value}_${dep.innerHTML.value}`;
+  });
+
+  // ============== METHODS ================
+
+  const unregister = (): void => {
+    if (ownedName.value != null) {
+      delete dropdownOptionStatus[ownedName.value];
+      ownedName.value = null;
+    }
   };
 
-  const dropdownProps = inject(dropdownPropsKey) || defaultDropdownProps;
-  const dropdownOptionStatus = inject(dropdownOptionStatusKey) || {} as OptionStatusMap;
-  onMounted(() => {
-    if (dropdownProps.system == true) {
+  const register = (name: string | null): void => {
+    unregister();
+    isDuplicateOption.value = false;
+    if (name == null) {
       return;
     }
-    const value = props.title == true ? dropdownProps.value : props.value;
-    const registrationName = value + "_" + getInnerHTML();
 
-    if (dropdownOptionStatus[registrationName] != undefined) {
+    if (dropdownOptionStatus[name] != undefined) {
       isDuplicateOption.value = true;
-      const log = inject(logKey)!;
-      const log2 = inject(log2Key)!;
       log(
-        `option onMounted`,
-        `Duplicate ${
-          props.title ? "title" : ""
-        } options! last option will be forced to be hidden.`,
+        `option register`,
+        `Duplicate ${props.title ? "title" : ""} options! last option will be forced to be hidden.`,
         `error`
       );
       log2(`dropdown key:${dropdownProps.value}`);
-      log2(`value:${value}`);
+      log2(`value:${value.value}`);
       return;
     }
 
-    dropdownOptionStatus[registrationName] = {
-      value,
-      valueElm: getInnerHTML(),
+    dropdownOptionStatus[name] = {
+      value: value.value,
+      valueElm: dep.innerHTML.value,
       displayValue: props.displayValue,
       isTitle: props.title,
       isHidden: false,
       isSelected: false,
       isBeSearched: false,
     };
+    ownedName.value = name;
+  };
 
-    watchEffect(() => {
-      dropdownOptionStatus[registrationName].isHidden = dep.isHidden.value;
-      dropdownOptionStatus[registrationName].isSelected = dep.isSelected.value;
-      dropdownOptionStatus[registrationName].isBeSearched = dep.isSearchable.value;
-    });
+  // ============== WATCH ================
 
-    onBeforeUnmount(() => {
-      delete dropdownOptionStatus[registrationName];
-    });
+  watch(registrationName, register, { immediate: true });
+
+  watchEffect(() => {
+    const status = ownedName.value != null ? dropdownOptionStatus[ownedName.value] : undefined;
+    if (status == undefined) {
+      return;
+    }
+    status.displayValue = props.displayValue;
+    status.isHidden = dep.isHidden.value;
+    status.isSelected = dep.isSelected.value;
+    status.isBeSearched = dep.isSearchable.value;
   });
+
+  onBeforeUnmount(unregister);
 
   return { isDuplicateOption };
 }

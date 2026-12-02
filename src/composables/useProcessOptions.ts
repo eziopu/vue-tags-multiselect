@@ -19,15 +19,11 @@ function extractDefaults<T extends Record<string, { default: unknown }>>(propsDe
 }
 
 export default function useProcessOptions(props: Readonly<AppProps>, dep: UseProcessOptionsDeps) {
-
-  const options: OptionsInput = props.options || {}
-
   const vDropdownTemplate = { ...extractDefaults(vDropdownProps()), values: [] as ProcessedOption[] }
   const vOptionTemplate: ProcessedOption = { ...extractDefaults(vOptionProps()), element: undefined }
 
-  const processedOptions = computed<ProcessedDropdown[]>(() => {
-    return convert(options)
-  })
+  // 每次都讀 props.options：整個換掉（例如從 API 載入後重新指定）也會重新計算
+  const processedOptions = computed<ProcessedDropdown[]>(() => convert(props.options ?? {}))
 
   function convertOption(input: string | OptionInputObject): ProcessedOption {
     if (Array.isArray(input)) {
@@ -51,21 +47,20 @@ export default function useProcessOptions(props: Readonly<AppProps>, dep: UsePro
       return input.map((item: DropdownInputObject) => ({
         ...vDropdownTemplate,
         ...item,
-        values: item.values.map(convertOption),
+        values: (item.values ?? []).map(convertOption),
       }))
-    } else if (typeof input === 'object') {
+    } else if (input !== null && typeof input === 'object') {
       // { country: ['Māre', 'Eldia'], remark: ['yes'] }
       // { country: [{ title: true, value: 'country' }, 'Māre', 'Eldia'], remark: ['yes'] }
       return Object.keys(input).map((key: string) => ({
         ...vDropdownTemplate,
         value: key,
-        values: input[key].map(convertOption),
+        values: (input[key] ?? []).map(convertOption),
       }))
-
-    } else {
-      dep.log('props options convert()', 'Invalid input format', 'error')
-      throw new Error('Invalid input format')
     }
+    // 只記 log、不 throw：computed 在渲染時執行，throw 會讓整個元件渲染失敗
+    dep.log('props options convert()', 'Invalid input format', 'error')
+    return []
   }
 
   return {

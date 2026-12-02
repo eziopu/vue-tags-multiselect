@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises } from '@vue/test-utils'
+import { reactive } from 'vue'
+import { flushPromises, mount } from '@vue/test-utils'
+import { vTagsMultiselect } from '@/index'
+import type { OptionsInput } from '@/types'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 describe('conjunction 與 Backspace', () => {
@@ -407,5 +410,103 @@ describe('src 審查：中優先修正', () => {
 
     expect(ms.tags()).toEqual(['Country Taiwan'])
     expect(consoleLog).not.toHaveBeenCalled()
+  })
+})
+
+describe('src 審查：props 響應性與註冊（中優先 7、8）', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('data mode：整個換掉 options 後，新的 dropdown 會出現並可選取', async () => {
+    const wrapper = mount(vTagsMultiselect, {
+      props: { options: { country: ['Taiwan'] } as OptionsInput },
+      attachTo: document.body,
+    })
+    await wrapper.setProps({ options: { country: ['Taiwan'], color: ['Red'] } as OptionsInput })
+    await flushPromises()
+
+    const texts = wrapper.findAll('.v-option').map((o) => o.text())
+    expect(texts).toContain('Red')
+    wrapper.unmount()
+  })
+
+  it('data mode：dropdown 少了 values 不會讓整個元件渲染失敗', async () => {
+    const wrapper = mount(vTagsMultiselect, {
+      props: { options: [{ value: 'broken' }, { value: 'country', values: ['Taiwan'] }] as unknown as OptionsInput },
+      attachTo: document.body,
+    })
+    await flushPromises()
+
+    expect(wrapper.findAll('.v-option').map((o) => o.text())).toContain('Taiwan')
+    wrapper.unmount()
+  })
+
+  it('dropdown 的 value 掛載後改變：註冊跟著搬到新的 key', async () => {
+    const state = reactive({ key: 'country' })
+    ms = mountMultiselect(
+      `<v-tag-dropdown :value="state.key">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>`,
+      {},
+      { state }
+    )
+    await ms.focus()
+    state.key = 'nation'
+    await flushPromises()
+    await ms.setModel([{ key: 'nation', operator: '=', value: 'tw' }])
+
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+
+  it('option 的 value 掛載後改變：搜尋與外部 v-model 都用新的 value', async () => {
+    const state = reactive({ value: 'formosa' })
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="place">
+        <v-tag-option title>Place</v-tag-option>
+        <v-tag-option :value="state.value">Island</v-tag-option>
+      </v-tag-dropdown>`,
+      {},
+      { state }
+    )
+    await ms.focus()
+    state.value = 'ilha'
+    await flushPromises()
+
+    await ms.type('ilha')
+    expect(ms.isHidden('Island')).toBe(false)
+
+    await ms.setModel([{ key: 'place', operator: '=', value: 'ilha' }])
+    expect(ms.tags()).toEqual(['Place Island'])
+  })
+
+  it('重複的 option（value 與內容都相同）後掛載的會被隱藏', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country" display-all>
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+
+    const taiwans = ms.wrapper.findAll('.v-option').filter((o) => o.text() === 'Taiwan')
+    expect(taiwans.map((o) => o.classes().includes('hidden'))).toEqual([false, true])
+  })
+
+  it('status 內容沒變時不重複 emit', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+    await ms.type('T')
+    await ms.type('Ta')
+
+    const emitted = (ms.app.emitted('status') ?? []).map(([value]) => (value as string[]).join())
+    expect(emitted.filter((value) => value === 'searching,selecting')).toHaveLength(1)
+    expect(emitted.some((value, i) => i > 0 && value === emitted[i - 1])).toBe(false)
   })
 })

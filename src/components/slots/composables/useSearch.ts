@@ -21,7 +21,8 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
 
   // ============== DATA ================
 
-  const value = props.title ? dropdownProps.value : props.value;
+  // 標題 option 以所屬 dropdown 的 value 搜尋；用 computed，prop 改變時才會跟著變
+  const value = computed(() => (props.title ? dropdownProps.value : props.value));
 
   const innerHTML = dep.innerHTML;
 
@@ -44,7 +45,7 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
 
     // 輸入當字面文字比對，不當正則（輸入 "(" 之類的字元原本會丟 SyntaxError）
     const regex = new RegExp(escapeRegExp(appElInputValue.value), "i");
-    const searchValue = String(value).search(regex);
+    const searchValue = String(value.value).search(regex);
     const searchInnerHTML =
       strippedInnerHTML.value == "null"
         ? -1

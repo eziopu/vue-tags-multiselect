@@ -1,4 +1,4 @@
-import type { ComputedRef, Ref } from "vue";
+import type { ComputedRef } from "vue";
 import type { OperatorOption } from "../../../types";
 
 export interface UseSearchDeps {
@@ -13,7 +13,7 @@ export interface UseOptionDeps {
 }
 
 export interface UseRegistrationDeps {
-  elOption: Ref<HTMLElement | null>
+  innerHTML: ComputedRef<string | null>
   isHidden: ComputedRef<boolean>
   isSelected: ComputedRef<boolean>
   isSearchable: ComputedRef<boolean>

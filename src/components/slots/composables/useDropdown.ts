@@ -1,6 +1,7 @@
 import {
   ref,
   reactive,
+  watch,
   watchEffect,
   computed,
   provide,
@@ -196,9 +197,14 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     return isAllOptionSelected.value;
   });
 
-  if (props.value != null && props.value != "") {
-    const appDropdownStatus = inject(appDropdownStatusKey)!;
-    appDropdownStatus[props.value] = {
+  // == dropdownStatus 註冊 ==============
+  // 以 value 為 key 寫進主元件的 dropdownStatus（只寫自己這一筆）；沒有 value（例如系統 dropdown）不註冊。
+  // value 可能在掛載後改變，所以跟著 value 搬家，而不是只在 setup 時註冊一次
+
+  const appDropdownStatus = inject(appDropdownStatusKey)!;
+
+  const registerStatus = (key: string): void => {
+    appDropdownStatus[key] = {
       isAllOptionSelected: false,
       isDown: false,
       values: [],
@@ -208,28 +214,38 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       options: {},
       operators: operators.value,
     };
+  };
 
-    watchEffect(() => {
-      const status = appDropdownStatus[props.value];
-      status.isAllOptionSelected = isAllOptionSelected.value;
-      status.isHidden = isHidden.value;
-      status.isDown = isDown.value;
-      // optionStatus 的 key 是「value_innerHTML」註冊名稱，這裡要的是 option 本身的 value
-      const options = Object.values(optionStatus).filter((option) => !option.isTitle);
-      status.values = options.map((option) => option.value);
-      status.titleElm = getTitleInnerHTML.value;
-      status.classList = classList.value;
-      status.custom = props.custom;
-      status.operators = operators.value;
-      status.options = Object.fromEntries(
-        options.map((option) => [option.value, { valueElm: option.valueElm, displayValue: option.displayValue }])
-      );
-    });
+  watch(
+    () => props.value,
+    (value, oldValue) => {
+      if (oldValue) delete appDropdownStatus[oldValue];
+      if (value) registerStatus(value);
+    },
+    { immediate: true }
+  );
 
-    onBeforeUnmount(() => {
-      delete appDropdownStatus[props.value];
-    });
-  }
+  watchEffect(() => {
+    const status = props.value ? appDropdownStatus[props.value] : undefined;
+    if (status == undefined) return;
+    status.isAllOptionSelected = isAllOptionSelected.value;
+    status.isHidden = isHidden.value;
+    status.isDown = isDown.value;
+    // optionStatus 的 key 是「value_innerHTML」註冊名稱，這裡要的是 option 本身的 value
+    const options = Object.values(optionStatus).filter((option) => !option.isTitle);
+    status.values = options.map((option) => option.value);
+    status.titleElm = getTitleInnerHTML.value;
+    status.classList = classList.value;
+    status.custom = props.custom;
+    status.operators = operators.value;
+    status.options = Object.fromEntries(
+      options.map((option) => [option.value, { valueElm: option.valueElm, displayValue: option.displayValue }])
+    );
+  });
+
+  onBeforeUnmount(() => {
+    if (props.value) delete appDropdownStatus[props.value];
+  });
 
   // ============== PROVIDE ==============
 

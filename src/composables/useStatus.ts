@@ -46,18 +46,28 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
     'delect-down': 'the options have been selected',
   }
 
+  // 掛載期間 dropdown／option 陸續註冊，status 會一直變；掛載完才開始 emit，
+  // 第一次 emit 的 oldValue 是掛載完成時的狀態（watcher 本身在 setup 建立，才會隨元件自動停止）
+  let isMounted = false
   onMounted(() => {
-    watch(status, (newValue: string[], oldValue: string[]) => {
-      Object.keys(returnLogs).forEach((key) => {
-        if (newValue.indexOf(key) != -1 && oldValue.indexOf(key) == -1) {
-          dep.log(returnLogs[key])
-        }
-      })
+    isMounted = true
+  })
 
-      if (newValue != oldValue) {
-        emit('status', newValue)
+  watch(status, (newValue: string[], oldValue: string[]) => {
+    if (!isMounted) {
+      return
+    }
+
+    Object.keys(returnLogs).forEach((key) => {
+      if (newValue.indexOf(key) != -1 && oldValue.indexOf(key) == -1) {
+        dep.log(returnLogs[key])
       }
     })
+
+    // computed 每次都回傳新陣列，要比內容；內容沒變（例如搜尋字串從 a 變 ab）就不 emit
+    if (newValue.join() != oldValue.join()) {
+      emit('status', newValue)
+    }
   })
 
   return {
