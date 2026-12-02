@@ -1,5 +1,3 @@
-import type { Ref, ComputedRef } from 'vue'
-
 // ====== Core Data Models ======
 
 export interface TagModel {
@@ -232,8 +230,8 @@ export type VTagsMultiselectEmits = {
   blur: []
   clear: []
   status: [value: string[]]
-  'input-value': [value: Ref<string>]
-  'visible-change': [value: ComputedRef<boolean>]
+  'input-value': [value: string]
+  'visible-change': [value: boolean]
   'remove-tag': [value: { key: string | null; value: string | null }]
   'selecting-tag': [value: Partial<TagModel> | Record<string, never>]
 }

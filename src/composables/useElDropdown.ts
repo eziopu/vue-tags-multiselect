@@ -104,7 +104,9 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
     elDropdownStyle.top = `${topOffset}px`
   }, { immediate: true })
 
-  emit('visible-change', isElDropdownVisible)
+  watch(isElDropdownVisible, (value) => {
+    emit('visible-change', value)
+  })
 
   return {
     elDropdown,

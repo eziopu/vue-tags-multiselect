@@ -1,4 +1,4 @@
-import { ref, computed, provide, readonly } from 'vue'
+import { ref, computed, provide, readonly, watch } from 'vue'
 import type { AppEmit, AppProps } from '../types'
 import type { UseElInputDeps } from './types'
 import { getPlaceholdersModel } from '../models'
@@ -65,7 +65,9 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
 
   // ============== EMIT ==============
 
-  emit('input-value', elInputValue)
+  watch(elInputValue, (value) => {
+    emit('input-value', value)
+  })
 
   return {
     elInput,
