@@ -85,6 +85,11 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
       return false;
     }
 
+    // dropdown 設了 hidden：整組不顯示，option 也算隱藏，鍵盤上下鍵才不會選到看不見的 option
+    if (dropdownProps.hidden == true) {
+      return true;
+    }
+
     const isTitle = props.title;
     // 已被選取
     if (isSelected.value == true) {

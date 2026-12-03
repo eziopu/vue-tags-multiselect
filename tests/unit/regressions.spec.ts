@@ -1009,3 +1009,43 @@ describe('expose 的 focus()／blur() 移動焦點', () => {
     expect(ms.app.element.contains(document.activeElement)).toBe(false)
   })
 })
+
+describe('hidden dropdown 的 option 鍵盤選不到', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('上下鍵略過 hidden dropdown，Enter 選到的是看得到的 option', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="secret" hidden>
+        <v-tag-option title>Secret</v-tag-option>
+        <v-tag-option value="s1">S1</v-tag-option>
+      </v-tag-dropdown>
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+
+    await ms.press('ArrowDown')
+    const id = ms.input.attributes('aria-activedescendant')
+    expect(id && document.getElementById(id)?.textContent?.trim()).toBe('Country')
+
+    await ms.press('Enter')
+    expect(ms.stash()).toBe('Country')
+  })
+
+  it('外部 v-model 設給 hidden dropdown 的 tag 照常顯示', async () => {
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="secret" hidden>
+         <v-tag-option title>Secret</v-tag-option>
+         <v-tag-option value="s1">S1</v-tag-option>
+       </v-tag-dropdown>`,
+      {},
+      { model: [{ key: 'secret', operator: '=', value: 's1' }] }
+    )
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Secret S1'])
+  })
+})
