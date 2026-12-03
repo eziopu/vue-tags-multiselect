@@ -186,6 +186,42 @@ describe('運算子與 v-model／pushTag／data mode', () => {
     expect(ms.model).toEqual([{ key: 'age', operator: 'gt', value: '18' }])
   })
 
+  // 比照文件：option 裡的元件在使用者選好標題與運算子後呼叫 pushTag({ value })
+  const selectAgeWith = async (operator: string) => {
+    await ms.clickOption('Age')
+    await ms.clickOperator(operator)
+  }
+
+  it('pushTag() 用暫存 tag 已選的運算子判斷重複：已有同運算子的 tag 就不再建立', async () => {
+    ms = mountMultiselect(AGE(), { conjunction: 'OR' })
+    await ms.focus()
+    await selectAgeWith('大於')
+    await ms.clickOption('18')
+
+    await selectAgeWith('大於')
+    await ms.pushTag({ value: '18' })
+
+    expect(ms.model).toEqual([{ key: 'age', operator: 'gt', value: '18' }])
+  })
+
+  it('pushTag() 用暫存 tag 已選的運算子判斷重複：只有別的運算子的 tag 時照常建立', async () => {
+    ms = mountMultiselect(AGE(), { conjunction: 'OR' })
+    await ms.focus()
+    await selectAgeWith('=')
+    await ms.clickOption('18')
+
+    await selectAgeWith('大於')
+    await ms.pushTag({ value: '18' })
+    await selectAgeWith('大於')
+    await ms.pushTag({ value: '25' })
+
+    expect(ms.model).toEqual([
+      { key: 'age', operator: '=', value: '18' },
+      { key: 'age', operator: 'gt', value: '18' },
+      { key: 'age', operator: 'gt', value: '25', custom: true },
+    ])
+  })
+
   it('groupByKey 的格式會遺失運算子', async () => {
     ms = mountMultiselect(AGE(), { groupByKey: true })
     await ms.focus()

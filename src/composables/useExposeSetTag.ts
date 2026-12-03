@@ -81,13 +81,16 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
 
   const addTag = (item: PushTagInput): PushTagResult => {
     const input = getTagModel(item)
-    // 沒指定運算子時交給 dropdown 決定（用它的第一個運算子）
-    const requestedOperator = item.operator ?? null
 
     if (input.value == null) return fail('value is empty')
     if (appIsLock.value == true) return fail('app is lock')
 
     const targetKey = input.key == null && stashTag.key != null ? stashTag.key : input.key
+
+    // 實際會用的運算子：指定的 → 正在這個 dropdown 選值（或編輯）時暫存 tag 已選的 → 交給 dropdown（第一個）。
+    // 重複判斷與之後的選取都用它，否則已選 < 時會拿第一個運算子去比
+    const isOnStashDropdown = stashTag.key != null && targetKey == stashTag.key
+    const requestedOperator = item.operator ?? (isOnStashDropdown ? stashTag.operator : null)
 
     // 已經有同樣的 tag：只有「編輯中、而且這個 key 只有這一個 tag」時放行（改成同一個值）
     if (isDuplicateTag(targetKey, input.value, resolveOperator(targetKey, requestedOperator).operator)) {
@@ -110,7 +113,7 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
         focusApp()
         return done('update tag')
       }
-      // 沒指定運算子時沿用暫存 tag 已選的（getTagModel 會把 undefined 補成預設，這裡要用原始值）
+      // 用上面決定的運算子（getTagModel 會把 undefined 補成預設，不能用 input.operator）
       mergeStashTagToFinish({ ...input, operator: requestedOperator })
       return done('merge stash tag')
     }
