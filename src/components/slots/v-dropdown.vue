@@ -1,7 +1,9 @@
 <template>
+  <!-- 在 listbox 裡只是分組用的容器，role="none" 讓 option 直接屬於 listbox -->
   <div
     class="v-dropdown"
     ref="elDropdown"
+    role="none"
     :class="{
       'no-title': !hasVNodeTitle,
       'display-all': myDisplayAll,

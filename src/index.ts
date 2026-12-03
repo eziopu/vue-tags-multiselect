@@ -17,6 +17,7 @@ export type {
   DeleteIconMode,
   TagPosition,
   PlaceholdersModel,
+  AriaLabelsModel,
   OptionsInput,
   DropdownInputObject,
   OptionInputObject,

@@ -41,7 +41,7 @@
       </template>
     </div>
 
-    <PartialClose v-if="isDeleteVisible" @click="deletes" />
+    <PartialClose v-if="isDeleteVisible" :label="removeLabel" @click="deletes" />
   </div>
 </template>
 
@@ -52,12 +52,14 @@ import PartialClose from '../partial/close.vue'
 
 import { computed, inject } from 'vue'
 import { DEFAULT_OPERATOR } from '../../models'
+import htmlToText from '../../utils/htmlToText'
 import type { TagComponentProp, TagValueComponentProp } from '../../types'
 import {
   appPropsKey,
   appIsLockKey,
   appEditTagIdKey,
   appDeleteTagsKey,
+  appAriaLabelsKey,
   logKey,
 } from '../../injectionKeys'
 
@@ -77,6 +79,7 @@ const appIsLock = inject(appIsLockKey)!
 const appEditTagId = inject(appEditTagIdKey)!
 const appDeleteTags = inject(appDeleteTagsKey)!
 const log = inject(logKey)!
+const appAriaLabels = inject(appAriaLabelsKey)!
 
 // ============== COMPUTED ==============
 
@@ -111,6 +114,19 @@ const isDeleteVisible = computed(() => {
   }
   if (deleteWhere.value == 'always') return true
   return false
+})
+
+// 刪除鈕的名稱接上 tag 的文字（標題、運算子、值），螢幕閱讀器才知道刪的是哪一個
+const removeLabel = computed(() => {
+  const { tag } = props
+  const valueText = (value: { value?: string | null; valueElm?: string | null; displayValue?: boolean }) =>
+    !value.displayValue && value.valueElm ? htmlToText(value.valueElm) : value.value ?? ''
+  const parts = [
+    tag.titleElm ? htmlToText(tag.titleElm) : '',
+    isOperatorVisible.value ? (tag.operatorElm ? htmlToText(tag.operatorElm) : tag.operator ?? '') : '',
+    ...(tag.values ? tag.values.map(valueText) : [valueText(tag)]),
+  ]
+  return [appAriaLabels.value.removeTag, ...parts].filter((part) => part !== '').join(' ')
 })
 
 // ============== METHODS ==============

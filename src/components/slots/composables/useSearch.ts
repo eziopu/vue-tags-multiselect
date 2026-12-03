@@ -7,6 +7,7 @@ import {
 } from "../../../injectionKeys";
 
 import { defaultDropdownProps } from "../models";
+import htmlToText from "../../../utils/htmlToText";
 import type { VOptionPropsType } from "../../../types";
 import type { UseSearchDeps } from "./types";
 
@@ -29,7 +30,7 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
 
   // 去掉標籤後的文字；還沒掛載（沒有內容）時為 null
   const strippedInnerHTML = computed(() => {
-    return innerHTML.value == null ? null : innerHTML.value.replace(/<\/?[^>]+(>|$)/g, "");
+    return innerHTML.value == null ? null : htmlToText(innerHTML.value);
   });
 
   // v-tag-option 沒有 system prop（原本的 `props.system == false` 恆為 false），

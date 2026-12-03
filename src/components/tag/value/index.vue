@@ -6,7 +6,7 @@
       pointer: isEditVisible,
     }"
     :data-tag-id="tag.id"
-    tabindex="0"
+    tabindex="-1"
     @click="handleClick"
   >
     <div v-if="editByInput && isInputValueRepeat" class="v-tag__value--warning">
@@ -20,7 +20,7 @@
         transition: appProps.transition,
         outline: editMyself,
       }"
-      tabindex="0"
+      tabindex="-1"
       ref="elTagValueContent"
       @blur="blur"
     >

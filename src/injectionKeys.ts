@@ -4,6 +4,7 @@ import type {
   TagValueComponentProp,
   KeydownModel,
   PlaceholdersModel,
+  AriaLabelsModel,
   DropdownStatusMap,
   OptionHandle,
   OptionStatusMap,
@@ -62,6 +63,9 @@ export const appSelectOptionKey: InjectionKey<(key: string, value: string, opera
 
 // === useElInput ===
 export const appPlaceholdersKey: InjectionKey<Readonly<Ref<PlaceholdersModel>>> = Symbol('appPlaceholders')
+
+// === useAria ===
+export const appAriaLabelsKey: InjectionKey<Readonly<Ref<AriaLabelsModel>>> = Symbol('appAriaLabels')
 
 // === useSystemOption ===
 export const appIsUndoOptionVisibleKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsUndoOptionVisible')

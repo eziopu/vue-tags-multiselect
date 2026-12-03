@@ -2,6 +2,9 @@
   <div
     class="v-option"
     ref="elOption"
+    :id="optionId"
+    role="option"
+    :aria-selected="isKeyboardActive"
     :class="{
       title: props.title == true,
       disabled: isDisabled,
@@ -26,6 +29,7 @@ import useSetTag from './composables/useSetTag'
 import useSearch from './composables/useSearch'
 import useOption from './composables/useOption'
 import useRegistration from './composables/useRegistration'
+import useUniqueId from '../../composables/useUniqueId'
 
 defineOptions({ name: 'VTagOption' })
 
@@ -33,7 +37,8 @@ const props = defineProps(vOptionProps())
 const emit = defineEmits<{ click: [event?: Event] }>()
 const { elOption, innerHTML, isDisabled, handleClick, selectOption, currentOperator } = useSetTag(props, emit)
 const { isCanSearch, isSearchable } = useSearch(props, { innerHTML })
-const { isSelected, isHover, isHighlighted, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator, elOption })
+const optionId = useUniqueId('v-tag-option')
+const { isSelected, isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator, elOption })
 const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, isHidden, isSelected, isSearchable })
 </script>
 

@@ -1,6 +1,7 @@
 import type {
   TagModel,
   PlaceholdersModel,
+  AriaLabelsModel,
   KeydownModel,
   TagsGroupByKeyModel,
   TagsGroupByKeyValueModel,
@@ -14,6 +15,15 @@ const defaultNumber = (input: unknown): number => {
     return input
   }
   return -1
+}
+
+export function getAriaLabelsModel(item: Partial<AriaLabelsModel> = {}): AriaLabelsModel {
+  return {
+    input: item.input ?? 'Search',
+    listbox: item.listbox ?? 'Options',
+    removeTag: item.removeTag ?? 'Remove',
+    clear: item.clear ?? 'Clear',
+  }
 }
 
 export function getPlaceholdersModel(item: Partial<PlaceholdersModel> = {}): PlaceholdersModel {

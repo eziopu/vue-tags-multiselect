@@ -339,10 +339,10 @@ describe('src 審查：高優先修正', () => {
   it.each([
     [true, '-1'],
     [false, '0'],
-  ])('disabled: %s 時根元素與輸入框的 tabindex 為 %s', async (disabled, tabindex) => {
+  ])('disabled: %s 時輸入框的 tabindex 為 %s，根元素一律不在 Tab 順序', async (disabled, tabindex) => {
     ms = mountMultiselect(SLOT, { disabled })
 
-    expect(ms.wrapper.find('.v-tags-multiselect').attributes('tabindex')).toBe(tabindex)
+    expect(ms.wrapper.find('.v-tags-multiselect').attributes('tabindex')).toBe('-1')
     expect(ms.input.attributes('tabindex')).toBe(tabindex)
   })
 })

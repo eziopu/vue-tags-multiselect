@@ -367,5 +367,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   return {
     handleKeydown,
+    keyboardActiveOption,
   }
 }

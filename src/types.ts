@@ -55,6 +55,18 @@ export interface PlaceholdersModel {
   tagValueRepeat: string
 }
 
+/** `aria-labels` prop：螢幕閱讀器用的文字（畫面上不顯示） */
+export interface AriaLabelsModel {
+  /** 輸入框的名稱（placeholder 會隨狀態改變，也可能是空的，不能當名稱） */
+  input: string
+  /** 下拉選單的名稱 */
+  listbox: string
+  /** tag 刪除鈕；後面會接上 tag 的文字，例如「Remove Country Taiwan」 */
+  removeTag: string
+  /** 清除鈕 */
+  clear: string
+}
+
 export interface KeydownModel {
   enterLock: boolean
   verticalIndex: number
@@ -230,6 +242,7 @@ export interface VTagsMultiselectProps {
   placeholders?: Partial<PlaceholdersModel>
   /** 同 `placeholders.initial` */
   placeholder?: string
+  ariaLabels?: Partial<AriaLabelsModel>
   /** data mode：用資料產生 dropdown／option */
   options?: OptionsInput
 }

@@ -159,6 +159,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
     isSelected,
     isHover,
     isHighlighted,
+    isKeyboardActive,
     isHidden,
   };
 }

@@ -1,7 +1,7 @@
 <template>
   <div
     class="v-tags-multiselect"
-    :tabindex="tabindex"
+    tabindex="-1"
     ref="elApp"
     @focus="elAppFocus"
     @keydown="handleKeydown"
@@ -69,6 +69,10 @@
             class="v-tags-multiselect__main--dropdowns"
             v-show="isElDropdownVisible"
             ref="elDropdown"
+            :id="listboxId"
+            role="listbox"
+            :aria-label="ariaLabels.listbox"
+            :aria-busy="loading || dropdownLoading"
             :style="elDropdownStyle"
             :class="[
               stashTag.classList,
@@ -82,7 +86,7 @@
             <div
               v-show="loading == true || dropdownLoading == true"
               class="v-dropdowns__loading"
-              :tabindex="-1"
+              aria-hidden="true"
             >
               <slot name="dropdown-loading">
                 <slot name="loading">
@@ -162,14 +166,20 @@
             autocomplete="off"
             :tabindex="tabindex"
             type="search"
+            role="combobox"
+            aria-autocomplete="list"
+            :aria-expanded="isElDropdownVisible"
+            :aria-controls="listboxId"
+            :aria-activedescendant="activeDescendant"
+            :aria-label="ariaLabels.input"
+            :aria-disabled="disabled || undefined"
             @focus="elInputFocus"
             @blur="elInputBlur"
             :maxlength="elInputMaxlength"
             :placeholder="elInputPlaceholder"
           />
 
-          <PartialClose v-show="isClearableVisible" @click="clear" class="v-tags-clear">
-          </PartialClose>
+          <PartialClose v-show="isClearableVisible" :label="ariaLabels.clear" @click="clear" class="v-tags-clear" />
         </div>
       </div>
     </div>
@@ -202,6 +212,7 @@ import useOptionRegistry from './composables/useOptionRegistry'
 import useExposeSetTag from './composables/useExposeSetTag'
 import useExpose from './composables/useExpose'
 import useClearable from './composables/useClearable'
+import useAria from './composables/useAria'
 
 defineOptions({ name: 'VTagsMultiselect' })
 
@@ -224,6 +235,7 @@ const props = withDefaults(defineProps<VTagsMultiselectProps>(), {
   debugLog: false,
   placeholders: () => ({}),
   placeholder: '',
+  ariaLabels: () => ({}),
   options: () => ({}),
 })
 
@@ -257,7 +269,9 @@ const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props
 
 useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 
-const { handleKeydown } = useKeyboard(props, { focusApp, tags, tagsGroupByTitle, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, isDuplicateTag, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction })
+const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, tagsGroupByTitle, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, isDuplicateTag, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction })
+
+const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardActiveOption })
 
 const { isClearableVisible, clear } = useClearable(props, emit, { tags, tagsGroupByTitle, elInputValue, isEditMode, init, log })
 
