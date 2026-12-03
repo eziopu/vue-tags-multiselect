@@ -142,7 +142,8 @@
                 :value="option.value"
                 :class="option.class"
               >
-                <div v-html="option.element"></div>
+                <div v-if="option.element != null" v-html="option.element"></div>
+                <div v-else>{{ option.value }}</div>
               </VTagOption>
             </VTagDropdown>
 

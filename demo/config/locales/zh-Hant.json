@@ -180,7 +180,7 @@
       "divided": "是否底部有分隔線",
       "selected": "是否為預設",
       "selected__notice": "還是可以被刪除；v-model 有值時不生效（以 v-model 為準，同原生 <select v-model>）",
-      "element": "顯示的HTML元素 *若沒有則顯示value"
+      "element": "顯示的內容，以 HTML 渲染（不要放使用者輸入或未經處理的 API 資料）*若沒有則以純文字顯示 value"
     }
   },
   "ui": {
@@ -274,8 +274,10 @@
         "mains": {
           "1": "此方式並不與 slot <code class='tag'>&lt;v-tag-dropdown&gt;</code> 與 slot <code class='tag'>&lt;v-tag-option&gt;</code> 方式衝突，兩者可共用",
           "2": "可使用最基本的 object 輸入key values 即可 *demo1",
-          "3": "也可以使用 object array *demo3&4 詳細設定參數，values 也是如此"
+          "3": "也可以使用 object array *demo3&4 詳細設定參數，values 也是如此",
+          "4": "只有 <code class='tag'>element</code> 會以 HTML 渲染（可放圖示、粗體等）；字串簡寫與 <code class='tag'>value</code> 是資料，一律以純文字顯示，裡面的標籤不會被執行 *demo6。<code class='tag'>element</code> 會原樣當 HTML，不要放使用者輸入或未經處理的 API 資料"
         },
+        "demo6": "Māre 用 <code class='tag'>element</code> 顯示粗體；<code class='tag'>'&lt;b&gt;Eldia&lt;/b&gt;'</code> 是字串，照字面顯示（v-model 的值也是這個字串）",
         "parameters": {
           "first": {
             "title": "第一層 object 參數",
@@ -283,7 +285,7 @@
           },
           "second": {
             "title": "第二層 object 參數",
-            "main": "與 <code class='tag'>&lt;v-tag-option&gt;</code> 相似，就是多了一個`element`"
+            "main": "與 <code class='tag'>&lt;v-tag-option&gt;</code> 相似，就是多了一個 <code class='tag'>element</code>：以 HTML 渲染的顯示內容（沒有時以純文字顯示 value）"
           }
         }
       },

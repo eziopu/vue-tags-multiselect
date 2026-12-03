@@ -154,6 +154,6 @@ export const GET_DATA_MODE_V_OPTION_PROPS_DETAIL = () => {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { isDisplayForDemo, valueForDemo, ...rest } = V_OPTION_PROPS
-  rest.element = 'VNode'
+  rest.element = '' // HTML 字串（沒有預設值）
   return clear_value_add_is_required(to_detail_attributes(rest))
 }

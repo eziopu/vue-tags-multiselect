@@ -180,7 +180,7 @@
       "divided": "Whether to display a bottom divider",
       "selected": "Whether this option is selected by default",
       "selected__notice": "Can still be deleted. Ignored when v-model already has a value (v-model wins, like a native <select v-model>)",
-      "element": "Displayed HTML element *If not present, the value will be displayed"
+      "element": "Content to display, rendered as HTML (never put user input or unchecked API data in it) *If not present, value is shown as plain text"
     }
   },
   "ui": {
@@ -274,8 +274,10 @@
         "mains": {
           "1": "This method does not conflict with slot <code class='tag'>&lt;v-tag-dropdown&gt;</code> and slot <code class='tag'>&lt;v-tag-option&gt;</code>; both can be used together",
           "2": "You can use a basic object to input key-values *demo1",
-          "3": "Or use an object array *demo3&4 for detailed parameter settings; the same applies to values"
+          "3": "Or use an object array *demo3&4 for detailed parameter settings; the same applies to values",
+          "4": "Only <code class='tag'>element</code> is rendered as HTML (icons, bold text, …); plain strings and <code class='tag'>value</code> are data and always shown as plain text, so tags inside them never run *demo6. <code class='tag'>element</code> is used as HTML as is: never put user input or unchecked API data in it"
         },
+        "demo6": "Māre uses <code class='tag'>element</code> to show bold text; <code class='tag'>'&lt;b&gt;Eldia&lt;/b&gt;'</code> is a string and is shown literally (it is also the v-model value)",
         "parameters": {
           "first": {
             "title": "First Layer Object Parameters",
@@ -283,7 +285,7 @@
           },
           "second": {
             "title": "Second Layer Object Parameters",
-            "main": "Similar to <code class='tag'>&lt;v-tag-option&gt;</code>, but with an additional 'element' field"
+            "main": "Similar to <code class='tag'>&lt;v-tag-option&gt;</code>, but with an additional <code class='tag'>element</code> field: the content to display, rendered as HTML (without it, value is shown as plain text)"
           }
         }
       },

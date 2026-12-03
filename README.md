@@ -92,6 +92,8 @@ or
 </v-tags-multiselect>
 ```
 
+In `options`, only `element` is rendered as HTML. Plain strings and `value` are data (often from an API), so they are always shown as plain text. `element` is used as HTML as is: never put user input or unchecked API data in it.
+
 ### Custom tag values (`tag-value` slot)
 
 Tag values are always rendered as plain text. To show HTML, put it in the option's content, or render the value yourself with the `tag-value` slot. The slot receives `{ tag }` (`{ key, operator, value, custom? }`, the same shape as a v-model item); when it renders nothing for a tag, the default content is shown.
@@ -136,6 +138,7 @@ import type {
 
 - `v-model` is an ordered array of `{ key, operator, value, custom? }`. Set `group-by-key` to keep the 1.x `{ key: values[] }` format (it cannot tell the order of the tags and loses operators).
 - Tag values are rendered as plain text, never as HTML (they may come from user input or v-model). Use the option's content or the `tag-value` slot for HTML.
+- In the `options` data, plain strings and `value` are shown as plain text; 1.x rendered them as HTML. Put HTML in `element` (`{ value: 'kr', element: '<b>Korea</b>' }`).
 - `input-value` and `visible-change` send the plain value on every change.
 - `remove-tag` sends the removed tag in the `v-model` format (`{ key, operator, value, custom? }`; 1.x sent `{ key, value }`).
 - An option's `selected` only applies while `v-model` is empty (or not bound); when `v-model` has a value it wins, like a native `<select v-model>`.

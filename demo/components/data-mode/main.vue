@@ -36,6 +36,16 @@ const options5 = [
   { value: 'remark', values: ['yes'] }
 ]
 
+// element 以 HTML 渲染；字串與 value 是資料，以純文字顯示
+const options6 = {
+  country: [
+    { title: true, element: `<i class='fa fa-flag'></i> country` },
+    { value: 'Māre', element: '<b>Māre</b>' },
+    '<b>Eldia</b>'
+  ],
+  remark: ['yes']
+}
+
 const i18n = 'ui.page.dataMode'
 </script>
 
@@ -45,6 +55,7 @@ const i18n = 'ui.page.dataMode'
       <p v-html="$t(`${i18n}.mains.1`)"></p>
       <p v-html="$t(`${i18n}.mains.2`)"></p>
       <p v-html="$t(`${i18n}.mains.3`)"></p>
+      <p v-html="$t(`${i18n}.mains.4`)"></p>
     </div>
 
     <DemoTemplate label="demo1: {strings: [strings, strings]}" :datas="options">
@@ -70,6 +81,12 @@ const i18n = 'ui.page.dataMode'
     <DemoTemplate label="demo5: [object(operators: [strings]), object]" :datas="options5">
       <template #depiction>
         <p>operators: like <code class="tag">&lt;v-tag-dropdown :operators&gt;</code>, see Slot Dropdown page</p>
+      </template>
+    </DemoTemplate>
+
+    <DemoTemplate label="demo6: element (HTML) / strings (text)" :datas="options6">
+      <template #depiction>
+        <p v-html="$t(`${i18n}.demo6`)"></p>
       </template>
     </DemoTemplate>
 

@@ -100,3 +100,59 @@ describe('tag-value slot', () => {
     expect(values).toEqual(['red', 'blue'])
   })
 })
+
+describe('data mode：只有 element 以 HTML 渲染', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('字串簡寫與沒有 element 的 value 以純文字顯示，選取後的 tag 也是', async () => {
+    ms = mountMultiselect('', {
+      options: { name: [{ title: true, element: 'Name' }, HTML_VALUE, { value: '<i id="injected-value">x</i>' }] },
+    })
+    await ms.focus()
+
+    expect(ms.wrapper.find('#injected').exists()).toBe(false)
+    expect(ms.wrapper.find('#injected-value').exists()).toBe(false)
+    expect(ms.option(HTML_VALUE).exists()).toBe(true)
+
+    await ms.clickOption('Name')
+    await ms.clickOption(HTML_VALUE)
+
+    expect(ms.wrapper.find('#injected').exists()).toBe(false)
+    expect(ms.tags()).toEqual([`Name ${HTML_VALUE}`])
+    expect(ms.model).toEqual([{ key: 'name', operator: '=', value: HTML_VALUE }])
+  })
+
+  it('element 照常以 HTML 渲染，選取後複製到 tag', async () => {
+    ms = mountMultiselect('', {
+      options: {
+        country: [
+          { title: true, element: '<i class="icon"></i> Country' },
+          { value: 'tw', element: '<b class="flag">Taiwan</b>' },
+        ],
+      },
+    })
+    await ms.focus()
+    expect(ms.wrapper.find('.v-option.title i.icon').exists()).toBe(true)
+
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag__title i.icon').exists()).toBe(true)
+    expect(ms.wrapper.find('.v-tags-multiselect__tags b.flag').exists()).toBe(true)
+    expect(ms.model).toEqual([{ key: 'country', operator: '=', value: 'tw' }])
+  })
+
+  it('搜尋比對畫面上的文字', async () => {
+    ms = mountMultiselect('', { options: { name: ['<b>Korea</b>', 'Tom & Jerry', 'Japan'] } })
+    await ms.focus()
+
+    await ms.type('Korea')
+    expect(ms.isHidden('<b>Korea</b>')).toBe(false)
+    expect(ms.isHidden('Japan')).toBe(true)
+
+    await ms.type('&')
+    expect(ms.isHidden('Tom & Jerry')).toBe(false)
+    expect(ms.isHidden('<b>Korea</b>')).toBe(true)
+  })
+})
