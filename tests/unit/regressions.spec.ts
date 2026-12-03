@@ -1066,3 +1066,35 @@ describe('hidden dropdown 的 option 鍵盤選不到', () => {
     expect(ms.tags()).toEqual(['Secret S1'])
   })
 })
+
+describe('下拉選單位置不在掛載時寫死', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const dropdownStyle = () => ms.wrapper.find<HTMLElement>('.v-tags-multiselect__main--dropdowns').element.style
+
+  // jsdom 沒有版面，量到的高度都是 0，等同放在一開始隱藏（display: none）的 modal 裡
+  it('沒在編輯時接在輸入框下方（top: 100%），編輯 tag 結束後也回到這裡', async () => {
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="country">
+         <v-tag-option title>Country</v-tag-option>
+         <v-tag-option value="tw">Taiwan</v-tag-option>
+         <v-tag-option value="jp">Japan</v-tag-option>
+       </v-tag-dropdown>`,
+      {},
+      { model: [{ key: 'country', operator: '=', value: 'tw' }] }
+    )
+    await flushPromises()
+    expect(dropdownStyle().top).toBe('100%')
+
+    await ms.focus()
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await flushPromises()
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(true)
+
+    await ms.clickOption('Japan')
+    expect(ms.tags()).toEqual(['Country Japan'])
+    expect(dropdownStyle().top).toBe('100%')
+    expect(dropdownStyle().left).toBe('0px')
+  })
+})

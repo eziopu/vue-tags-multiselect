@@ -69,43 +69,41 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
   // ============== DATA ================
 
   const elDropdownStyle = reactive({
-    top: '0px',
+    top: '100%',
     left: '0px'
   })
 
+  // 平常接在輸入框正下方：用百分比，不在掛載時量高度（放在一開始隱藏的 modal／分頁裡會量到 0，
+  // 選單就蓋住輸入框）。編輯 tag 時才量位置，讓選單出現在該 tag 下方
+  const placeUnderInput = (): void => {
+    elDropdownStyle.left = '0px'
+    elDropdownStyle.top = '100%'
+  }
+
   watch(editTagId, async (value: number) => {
+    if (value == -1) {
+      placeUnderInput()
+      return
+    }
+
     await nextTick()
-    // 等待期間元件可能已卸載（例如掛載後同一個 tick 就被關掉）
+    // 等待期間元件可能已卸載
     if (elControls.value == null || elApp.value == null) {
       return
     }
 
-    const elControlsRect = elControls.value.getBoundingClientRect()
-    let topOffset = elControlsRect.height || 0
-    let leftOffset = 0
-
-    if (value != -1 && isElDropdownVisible.value != false) {
-      const editTag = elApp.value.querySelector(
-        '.v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing'
-      )
-
-      if (editTag != undefined) {
-        const elTagRect = editTag.getBoundingClientRect()
-
-        // left
-        const elControlsLeft = elControlsRect.left || 0
-        const elEditLeft = elTagRect.left || 0
-        leftOffset = elEditLeft - elControlsLeft || 0
-
-        // top
-        const elControlsTop = elControlsRect.top || 0
-        const elEditBottom = elTagRect.bottom || 0
-        topOffset = elEditBottom - elControlsTop || 0
-      }
+    const editTag = isElDropdownVisible.value
+      ? elApp.value.querySelector('.v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing')
+      : null
+    if (editTag == null) {
+      placeUnderInput()
+      return
     }
 
-    elDropdownStyle.left = `${leftOffset}px`
-    elDropdownStyle.top = `${topOffset}px`
+    const elControlsRect = elControls.value.getBoundingClientRect()
+    const elTagRect = editTag.getBoundingClientRect()
+    elDropdownStyle.left = `${elTagRect.left - elControlsRect.left || 0}px`
+    elDropdownStyle.top = `${elTagRect.bottom - elControlsRect.top || 0}px`
   }, { immediate: true })
 
   watch(isElDropdownVisible, (value) => {
