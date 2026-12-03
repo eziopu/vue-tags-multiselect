@@ -4,7 +4,6 @@ import useSafeTimeout from "../../../../composables/useSafeTimeout";
 import {
   appIsEnableKey,
   appIsDuplicateTagKey,
-  appIsOnlyOneTheTagKey,
   appEditTagIdKey,
   appUpdateTagKey,
   appBlurKey,
@@ -40,24 +39,15 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   const { safeTimeout, safeClear } = useSafeTimeout();
   let timer: ReturnType<typeof setTimeout> | null = null;
   let flashTimer: ReturnType<typeof setTimeout> | null = null;
-  // 進入編輯時的 tag；輸入回原本的值時還原它的 HTML
-  let originalTag = { ...props.tag };
   const appIsEnable = inject(appIsEnableKey)!;
   const appIsDuplicateTag = inject(appIsDuplicateTagKey)!;
-  const appIsOnlyOneTheTag = inject(appIsOnlyOneTheTagKey)!;
   const appEditTagId = inject(appEditTagIdKey)!;
 
   const editMyself = computed(() => {
     return appEditTagId.value == props.tag.id;
   });
 
-  // 要比 useValue 把 tag 的值填進輸入框更早執行，所以註冊在 inputValue 的 watch 之前
-  watch(editMyself, (value) => {
-    if (value) {
-      originalTag = { ...props.tag };
-    }
-  });
-
+  // 打字中途不寫回 tag（v-model 只在確認時更新一次），只即時提示重複
   watch(inputValue, (newValue) => {
     if (
       editMyself.value == false ||
@@ -66,37 +56,35 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     ) {
       return;
     }
-    // 和 tag 目前的值相同：是 tag 被改（例如從下拉選單挑值）後同步回輸入框，不是使用者輸入，
-    // 不能再 updateTag，否則會把 option 的 HTML 蓋成純文字
-    if (newValue == props.tag.value) {
-      return;
-    }
-
-    const newTag: { value: string; valueElm: string | null; displayValue: boolean } = {
-      value: newValue,
-      valueElm: null,
-      displayValue: true,
-    };
-
-    if (newValue == originalTag.value) {
-      newTag.valueElm = originalTag.valueElm;
-      newTag.displayValue = originalTag.displayValue;
+    if (isDuplicateValue(newValue)) {
+      timer = safeTimeout(() => {
+        valueRepeatFlashing();
+      }, 500);
     } else {
-      if (appIsDuplicateTag(props.tag.key, newValue, props.tag.operator)) {
-        timer = safeTimeout(() => {
-          valueRepeatFlashing();
-        }, 500);
-      } else {
-        safeClear(timer);
-      }
+      safeClear(timer);
     }
-    updateTag(newTag);
   });
 
   // ============== METHODS ==============
 
   // 主元件的 updateTag 會一併同步暫存 tag
   const updateTag = inject(appUpdateTagKey)!;
+
+  /** 輸入的值和別的 tag（同 key、同運算子）重複；和自己原本的值相同不算 */
+  const isDuplicateValue = (value: string): boolean => {
+    return value != props.tag.value && appIsDuplicateTag(props.tag.key, value, props.tag.operator);
+  };
+
+  /**
+   * 確認編輯（Enter、失焦）：把輸入框的值寫回 tag，成為使用者輸入的純文字值。
+   * 值沒變就不動 tag，option 的 HTML 保留。指定 tag id：失焦時編輯對象可能已換成別的 tag
+   */
+  const commitInput = (): void => {
+    if (inputValue.value == props.tag.value) {
+      return;
+    }
+    updateTag({ value: inputValue.value, valueElm: null, displayValue: true }, props.tag.id);
+  };
 
   const valueRepeatFlashing = () => {
     isInputValueRepeat.value = true;
@@ -136,10 +124,13 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
 
     if (inputValue.value == "" || inputValue.value == null) {
       deleteTag("elInputBlur", "value is empty");
-    } else if (
-      appIsOnlyOneTheTag(props.tag.key, inputValue.value, props.tag.operator) == false
-    ) {
-      deleteTag("elInputBlur", "value duplication");
+    } else if (isDuplicateValue(inputValue.value)) {
+      // 沒確認的編輯不生效：值退回 tag 原本的值，不刪掉原本的 tag
+      safeClear(timer);
+      isInputValueRepeat.value = false;
+      inputValue.value = props.tag.value ?? "";
+    } else {
+      commitInput();
     }
     blur();
   };
@@ -152,6 +143,8 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     nextWillDelete,
 
     valueRepeatFlashing,
+    isDuplicateValue,
+    commitInput,
     elInputFocus,
     elInputBlur,
     blur,

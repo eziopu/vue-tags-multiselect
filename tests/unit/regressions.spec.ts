@@ -235,23 +235,124 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
 
-  it('改成別的值是純文字，改回原本的值會還原 option 的 HTML', async () => {
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+  /** 點第 index 個 tag 的值進入編輯，焦點放進它的輸入框（等鍵盤鎖解開，Enter 才會交給 tag 處理） */
+  const openEdit = async (index: number) => {
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[index].trigger('click')
+    await sleep(50)
+    const input = ms.wrapper.findAll<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')[index]
+    input.element.focus()
+    await sleep(150)
+    return input
+  }
+
+  const modelEmits = () => (ms.app.emitted('update:modelValue') ?? []).length
+
+  it('打字中途不寫回 v-model；按 Enter 才寫回，成為使用者輸入的純文字值', async () => {
     ms = mountMultiselect(SLOT)
     await ms.focus()
     await ms.clickOption('Age')
     await ms.clickOption('18')
-    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
-    await new Promise((resolve) => setTimeout(resolve, 100))
-    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    const input = await openEdit(0)
+    const emitsBefore = modelEmits()
 
+    await input.setValue('2')
     await input.setValue('20')
-    await flushPromises()
-    expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '20', custom: true }])
-
-    await input.setValue('18')
+    await input.setValue('200')
     await flushPromises()
     expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '18' }])
+    expect(modelEmits()).toBe(emitsBefore)
+
+    await input.trigger('keyup', { key: 'Enter' })
+    await flushPromises()
+    expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '200', custom: true }])
+    expect(modelEmits()).toBe(emitsBefore + 1)
+  })
+
+  it('改了又改回原本的值：tag 沒變，option 的 HTML 保留', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.clickOption('18')
+    const input = await openEdit(0)
+
+    await input.setValue('20')
+    await input.setValue('18')
+    input.element.blur()
+    await sleep(100)
+
+    expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '18' }])
     expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value--content').html()).toContain('<b>18</b>')
+  })
+
+  it('失焦也會確認編輯', async () => {
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'age', operator: '=', value: '20' }] })
+    await ms.focus()
+    const input = await openEdit(0)
+
+    await input.setValue('25')
+    input.element.blur()
+    await sleep(100)
+
+    expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '25', custom: true }])
+  })
+
+  it('失焦時值和別的 tag 重複：編輯不生效，原本的 tag 留著', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, {
+      model: [
+        { key: 'age', operator: '=', value: '20' },
+        { key: 'age', operator: '=', value: '30' },
+      ],
+    })
+    await ms.focus()
+    const input = await openEdit(1)
+
+    await input.setValue('20')
+    input.element.blur()
+    await sleep(100)
+
+    expect(ms.tags()).toEqual(['Age 20', 'Age 30'])
+    expect(ms.lastModel()).toBeUndefined()
+  })
+
+  it('Enter 時值和別的 tag 重複：留在編輯中，不寫回', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, {
+      model: [
+        { key: 'age', operator: '=', value: '20' },
+        { key: 'age', operator: '=', value: '30' },
+      ],
+    })
+    await ms.focus()
+    const input = await openEdit(1)
+
+    await input.setValue('20')
+    await input.trigger('keyup', { key: 'Enter' })
+    await flushPromises()
+
+    expect(ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].classes()).toContain('editing')
+    expect(ms.lastModel()).toBeUndefined()
+  })
+
+  it('編輯中直接點另一個 tag：輸入的值寫回原本那個 tag', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, {
+      model: [
+        { key: 'age', operator: '=', value: '20' },
+        { key: 'age', operator: '=', value: '30' },
+      ],
+    })
+    await ms.focus()
+    const input = await openEdit(0)
+
+    await input.setValue('25')
+    // 先換編輯對象、焦點才移過去（輸入框此時才失焦），比照點 tag 的順序
+    await openEdit(1)
+
+    expect(ms.tags()).toEqual(['Age 25', 'Age 30'])
+    expect(ms.model).toEqual([
+      { key: 'age', operator: '=', value: '25', custom: true },
+      { key: 'age', operator: '=', value: '30', custom: true },
+    ])
   })
 })
 
@@ -302,7 +403,11 @@ describe('conjunction AND：用過的 key 就算選完', () => {
 
     await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 100))
-    await ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input').setValue('20')
+    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    input.element.focus()
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    await input.setValue('20')
+    await input.trigger('keyup', { key: 'Enter' })
     await flushPromises()
 
     expect(ms.model).toEqual([

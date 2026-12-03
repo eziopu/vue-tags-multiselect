@@ -16,7 +16,6 @@ import {
   appSetTagToTagsKey,
   appUpdateTagKey,
   appDeleteTagsKey,
-  appIsOnlyOneTheTagKey,
   appIsDuplicateTagKey,
   appIsDuplicateTagByKeyKey,
   appEditTagIdKey,
@@ -114,13 +113,16 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     log(`stashTag to tags`, `success`)
   }
 
-  const updateTag = (item: Partial<TagModel> = {}): void => {
-    if (editTagId.value == -1) {
+  /**
+   * @param id 要改的 tag；預設是編輯中的 tag。就地編輯在失焦時才寫回，那時編輯對象可能已換成別的 tag（左右鍵切換），所以要指定
+   */
+  const updateTag = (item: Partial<TagModel> = {}, id: number = editTagId.value): void => {
+    if (id == -1) {
       log(`cannot update the tag, not in edit mode`, `error`)
       return
     }
 
-    const tag = tags.find((tag) => tag.id === editTagId.value)
+    const tag = tags.find((tag) => tag.id === id)
     if (tag == undefined) {
       log(`cannot update the tag, tag is undefined`, `error`)
       return
@@ -131,7 +133,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     tag.valueElm = item.valueElm || null
     tag.displayValue = !!item.displayValue
     // 編輯中的 tag 同時也是暫存 tag（進入編輯時 setStashTag），保持一致
-    if (stashTag.key === tag.key) {
+    if (tag.id === editTagId.value && stashTag.key === tag.key) {
       stashTag.value = tag.value
       stashTag.valueElm = tag.valueElm
       stashTag.displayValue = tag.displayValue
@@ -159,14 +161,6 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     }
   }
 
-  const isOnlyOneTheTag = (keyName: string | null, value: string | null, operator: string | null = DEFAULT_OPERATOR): boolean => {
-    const filterTags = tags.filter((tag) => {
-      return tag.key == keyName && tag.value == value && tag.operator == operator
-    })
-
-    return filterTags.length == 1
-  }
-
   const isDuplicateTag = (keyName: string | null, value: string | null, operator: string | null = DEFAULT_OPERATOR): boolean => {
     // 沒有 key 的 tag（從輸入框直接建立）也要比對
     return tags.some((tag) => tag.key == keyName && tag.value == value && tag.operator == operator)
@@ -186,7 +180,6 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   provide(appUpdateTagKey, updateTag)
   provide(appDeleteTagsKey, deleteTags)
 
-  provide(appIsOnlyOneTheTagKey, isOnlyOneTheTag)
   provide(appIsDuplicateTagKey, isDuplicateTag)
   provide(appIsDuplicateTagByKeyKey, isDuplicateTagByKey)
 

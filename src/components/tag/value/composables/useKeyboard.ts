@@ -7,7 +7,6 @@ import {
   appPropsKey,
   appIsLockKey,
   appReFocusKey,
-  appIsOnlyOneTheTagKey,
   appSelectOptionKey,
   logKey,
   appKeydownKey,
@@ -60,7 +59,6 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   const appProps = inject(appPropsKey)!;
   const appIsLock = inject(appIsLockKey)!;
   const appReFocus = inject(appReFocusKey)!;
-  const appIsOnlyOneTheTag = inject(appIsOnlyOneTheTagKey)!;
   const appSelectOption = inject(appSelectOptionKey)!;
 
   const publicLog = inject(logKey)!;
@@ -150,7 +148,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
     }
   };
 
-  /** 確認編輯中的值：空值刪除 tag、重複時閃爍提示、對到既有 option 時改選該 option，其餘回到主輸入框 */
+  /** 確認編輯中的值：空值刪除 tag、重複時閃爍提示、對到既有 option 時改選該 option，其餘寫回 tag 並回到主輸入框 */
   const handleEnter = (): void => {
     // enterLock 為 false 代表有 option 被鍵盤選到，Enter 交給主元件處理
     if (appKeydown.enterLock == false) {
@@ -162,7 +160,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
       return;
     }
     if (appKeydown.verticalIndex == -1) {
-      if (appIsOnlyOneTheTag(props.tag.key, inputValue.value, props.tag.operator) == false) {
+      if (dep.isDuplicateValue(inputValue.value)) {
         log(`tag value is duplicated`);
         dep.valueRepeatFlashing();
         return;
@@ -176,6 +174,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
       }
     }
 
+    dep.commitInput();
     appReFocus();
   };
 

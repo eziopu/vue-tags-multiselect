@@ -22,4 +22,6 @@ export interface UseKeyboardDeps {
   editByInput: ComputedRef<boolean>
   deleteTag: (where?: string, reason?: string) => void
   valueRepeatFlashing: () => void
+  isDuplicateValue: (value: string) => boolean
+  commitInput: () => void
 }
