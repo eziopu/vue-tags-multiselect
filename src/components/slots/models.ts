@@ -32,6 +32,7 @@ export function vOptionProps() {
     displayValue: { type: Boolean as PropType<boolean>, default: false },
     disabled: { type: Boolean as PropType<boolean>, default: false },
     divided: { type: Boolean as PropType<boolean>, default: false },
+    // 掛載時自動選取，只套用一次（之後改成 true 不會選取）；v-model 有值時不生效
     selected: { type: Boolean as PropType<boolean>, default: false },
     value: { type: String as PropType<string>, default: '' },
   };

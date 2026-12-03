@@ -101,7 +101,7 @@
       "clear": "Triggered when the user clicks the clear button",
       "inputValue": "Gets the current value of the input",
       "visibleChange": "Triggered when the dropdown menu appears or disappears",
-      "removeTag": "Triggered when a tag is removed; the value is that tag in the v-model format ({'{'} key, operator, value, custom? {'}'})",
+      "removeTag": "Triggered when the user removes a tag (delete button, Backspace, or emptying the tag's value); the value is that tag in the v-model format ({'{'} key, operator, value, custom? {'}'}). Not triggered by the clear button (which sends clear), clearTags(), initialize() or changes made through v-model; watch v-model to see every change",
       "selectingTag": "Gets the currently selected tag (including selecting and editing states)"
     },
     "exposes": {
@@ -179,7 +179,7 @@
       "disabled": "Whether to disable this option",
       "divided": "Whether to display a bottom divider",
       "selected": "Whether this option is selected by default",
-      "selected__notice": "Can still be deleted. Ignored when v-model already has a value (v-model wins, like a native <select v-model>)",
+      "selected__notice": "Applied once, when the option mounts (initialize() re-renders the options, so it applies again then); setting it to true later, or clearing the tags, does not select it again. The tag can still be deleted. Ignored when v-model already has a value (v-model wins, like a native <select v-model>)",
       "element": "Content to display, rendered as HTML (never put user input or unchecked API data in it) *If not present, value is shown as plain text"
     }
   },

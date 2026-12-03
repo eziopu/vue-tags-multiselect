@@ -184,6 +184,7 @@ export interface OptionInputObject {
   displayValue?: boolean
   disabled?: boolean
   divided?: boolean
+  /** 掛載時自動選取（只套用一次；之後改成 true、清掉 tag 都不會再選取）。v-model 有值時不生效 */
   selected?: boolean
   value?: string
   element?: string
@@ -304,7 +305,11 @@ export interface TagValueComponentProp {
 /** `status` 事件陣列裡的值 */
 export type StatusValue = 'disabled' | 'loading' | 'searching' | 'editing' | 'selecting' | 'finish' | 'select-down'
 
-/** `remove-tag` 事件的值：被刪掉的 tag，格式與 v-model 陣列的元素相同（含運算子） */
+/**
+ * `remove-tag` 事件的值：被刪掉的 tag，格式與 v-model 陣列的元素相同（含運算子）。
+ * 只在使用者刪除 tag 時送出（刪除鈕、Backspace、清空 tag 的值）；清除鈕（送 `clear`）、
+ * `clearTags()`、`initialize()` 與外部設 v-model 都不送，要掌握每次變動請看 v-model
+ */
 export type RemovedTag = TagToken
 
 /** `selecting-tag` 事件的值：正在選取中（已選標題、還沒完成）的 tag；結束選取時送 `{}` */

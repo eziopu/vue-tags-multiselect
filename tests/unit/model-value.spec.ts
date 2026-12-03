@@ -202,6 +202,46 @@ describe('v-model 有值時 option 的 selected 不生效', () => {
   })
 })
 
+describe('option 的 selected 只在掛載時套用', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const COUNTRY = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw" :selected="state.selected">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+  `
+
+  it('掛載後才改成 true：不選取', async () => {
+    const state = reactive({ selected: false })
+    ms = mountMultiselect(COUNTRY, {}, { state })
+    await flushPromises()
+
+    state.selected = true
+    await flushPromises()
+
+    expect(ms.tags()).toEqual([])
+  })
+
+  it('clearTags() 之後不會再選取；initialize() 重新掛載 option，會再套用一次', async () => {
+    const state = reactive({ selected: true })
+    ms = mountMultiselect(COUNTRY, {}, { state })
+    await flushPromises()
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+    const vm = ms.app.vm as unknown as { clearTags: () => void; initialize: () => void }
+
+    vm.clearTags()
+    await flushPromises()
+    expect(ms.tags()).toEqual([])
+
+    vm.initialize()
+    await flushPromises()
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+})
+
 describe('父層原地修改 v-model 陣列', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())

@@ -93,4 +93,29 @@ describe('remove-tag 事件', () => {
       [{ key: 'age', operator: '!=', value: '30', custom: true }],
     ])
   })
+
+  it('只有使用者刪除 tag 才送：清除鈕、clearTags()、initialize()、外部設 v-model 都不送', async () => {
+    type Exposed = { clearTags: () => void; initialize: () => void }
+    const tw = { key: 'country', operator: '=', value: 'tw' }
+    ms = mountMultiselect(SLOT, { clearable: true }, { model: [tw] })
+    await ms.focus()
+    const vm = ms.app.vm as unknown as Exposed
+
+    await ms.wrapper.find('.v-tags-clear').trigger('click')
+    await flushPromises()
+    expect(ms.app.emitted('clear')).toHaveLength(1)
+
+    await ms.setModel([tw])
+    vm.clearTags()
+    await flushPromises()
+
+    await ms.setModel([tw])
+    vm.initialize()
+    await flushPromises()
+
+    await ms.setModel([tw])
+    await ms.setModel([])
+
+    expect(ms.app.emitted('remove-tag')).toBeUndefined()
+  })
 })
