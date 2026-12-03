@@ -9,13 +9,12 @@
     tabindex="0"
     @click="handleClick"
   >
-    <!-- {{ isInputValueRepeat }} | -->
-    <div v-if="editByinput && isInputValueRepeat" class="v-tag__value--warning">
+    <div v-if="editByInput && isInputValueRepeat" class="v-tag__value--warning">
       {{ appPlaceholders.tagValueRepeat }}
     </div>
 
     <div
-      v-show="tag.custom == false || !editByinput"
+      v-show="tag.custom == false || !editByInput"
       class="v-tag__value--content"
       :class="{
         transition: appProps.transition,
@@ -36,7 +35,7 @@
       type="text"
       class="v-tag__value--input"
       :class="{ error: isInputValueRepeat }"
-      v-show="editByinput"
+      v-show="editByInput"
       v-model="inputValue"
       ref="elInput"
       :style="{ width: inputWidth }"
@@ -67,8 +66,8 @@ const props = defineProps({
 
 const { deleteTag } = useDelete(props)
 const { elInput, inputValue, inputWidth, isInputValueRepeat, nextWillDelete, valueRepeatFlashing, elInputFocus, elInputBlur, blur } = useInput(props, { deleteTag })
-const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByinput, editMyself, keydownHorizontalLock, handleClick } = useValue(props, { elInput, inputValue })
-const { handleKeyup } = useKeyboard(props, { elInput, inputValue, nextWillDelete, keydownHorizontalLock, editByinput, deleteTag, valueRepeatFlashing })
+const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByInput, editMyself, keydownHorizontalLock, handleClick } = useValue(props, { elInput, inputValue })
+const { handleKeyup } = useKeyboard(props, { elInput, inputValue, nextWillDelete, keydownHorizontalLock, editByInput, deleteTag, valueRepeatFlashing })
 
 // option 的 HTML；displayValue 或沒有 option HTML（使用者輸入的值）時為 null，改顯示純文字的 value
 const valueHtml = computed(() => {

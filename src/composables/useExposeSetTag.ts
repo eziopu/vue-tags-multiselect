@@ -1,4 +1,4 @@
-import type { TagModel, AppProps } from '../types'
+import type { TagModel, AppProps, PushTagInput } from '../types'
 import type { UseExposeSetTagDeps } from './types'
 import { DEFAULT_OPERATOR, getTagModel } from '../models'
 
@@ -45,26 +45,16 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     return { operator: matched.value, operatorElm: matched.label }
   }
 
-  const getIsMach = (inputKey: string = '', inputValue: string = ''): { key: boolean; value: boolean } => {
-    let isMachKey = false
-    let isMachValue = false
-    if (inputKey != '') {
-      // const dropdownStatus = { country: { isDown: true, isAllOptionSelected: true }, country2: { isDown: false, isAllOptionSelected: false }, ... } (reactive)
-      const targetDropdown = dropdownStatus[inputKey]
-      if (targetDropdown != undefined) {
-        isMachKey =
-          typeof targetDropdown == 'object' &&
-          Object.keys(targetDropdown).length != 0
-        isMachValue = targetDropdown.values.includes(inputValue)
-      }
+  /** key 對不對得到 dropdown、value 對不對得到該 dropdown 的 option */
+  const getMatch = (inputKey: string | null, inputValue: string): { key: boolean; value: boolean } => {
+    const targetDropdown = inputKey != null && inputKey != '' ? dropdownStatus[inputKey] : undefined
+    if (targetDropdown == undefined) {
+      return { key: false, value: false }
     }
-    return { key: isMachKey, value: isMachValue }
+    return { key: true, value: targetDropdown.values.includes(inputValue) }
   }
 
-  /**
-   * parameter object <tagModel>
-   * retunt void
-   **/
+  /** 把值併進暫存 tag，完成這個 tag */
   const mergeStashTagToFinish = (input: Partial<TagModel> = {}): void => {
     const newTag: Partial<TagModel> = {
       value: input.value,
@@ -75,7 +65,7 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
       ...resolveOperator(stashTag.key, input.operator ?? stashTag.operator),
     }
     if (input.titleElm) {
-      newTag.titleElm = input.titleElm || null
+      newTag.titleElm = input.titleElm
     }
     setTagToTags({
       ...stashTag,
@@ -85,87 +75,73 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     focusApp()
   }
 
-  const pushTag = (item: Partial<TagModel> = {}): void => {
+  type PushTagResult = { ok: boolean; message: string }
+  const done = (message: string): PushTagResult => ({ ok: true, message })
+  const fail = (message: string): PushTagResult => ({ ok: false, message })
+
+  const addTag = (item: PushTagInput): PushTagResult => {
     const input = getTagModel(item)
     // 沒指定運算子時交給 dropdown 決定（用它的第一個運算子）
     const requestedOperator = item.operator ?? null
+
+    if (input.value == null) return fail('value is empty')
+    if (appIsLock.value == true) return fail('app is lock')
+
+    const targetKey = input.key == null && stashTag.key != null ? stashTag.key : input.key
+
+    // 已經有同樣的 tag：只有「編輯中、而且這個 key 只有這一個 tag」時放行（改成同一個值）
+    if (isDuplicateTag(targetKey, input.value, resolveOperator(targetKey, requestedOperator).operator)) {
+      const isEditingTheOnlyTag = isEditMode.value == true && tagsGroupByKey.value[String(targetKey)]?.length == 1
+      if (!isEditingTheOnlyTag) {
+        return fail('tag value is repeat')
+      }
+    }
+
+    // 對得到既有 option：請該 option 自己選取（與使用者點選相同）
+    if (targetKey != null && getMatch(targetKey, input.value).value) {
+      selectOption(targetKey, input.value, requestedOperator)
+      return done('select the matching option')
+    }
+
+    // 正在這個 dropdown 選值或編輯
+    if (stashTag.key != null && (input.key == stashTag.key || input.key == null)) {
+      if (isEditMode.value == true) {
+        updateTag({ value: input.value, valueElm: input.valueElm, classList: input.classList })
+        focusApp()
+        return done('update tag')
+      }
+      // 沒指定運算子時沿用暫存 tag 已選的（getTagModel 會把 undefined 補成預設，這裡要用原始值）
+      mergeStashTagToFinish({ ...input, operator: requestedOperator })
+      return done('merge stash tag')
+    }
+
+    // key 對得到 dropdown、值對不到 option：先選該 dropdown 的標題，再把值併進暫存 tag
+    if (getMatch(input.key, input.value).key) {
+      const title = findTitleOption(input.key!)
+      if (title == undefined) {
+        return fail(`dropdown "${input.key}" has no title option to select`)
+      }
+      title.select()
+      mergeStashTagToFinish({ value: input.value, valueElm: input.valueElm, classList: input.classList, operator: requestedOperator })
+      return done('select the title and merge the value')
+    }
+
+    if (props.create == false) {
+      return fail('key not found and props create is false')
+    }
+    setTagToTags({ ...input, ...resolveOperator(input.key, requestedOperator) })
+    setStashTag()
+    return done('generate a tag')
+  }
+
+  const pushTag = (item: PushTagInput): void => {
     dep.log('pushTag', 'starts executing')
     dep.log3('get parameter', item)
-
-    try {
-      if (input.value == null) throw ['error', 'value is empty']
-      if (appIsLock.value == true) throw ['error', 'app is lock']
-
-      const targetKey =
-        input.key == null && stashTag.key != null ? stashTag.key : input.key
-
-        // 是否已存在
-      if (isDuplicateTag(targetKey, input.value, resolveOperator(targetKey, requestedOperator).operator)) {
-        // 例外狀況, 編輯中 且該tagkey 只有一個時 不回傳錯誤
-        // const tagsGroupByKey = { "country": ["val1", "val2"], "country2": ["val1"] } (computed)
-        const isPass =
-          isEditMode.value == true &&
-          tagsGroupByKey.value[String(targetKey)].length == 1
-        if (isPass == false) {
-          throw ['error', 'tag value is repeat']
-        }
-      }
-
-      // 是否有對應的value
-      const isMach = getIsMach(targetKey!, input.value!)
-      if (isMach.value == true) {
-        // 有對應的 value：請該 option 自己選取（與使用者點選相同）
-        selectOption(targetKey!, input.value!, requestedOperator)
-        throw ['success', 'call option set tag']
-      }
-
-      if (
-        stashTag.key != null &&
-        (input.key == stashTag.key || input.key == null)
-      ) {
-        // 編輯模式
-        if (isEditMode.value == true) {
-          updateTag({
-            value: input.value,
-            valueElm: input.valueElm,
-            classList: input.classList,
-          })
-          focusApp()
-          throw ['success', 'update tag']
-        } else {
-          // 選擇中
-          // 沒指定運算子時沿用暫存 tag 已選的（getTagModel 會把 undefined 補成預設，這裡要用原始值）
-          mergeStashTagToFinish({ ...input, operator: requestedOperator })
-          throw ['success', 'merge stash tag']
-        }
-      }
-
-      // input 自己有key 且 有對應的key
-      const isInputKeyMach = getIsMach(input.key!, input.value!)
-      if (isInputKeyMach.key == true) {
-        // 值對不到 option（前面已比對過）：先選該 dropdown 的標題，再把值併進暫存 tag
-        const title = findTitleOption(input.key!)
-        if (title == undefined) {
-          throw ['error', `dropdown "${input.key}" has no title option to select`]
-        }
-        title.select()
-        mergeStashTagToFinish({ value: input.value, valueElm: input.valueElm, classList: input.classList, operator: requestedOperator })
-        throw ['success', 'select the title and merge the value']
-      }
-
-      if (props.create == false) {
-        throw ['error', 'key not found and props create is false']
-      } else {
-        setTagToTags({ ...input, ...resolveOperator(input.key, requestedOperator) })
-        setStashTag()
-        throw ['success', 'generate a tag']
-      }
-    } catch (result) {
-      if ((result as string[])[0] == 'error') {
-        dep.log('pushTag', (result as string[])[1], 'error')
-      } else {
-        dep.log('pushTag', `to do ${(result as string[])[1]}`, (result as string[])[0])
-      }
+    const result = addTag(item)
+    if (result.ok) {
+      dep.log('pushTag', `to do ${result.message}`, 'success')
+    } else {
+      dep.log('pushTag', result.message, 'error')
     }
     dep.log('pushTag', 'function finished executing')
   }

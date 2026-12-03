@@ -15,7 +15,6 @@
     @click="handleClick"
     :aria-disabled="isDisabled"
     tabindex="-1"
-    collapse="false"
   >
     <slot></slot>
   </div>

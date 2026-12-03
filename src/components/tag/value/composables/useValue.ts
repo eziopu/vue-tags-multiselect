@@ -51,7 +51,7 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     return appEditTagId.value == props.tag.id;
   });
 
-  const editByinput = computed(() => {
+  const editByInput = computed(() => {
     return props.tag.custom == true && editMyself.value == true;
   });
 
@@ -104,7 +104,7 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     isEditVisible,
     inputValue,
     elTagValueContent,
-    editByinput,
+    editByInput,
     editMyself,
     keydownHorizontalLock,
 

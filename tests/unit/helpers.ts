@@ -2,7 +2,7 @@ import { defineComponent, ref } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
 import { vTagsMultiselect, vTagDropdown, vTagOption } from '@/index'
-import type { AppProps, ModelValue, TagModel } from '@/types'
+import type { AppProps, ModelValue, PushTagInput } from '@/types'
 
 /**
  * 以 template 字串組出 <v-tags-multiselect> 的 default slot（dropdown／option），掛到 document.body。
@@ -74,8 +74,8 @@ export class MultiselectDriver {
   }
 
   /** 呼叫主元件 expose 的 pushTag() */
-  async pushTag(tag: Partial<TagModel>) {
-    ;(this.app.vm as unknown as { pushTag: (tag: Partial<TagModel>) => void }).pushTag(tag)
+  async pushTag(tag: PushTagInput) {
+    ;(this.app.vm as unknown as { pushTag: (tag: PushTagInput) => void }).pushTag(tag)
     await flushPromises()
   }
 

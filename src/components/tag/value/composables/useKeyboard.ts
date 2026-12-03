@@ -33,13 +33,13 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
 
   // ============== COMPUTED ==============
 
-  const editByinput = dep.editByinput;
+  const editByInput = dep.editByInput;
 
   // ============== WATCH ==============
 
   const { safeTimeout } = useSafeTimeout();
 
-  watch(editByinput, async () => {
+  watch(editByInput, async () => {
     await nextTick();
     nextKeydownWillUseAppKeydown.value = isInputSelectionLimit();
     safeTimeout(() => {
@@ -102,42 +102,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
         log(`get ${event.key}`);
         event.preventDefault();
         await nextTick();
-        try {
-          if (appKeydown.enterLock == false) {
-            throw "lock";
-          }
-          if (inputValue.value == "") {
-            log(`value is empty, delete tag`);
-            deleteTag("keyup Enter");
-            throw "deleteTag";
-          }
-          if (appKeydown.verticalIndex == -1) {
-            // dep.checkInputValueIsRepeat();
-            if (appIsOnlyOneTheTag(props.tag.key, inputValue.value, props.tag.operator) == false) {
-              log(`tag value is duplicated`);
-              throw "duplicate";
-            }
-
-            if (isHaveSameOptionValue(inputValue.value) == true) {
-              log(
-                `find the option with the same value and call the app to auto-match`
-              );
-              throw "haveSameOptionValue";
-            }
-          }
-
-          appReFocus();
-          throw "nothing";
-        } catch (msg) {
-          if (msg == "haveSameOptionValue" && props.tag.key != null) {
-            // 請該 option 自己選取：編輯中選 option 會用 option 的 HTML 更新這個 tag
-            appSelectOption(props.tag.key, inputValue.value);
-          }
-          if (msg == "duplicate") {
-            dep.valueRepeatFlashing();
-          }
-        }
-
+        handleEnter();
         break;
 
       case "ArrowLeft":
@@ -172,6 +137,35 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
     }
   };
 
+  /** 確認編輯中的值：空值刪除 tag、重複時閃爍提示、對到既有 option 時改選該 option，其餘回到主輸入框 */
+  const handleEnter = (): void => {
+    // enterLock 為 false 代表有 option 被鍵盤選到，Enter 交給主元件處理
+    if (appKeydown.enterLock == false) {
+      return;
+    }
+    if (inputValue.value == "") {
+      log(`value is empty, delete tag`);
+      deleteTag("keyup Enter");
+      return;
+    }
+    if (appKeydown.verticalIndex == -1) {
+      if (appIsOnlyOneTheTag(props.tag.key, inputValue.value, props.tag.operator) == false) {
+        log(`tag value is duplicated`);
+        dep.valueRepeatFlashing();
+        return;
+      }
+
+      if (props.tag.key != null && isHaveSameOptionValue(inputValue.value)) {
+        log(`find the option with the same value and call the app to auto-match`);
+        // 請該 option 自己選取：編輯中選 option 會用 option 的 HTML 更新這個 tag
+        appSelectOption(props.tag.key, inputValue.value);
+        return;
+      }
+    }
+
+    appReFocus();
+  };
+
   const getElInputSelectionStart = (): number => {
     return elInput.value ? elInput.value.selectionStart ?? 0 : 0;
   };
@@ -193,8 +187,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   const appDropdownStatus = inject(appDropdownStatusKey)!;
   const isHaveSameOptionValue = (value: string): boolean => {
     if (props.tag.key == null) return false;
-    const values = appDropdownStatus[props.tag.key].values;
-    return values.includes(value);
+    return appDropdownStatus[props.tag.key]?.values.includes(value) ?? false;
   };
 
   return {

@@ -125,6 +125,22 @@ export type GroupedModelValue = Record<string, (string | null)[]>
 
 export type ModelValue = TagToken[] | GroupedModelValue
 
+// ====== Expose ======
+
+/** `pushTag()` 的參數 */
+export interface PushTagInput {
+  /** dropdown 的 value；省略時用正在選取中的 dropdown，都沒有就建立沒有 key 的 tag */
+  key?: string | null
+  value: string
+  /** 運算子；省略時用正在選取中已選的，再沒有就用該 dropdown 的第一個 */
+  operator?: string | null
+  /** 值的顯示 HTML（開發者提供，會以 v-html 渲染） */
+  valueElm?: string | null
+  /** 標題的顯示 HTML（開發者提供，會以 v-html 渲染） */
+  titleElm?: string | null
+  classList?: string[]
+}
+
 // ====== Processed Options ======
 
 export interface ProcessedDropdown {

@@ -19,7 +19,7 @@ export interface UseKeyboardDeps {
   inputValue: Ref<string>
   nextWillDelete: Ref<boolean>
   keydownHorizontalLock: Ref<boolean>
-  editByinput: ComputedRef<boolean>
+  editByInput: ComputedRef<boolean>
   deleteTag: (where?: string, reason?: string) => void
   valueRepeatFlashing: () => void
 }

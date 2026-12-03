@@ -6,7 +6,6 @@ import {
   dropdownPropsKey,
 } from "../../../injectionKeys";
 
-import escapeRegExp from "../../../utils/escapeRegExp";
 import { defaultDropdownProps } from "../models";
 import type { VOptionPropsType } from "../../../types";
 import type { UseSearchDeps } from "./types";
@@ -28,8 +27,9 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
 
   // ============== COMPUTED ==============
 
+  // 去掉標籤後的文字；還沒掛載（沒有內容）時為 null
   const strippedInnerHTML = computed(() => {
-    return String(innerHTML.value).replace(/<\/?[^>]+(>|$)/g, "");
+    return innerHTML.value == null ? null : innerHTML.value.replace(/<\/?[^>]+(>|$)/g, "");
   });
 
   // v-tag-option 沒有 system prop（原本的 `props.system == false` 恆為 false），
@@ -43,19 +43,13 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
       return false;
     }
 
-    // 輸入當字面文字比對，不當正則（輸入 "(" 之類的字元原本會丟 SyntaxError）
-    const regex = new RegExp(escapeRegExp(appElInputValue.value), "i");
-    const searchValue = String(value.value).search(regex);
-    const searchInnerHTML =
-      strippedInnerHTML.value == "null"
-        ? -1
-        : String(strippedInnerHTML.value).search(regex);
+    // 字面文字、不分大小寫比對（不用正則，輸入 "(" 之類的字元也不會出錯）
+    const keyword = appElInputValue.value.toLowerCase();
+    const isValueMatched = String(value.value).toLowerCase().includes(keyword);
+    const isContentMatched =
+      strippedInnerHTML.value != null && strippedInnerHTML.value.toLowerCase().includes(keyword);
 
-    if (searchValue != -1 || searchInnerHTML != -1) {
-      return true;
-    }
-
-    return false;
+    return isValueMatched || isContentMatched;
   });
 
   return {

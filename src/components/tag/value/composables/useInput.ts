@@ -41,7 +41,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   let timer: ReturnType<typeof setTimeout> | null = null;
   let flashTimer: ReturnType<typeof setTimeout> | null = null;
   // 進入編輯時的 tag；輸入回原本的值時還原它的 HTML
-  let orriginalTag = { ...props.tag };
+  let originalTag = { ...props.tag };
   const appIsEnable = inject(appIsEnableKey)!;
   const appIsDuplicateTag = inject(appIsDuplicateTagKey)!;
   const appIsOnlyOneTheTag = inject(appIsOnlyOneTheTagKey)!;
@@ -54,7 +54,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   // 要比 useValue 把 tag 的值填進輸入框更早執行，所以註冊在 inputValue 的 watch 之前
   watch(editMyself, (value) => {
     if (value) {
-      orriginalTag = { ...props.tag };
+      originalTag = { ...props.tag };
     }
   });
 
@@ -78,9 +78,9 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
       displayValue: true,
     };
 
-    if (newValue == orriginalTag.value) {
-      newTag.valueElm = orriginalTag.valueElm;
-      newTag.displayValue = orriginalTag.displayValue;
+    if (newValue == originalTag.value) {
+      newTag.valueElm = originalTag.valueElm;
+      newTag.displayValue = originalTag.displayValue;
     } else {
       if (appIsDuplicateTag(props.tag.key, newValue, props.tag.operator)) {
         timer = safeTimeout(() => {

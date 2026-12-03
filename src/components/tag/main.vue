@@ -179,17 +179,5 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
     background-color: #e4e4e4;
     font-weight: bold;
   }
-
-  .v-tag__value {
-    &.no-lable {
-      border-top-left-radius: inherit;
-      border-bottom-left-radius: inherit;
-    }
-
-    &.no-delete {
-      border-top-right-radius: inherit;
-      border-bottom-right-radius: inherit;
-    }
-  }
 }
 </style>

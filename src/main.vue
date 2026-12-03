@@ -1,7 +1,6 @@
 <template>
   <div
     class="v-tags-multiselect"
-    hidefocus="true"
     :tabindex="tabindex"
     ref="elApp"
     @focus="elAppFocus"
@@ -59,7 +58,6 @@
 
       <div
         class="v-tags-multiselect__main--stashTag"
-        ref="elStashTag"
         v-if="stashTag.key != null && isEditMode == false"
       >
         <VTag :tag="stashTag"> </VTag>
@@ -95,7 +93,6 @@
 
             <VTagDropdown system>
               <VTagOption v-if="isUndoOptionVisible" class="undo">
-                <!-- :divided="optionDisplayCount != 0" -->
                 <div @click="elOptionUndo()">
                   <slot name="option-undo"> <i class="v-option__undo--arrow-left"></i>Undo </slot>
                 </div>
@@ -110,7 +107,6 @@
                 <div v-html="operator.label"></div>
               </VTagOption>
               <VTagOption v-if="isORConjunctionOptionVisible" class="conjunction">
-                <!-- :divided="haveOptionCanSelect" -->
                 <div @click="elOptionORConjunction()">
                   <slot name="option-OR-conjunction">OR</slot>
                 </div>
@@ -154,7 +150,6 @@
           <div
             v-show="loading == true"
             class="v-tags-multiselect__main--fill__loading"
-            ref="loading"
           >
             <slot name="loading">
               <PartialLoading></PartialLoading>
@@ -432,7 +427,6 @@ defineExpose(exposed)
     display: inline-block;
     padding: 4px;
     transform: rotate(135deg);
-    -webkit-transform: rotate(135deg);
   }
 
   .v-tags-clear {
@@ -451,18 +445,7 @@ defineExpose(exposed)
     transform: scaleY(0);
   }
 
-  /* clears the ‘X’ from Internet Explorer */
-  input[type='search']::-ms-clear {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-  input[type='search']::-ms-reveal {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-  /* clears the ‘X’ from Chrome */
+  /* 隱藏 Chromium／Safari 內建的搜尋清除鈕（元件有自己的清除鈕） */
   input[type='search']::-webkit-search-decoration,
   input[type='search']::-webkit-search-cancel-button,
   input[type='search']::-webkit-search-results-button,

@@ -230,54 +230,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
           return
         }
         event.preventDefault()
-
-        try {
-          let isExecuted = false
-
-          if (stashTag.key != null && stashTag.value == null) {
-            log(`clear stashTag`)
-            setStashTag()
-            isExecuted = true
-          }
-
-          if (isEditMode.value == true && stashTag.custom == false) {
-            log(`delete the tag`)
-            deleteTags([editTagId.value])
-            focusApp()
-            isExecuted = true
-          }
-
-          // 只清掉使用者透過系統 option 選的 OR；props 固定的 OR／AND 不受 Backspace 影響
-          if (
-            conjunction.value == 'OR' &&
-            props.conjunction != 'OR' &&
-            props.conjunction != 'AND'
-          ) {
-            log(`clear conjunction`)
-            conjunction.value = ''
-            throw ''
-          }
-
-          if (isExecuted == false && tagsGroupByTitle.value.length != 0) {
-            if (props.merge == true) {
-              const ids = tagsGroupByTitle.value[
-                tagsGroupByTitle.value.length - 1
-              ].values.map((value) => value.id)
-
-              log(`delete tags`)
-              deleteTags(ids)
-              throw ''
-            } else {
-              log(`delete the last tag`)
-              deleteTags([tags[tags.length - 1].id])
-              throw ''
-            }
-          }
-        } catch (msg) {
-          if (msg != '') {
-            log(msg as string, 'error')
-          }
-        }
+        handleBackspace()
         break
       }
 
@@ -287,31 +240,25 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         event.preventDefault()
         await nextTick()
 
-        try {
-          if (keydown.verticalLock == true) throw 'locked'
-          const displayOptions = getDisplayOptionElms()
-          const numElements = displayOptions.length || 0
-          let newIndex =
-            event.key == 'ArrowUp'
-              ? keydown.verticalIndex - 1
-              : keydown.verticalIndex + 1
+        if (keydown.verticalLock == true) {
+          break
+        }
+        const numElements = getDisplayOptionElms().length
+        let newIndex =
+          event.key == 'ArrowUp'
+            ? keydown.verticalIndex - 1
+            : keydown.verticalIndex + 1
 
-          const navigationMaxNumber = editTagId.value == -1 ? -1 : -2
+        // 編輯 tag 時多一個「-1」停在輸入框（不選任何 option）
+        const navigationMaxNumber = editTagId.value == -1 ? -1 : -2
 
-          if (newIndex <= navigationMaxNumber) {
-            newIndex = numElements - 1
-          } else if (newIndex >= numElements) {
-            newIndex = editTagId.value == -1 ? 0 : -1
-          }
-
-          keydown.verticalIndex = newIndex
-        } catch (error) {
-          if (error != 'locked') {
-            log(error as string, `error`)
-            keydown.verticalIndex = -1
-          }
+        if (newIndex <= navigationMaxNumber) {
+          newIndex = numElements - 1
+        } else if (newIndex >= numElements) {
+          newIndex = editTagId.value == -1 ? 0 : -1
         }
 
+        keydown.verticalIndex = newIndex
         break
       }
 
@@ -349,6 +296,48 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       }
     }
   }
+  /** Backspace／Delete（輸入框沒有字時）：依序退回暫存 tag、刪除編輯中的 tag、取消 OR、刪除最後一個 tag */
+  const handleBackspace = (): void => {
+    let isExecuted = false
+
+    if (stashTag.key != null && stashTag.value == null) {
+      log(`clear stashTag`)
+      setStashTag()
+      isExecuted = true
+    }
+
+    if (isEditMode.value == true && stashTag.custom == false) {
+      log(`delete the tag`)
+      deleteTags([editTagId.value])
+      focusApp()
+      isExecuted = true
+    }
+
+    // 只清掉使用者透過系統 option 選的 OR；props 固定的 OR／AND 不受 Backspace 影響
+    if (
+      conjunction.value == 'OR' &&
+      props.conjunction != 'OR' &&
+      props.conjunction != 'AND'
+    ) {
+      log(`clear conjunction`)
+      conjunction.value = ''
+      return
+    }
+
+    if (isExecuted || tagsGroupByTitle.value.length == 0) {
+      return
+    }
+
+    if (props.merge == true) {
+      const lastGroup = tagsGroupByTitle.value[tagsGroupByTitle.value.length - 1]
+      log(`delete tags`)
+      deleteTags(lastGroup.values.map((value) => value.id))
+    } else {
+      log(`delete the last tag`)
+      deleteTags([tags[tags.length - 1].id])
+    }
+  }
+
   const isUndoOptionVisible = dep.isUndoOptionVisible
   const isORConjunctionOptionVisible = dep.isORConjunctionOptionVisible
   const elOptionUndo = dep.elOptionUndo
