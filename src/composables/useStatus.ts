@@ -30,7 +30,8 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
     if (appIsFinish.value == true) {
       result.push('finish')
     }
-    if (appIsFinish.value == false && isAllDropdownIsDown.value == true) {
+    // 選項都選完、但仍可建立標籤（create）；不能建立時選完就是 finish
+    if (appIsFinish.value == false && isAllDropdownIsDown.value == true && props.create == true) {
       result.push('select-down')
     }
 

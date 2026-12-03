@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { vTagsMultiselect, vTagDropdown, vTagOption } from '@/index'
-import type { OptionsInput } from '@/types'
+import type { OptionsInput, StatusValue } from '@/types'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 describe('conjunction 與 Backspace', () => {
@@ -1096,5 +1096,37 @@ describe('下拉選單位置不在掛載時寫死', () => {
     expect(ms.tags()).toEqual(['Country Japan'])
     expect(dropdownStyle().top).toBe('100%')
     expect(dropdownStyle().left).toBe('0px')
+  })
+})
+
+describe('create=false 且選項還沒載入', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('不顯示 Finish.、輸入框不鎖；載入並選完後才是 finish', async () => {
+    const state = reactive({ ready: false })
+    ms = mountMultiselect(
+      `<v-tag-dropdown v-if="state.ready" value="country">
+         <v-tag-option title>Country</v-tag-option>
+         <v-tag-option value="tw">Taiwan</v-tag-option>
+       </v-tag-dropdown>`,
+      { create: false, placeholders: { initial: 'Pick one' } },
+      { state }
+    )
+    await ms.focus()
+
+    expect(ms.input.attributes('placeholder')).toBe('Pick one')
+    expect(ms.input.attributes('maxlength')).toBe('99')
+
+    state.ready = true
+    await flushPromises()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    expect(ms.input.attributes('placeholder')).toBe('Finish.')
+    expect(ms.input.attributes('maxlength')).toBe('0')
+    const statuses = (ms.app.emitted('status') ?? []) as StatusValue[][][]
+    expect(statuses[statuses.length - 1][0]).toContain('finish')
+    expect(statuses.flat(2)).not.toContain('select-down')
   })
 })
