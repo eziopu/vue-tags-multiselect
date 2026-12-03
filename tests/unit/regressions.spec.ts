@@ -720,3 +720,55 @@ describe('src 審查：option 內容／class 變動與鍵盤高亮（中優先 1
     expect(ms.wrapper.findAll('.v-option.hover').map((o) => o.text())).toEqual(['Country'])
   })
 })
+
+describe('切換語系後已建立的 tag 也換成新內容', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const mountWithState = (state: Record<string, unknown>, props = {}) =>
+    mountMultiselect(
+      `
+      <v-tag-dropdown value="country" :operators="[{ value: '=', label: state.is }, { value: '!=', label: state.isNot }]">
+        <v-tag-option title>{{ state.title }}</v-tag-option>
+        <v-tag-option value="tw">{{ state.taiwan }}</v-tag-option>
+        <v-tag-option value="jp">Japan</v-tag-option>
+      </v-tag-dropdown>
+      <v-tag-dropdown value="color" custom>
+        <v-tag-option title>{{ state.color }}</v-tag-option>
+      </v-tag-dropdown>
+    `,
+      { merge: false, ...props },
+      { state }
+    )
+
+  it('標題、值、運算子的 HTML 都更新；v-model 不變', async () => {
+    const state = reactive({ title: 'Country', taiwan: 'Taiwan', is: 'is', isNot: 'is not', color: 'Color' })
+    ms = mountWithState(state)
+    await ms.setModel([
+      { key: 'country', operator: '!=', value: 'tw' },
+      { key: 'color', operator: '=', value: 'red' },
+    ])
+    expect(ms.tags()).toEqual(['Country is not Taiwan', 'Color red'])
+    const model = JSON.stringify(ms.model)
+
+    Object.assign(state, { title: '國家', taiwan: '臺灣', isNot: '不是', color: '顏色' })
+    await flushPromises()
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['國家 不是 臺灣', '顏色 red'])
+    expect(JSON.stringify(ms.model)).toBe(model)
+  })
+
+  it('pushTag() 自帶的 HTML 不會被蓋掉', async () => {
+    const state = reactive({ title: 'Country', taiwan: 'Taiwan', is: 'is', isNot: 'is not', color: 'Color' })
+    ms = mountWithState(state)
+    await ms.focus()
+    await ms.pushTag({ key: 'color', value: 'red', titleElm: '<i>Paint</i>', valueElm: '<b>Red</b>' })
+
+    state.color = '顏色'
+    await flushPromises()
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Paint Red'])
+  })
+})

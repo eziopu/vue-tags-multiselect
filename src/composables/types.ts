@@ -103,6 +103,8 @@ export type UseExposeSetTagDeps = Pick<PreprocessedApi, 'appIsLock' | 'dropdownS
   Pick<OptionRegistryApi, 'selectOption' | 'findTitleOption'> &
   Pick<LogApi, 'log' | 'log3'>
 
+export type UseSyncTagHtmlDeps = Pick<TagApi, 'tags' | 'stashTag'> & Pick<PreprocessedApi, 'dropdownStatus'>
+
 export type UseAriaDeps = Pick<KeyboardApi, 'keyboardActiveOption'>
 
 export type UseExposeDeps = Pick<AppApi, 'init' | 'isActive'> &

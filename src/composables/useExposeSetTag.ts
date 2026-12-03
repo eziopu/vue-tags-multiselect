@@ -122,7 +122,13 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
         return fail(`dropdown "${input.key}" has no title option to select`)
       }
       title.select()
-      mergeStashTagToFinish({ value: input.value, valueElm: input.valueElm, classList: input.classList, operator: requestedOperator })
+      mergeStashTagToFinish({
+        value: input.value,
+        valueElm: input.valueElm,
+        titleElm: input.titleElm,
+        classList: input.classList,
+        operator: requestedOperator,
+      })
       return done('select the title and merge the value')
     }
 

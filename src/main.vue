@@ -213,6 +213,7 @@ import useExposeSetTag from './composables/useExposeSetTag'
 import useExpose from './composables/useExpose'
 import useClearable from './composables/useClearable'
 import useAria from './composables/useAria'
+import useSyncTagHtml from './composables/useSyncTagHtml'
 
 defineOptions({ name: 'VTagsMultiselect' })
 
@@ -258,6 +259,8 @@ const displayTags = computed<(TagModel | TagsGroupByKeyModel)[]>(() => (props.me
 const tagKey = (tag: TagModel | TagsGroupByKeyModel): number => ('values' in tag ? tag.values[0].id : tag.id)
 
 useModelValue(props, emit, { tags, tagsGroupByKey, setTagToTags, editTagId, dropdownStatus, log })
+
+useSyncTagHtml({ tags, stashTag, dropdownStatus })
 
 const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, { tags, stashTag, appIsLock, appIsFinish, isAllDropdownIsDown })
 
