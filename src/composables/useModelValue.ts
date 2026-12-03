@@ -25,6 +25,10 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
 
   // ============== OUTPUT ==============
 
+  // emit 複本：送出 computed 的快取本身的話，父層原地改它（push／splice／改欄位）等於改到內部快取，
+  // 之後與目前輸出比對永遠相同，畫面不會更新
+  const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
+
   const tagTokens = computed<TagToken[]>(() => tags.map(toTagToken))
 
   const output = computed<ModelValue>(() => (props.groupByKey ? tagsGroupByKey.value : tagTokens.value))
@@ -42,7 +46,7 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
     if (props.groupByKey && tagTokens.value.some((token) => token.operator !== DEFAULT_OPERATOR)) {
       warn('groupByKey format { key: values[] } cannot keep operators; use the default tag array format')
     }
-    emit('update:modelValue', value)
+    emit('update:modelValue', copy(value))
   })
 
   // ============== INPUT ==============

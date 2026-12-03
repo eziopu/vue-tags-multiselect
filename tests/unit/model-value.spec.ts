@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
 import { flushPromises } from '@vue/test-utils'
+import type { GroupedModelValue, TagToken } from '@/types'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 const SLOT = `
@@ -129,6 +130,51 @@ describe('從外部設定 v-model', () => {
 
     expect(ms.tags()).toEqual(['Country Taiwan'])
     expect(ms.model).toEqual([{ key: 'country', operator: '=', value: 'tw' }])
+  })
+})
+
+describe('父層原地修改 v-model 陣列', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  // 先由使用者選一個 tag，父層手上的陣列就是元件 emit 出來的那一個
+  const mountWithUserTag = async (props = {}) => {
+    ms = mountMultiselect(SLOT, { merge: false, ...props })
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+  }
+
+  it('push 一筆：畫面加上新的 tag', async () => {
+    await mountWithUserTag()
+    ;(ms.model as TagToken[]).push({ key: 'name', operator: '=', value: 'eren' })
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country Taiwan', 'Name Eren'])
+  })
+
+  it('splice 刪一筆：畫面跟著刪', async () => {
+    await mountWithUserTag()
+    ;(ms.model as TagToken[]).splice(0, 1)
+    await flushPromises()
+
+    expect(ms.tags()).toEqual([])
+  })
+
+  it('改欄位：畫面換成新的值', async () => {
+    await mountWithUserTag()
+    ;(ms.model as TagToken[])[0].value = 'jp'
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country Japan'])
+  })
+
+  it('groupByKey：改陣列內的值也會更新', async () => {
+    await mountWithUserTag({ groupByKey: true })
+    ;(ms.model as GroupedModelValue).country.push('jp')
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country Taiwan', 'Country Japan'])
   })
 })
 
