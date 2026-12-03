@@ -132,10 +132,26 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const init = dep.init
   const isPassTagInputBlur = dep.isPassTagInputBlur
+
+  /** 事件來自 option 裡內嵌的元素（例如 pushTag 搭配的 DatePicker 輸入框）：按鍵交給該元素自己處理 */
+  const isFromOptionContent = (event: KeyboardEvent): boolean => {
+    const target = event.target
+    if (!(target instanceof Element)) {
+      return false
+    }
+    const option = target.closest('.v-option')
+    // 只看自己選單裡的 option：本元件被放在別的元件的 option 裡時，自己的輸入框照常處理
+    return option != null && option !== target && elDropdown.value?.contains(option) == true
+  }
+
   /**
    * @param options.fromTagInput tag 輸入框的游標已到頭，把左右鍵轉過來切換 tag（此時忽略 horizontalLock）
    */
   const handleKeydown = async (event: KeyboardEvent, options: { fromTagInput?: boolean } = {}): Promise<void> => {
+    if (isFromOptionContent(event)) {
+      return
+    }
+
     if (props.keyboard == false) {
       log(
         'method is not yet enabled because the props keyboard value is false.',

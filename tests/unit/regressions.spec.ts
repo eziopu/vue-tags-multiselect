@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
-import { vTagsMultiselect } from '@/index'
+import { vTagsMultiselect, vTagDropdown, vTagOption } from '@/index'
 import type { OptionsInput } from '@/types'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
@@ -770,5 +770,92 @@ describe('切換語系後已建立的 tag 也換成新內容', () => {
     await flushPromises()
 
     expect(ms.tags()).toEqual(['Paint Red'])
+  })
+})
+
+describe('option 內嵌元件的按鍵交給元件自己處理', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  // 比照文件 pushTag() 的用法：option 裡放輸入框（例如 DatePicker），選完標題後在裡面輸入
+  const mountWithInnerInput = async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>
+      <v-tag-dropdown value="date">
+        <v-tag-option title>Date</v-tag-option>
+        <v-tag-option><input class="inner" value="2024-01"></v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.clickOption('Date')
+    const inner = ms.wrapper.find<HTMLInputElement>('input.inner')
+    inner.element.focus()
+    return inner.element
+  }
+
+  const pressIn = async (target: HTMLElement, key: string) => {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+    target.dispatchEvent(event)
+    await flushPromises()
+    return event
+  }
+
+  it('Backspace 不被攔：不清掉暫存 tag、不刪 tag', async () => {
+    const inner = await mountWithInnerInput()
+
+    const first = await pressIn(inner, 'Backspace')
+    const second = await pressIn(inner, 'Backspace')
+
+    expect(first.defaultPrevented).toBe(false)
+    expect(second.defaultPrevented).toBe(false)
+    expect(ms.stash()).toBe('Date')
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+
+  it('左右鍵不切換 tag、上下鍵不移動選單反白、Enter 不被攔', async () => {
+    const inner = await mountWithInnerInput()
+
+    for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Enter']) {
+      const event = await pressIn(inner, key)
+      expect(event.defaultPrevented, key).toBe(false)
+    }
+
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(false)
+    expect(ms.input.attributes('aria-activedescendant')).toBeUndefined()
+    expect(ms.stash()).toBe('Date')
+  })
+
+  it('本元件放在別的 option 裡時，自己的輸入框照常處理按鍵', async () => {
+    const wrapper = mount(
+      {
+        components: { vTagsMultiselect },
+        template: `
+          <div class="v-option outer-option">
+            <v-tags-multiselect v-model="model">
+              <v-tag-dropdown value="country">
+                <v-tag-option title>Country</v-tag-option>
+                <v-tag-option value="tw">Taiwan</v-tag-option>
+              </v-tag-dropdown>
+            </v-tags-multiselect>
+          </div>
+        `,
+        data: () => ({ model: [{ key: 'country', operator: '=', value: 'tw' }] }),
+      },
+      { attachTo: document.body, global: { components: { vTagDropdown, vTagOption } } }
+    )
+    await flushPromises()
+    const input = wrapper.find<HTMLInputElement>('input[type=search]').element
+    input.focus()
+
+    const event = await pressIn(input, 'Backspace')
+
+    expect(event.defaultPrevented).toBe(true)
+    expect(wrapper.findAll('.v-tags-multiselect__tags .v-tag')).toHaveLength(0)
+    wrapper.unmount()
   })
 })
