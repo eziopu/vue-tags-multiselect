@@ -125,7 +125,11 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
         return true;
       }
       // 運算子還沒選（系統選單正在列出運算子）時，先不顯示值
-      return appStashTag.operator == null;
+      if (appStashTag.operator == null) {
+        return true;
+      }
+      // 輸入框的字用來搜尋這個 dropdown 的值
+      return isCanSearch.value == true && isSearchable.value == false;
     }
 
     if (isCanSearch.value == true) {

@@ -32,11 +32,12 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
   })
 
   const elInputMaxlength = computed(() => {
+    if (elInputDisabled.value == true) return 0
+    if (stashTag.key == null) return 99
     // 運算子還沒選時不能輸入（輸入值要等運算子確定）
-    return elInputDisabled.value == true ||
-      (stashTag.key != null && (stashTag.custom == false || stashTag.operator == null))
-      ? 0
-      : 99
+    if (stashTag.operator == null) return 0
+    // 選完標題後：custom 可輸入自己的值；有開 search 時可搜尋這個 dropdown 的值
+    return stashTag.custom == true || props.search == true ? 99 : 0
   })
 
 
@@ -64,6 +65,16 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
   // ============== PROVIDE ==============
 
   provide(appPlaceholdersKey, readonly(placeholders))
+
+  // 選了標題就清掉輸入框：剛才用來找標題的字不能拿去搜尋這個 dropdown 的值（鍵盤 Enter 選標題時也會清）
+  watch(
+    () => stashTag.key,
+    (key) => {
+      if (key != null) {
+        elInputValue.value = ''
+      }
+    }
+  )
 
   // ============== EMIT ==============
 

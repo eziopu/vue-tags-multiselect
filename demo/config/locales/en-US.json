@@ -22,7 +22,7 @@
       "groupByKey": "Output v-model in the 1.x format {'{'} key: values[] {'}'}",
       "groupByKey__notice": "This format cannot tell the order of the tags",
       "dropdownLoading": "Whether the dropdown is loading",
-      "search": "Filter options by input value",
+      "search": "Filter options by the input (matches the value and the displayed text); after a title is selected, it filters that dropdown's values",
       "create": "Allow creating tags from input value",
       "create__notice": "When both create and search are false, the input will not accept text",
       "clearable": "Whether to enable the clear button",

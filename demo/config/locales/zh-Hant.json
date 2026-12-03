@@ -22,7 +22,7 @@
       "groupByKey": "v-model 改用 1.x 的 {'{'} key: values[] {'}'} 格式輸出",
       "groupByKey__notice": "此格式無法得知 tag 的順序",
       "dropdownLoading": "下拉式選單是否在讀取中",
-      "search": "是否可使用輸入框搜尋 option 的 value值",
+      "search": "是否可使用輸入框搜尋 option（比對 value 與畫面上的文字）；選完標題後也可搜尋該 dropdown 的值",
       "create": "是否可使用輸入框建立 tag",
       "create__notice": "當 create 與 search 皆為 false 時, 輸入框將無法輸入文字",
       "clearable": "是否啟用清空按鈕",

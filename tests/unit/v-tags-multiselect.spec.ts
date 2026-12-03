@@ -74,3 +74,62 @@ describe('v-tags-multiselect 基本行為', () => {
     expect(ms.lastModel()).toEqual([{ key: 'country', operator: '=', value: 'Taiwan' }])
   })
 })
+
+describe('選完標題後搜尋值', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const AGE = `
+    <v-tag-dropdown value="age" custom>
+      <v-tag-option title>Age</v-tag-option>
+      <v-tag-option value="18">18</v-tag-option>
+      <v-tag-option value="30">30</v-tag-option>
+    </v-tag-dropdown>
+  `
+
+  it('不是 custom 的 dropdown：可以輸入，只顯示符合的值', async () => {
+    ms = mountMultiselect(COUNTRY)
+    await ms.focus()
+    await ms.clickOption('Country')
+    expect(ms.input.element.maxLength).toBe(99)
+
+    await ms.type('jap')
+    expect(ms.isHidden('Japan')).toBe(false)
+    expect(ms.isHidden('Taiwan')).toBe(true)
+
+    await ms.clickOption('Japan')
+    expect(ms.tags()).toEqual(['Country Japan'])
+  })
+
+  it('custom dropdown：輸入的字也會篩選值，按 Enter 照常建立自己的值', async () => {
+    ms = mountMultiselect(AGE)
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.type('3')
+    expect(ms.isHidden('30')).toBe(false)
+    expect(ms.isHidden('18')).toBe(true)
+
+    await ms.type('35')
+    await ms.press('Enter')
+    expect(ms.tags()).toEqual(['Age 35'])
+  })
+
+  it('search 關閉時，不是 custom 的 dropdown 選完標題後不能輸入', async () => {
+    ms = mountMultiselect(COUNTRY, { search: false })
+    await ms.focus()
+    await ms.clickOption('Country')
+
+    expect(ms.input.element.maxLength).toBe(0)
+  })
+
+  it('打字找到標題再用滑鼠點：輸入框清空，值全部列出', async () => {
+    ms = mountMultiselect(COUNTRY + AGE)
+    await ms.focus()
+    await ms.type('coun')
+    await ms.clickOption('Country')
+
+    expect(ms.input.element.value).toBe('')
+    expect(ms.isHidden('Taiwan')).toBe(false)
+    expect(ms.isHidden('Japan')).toBe(false)
+  })
+})
