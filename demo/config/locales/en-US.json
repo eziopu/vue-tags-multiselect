@@ -150,7 +150,7 @@
       }
     },
     "dropdown": {
-      "value": "Tag key",
+      "value": "Tag key; keep it unique within a component (with duplicates only the first is used for v-model, and debugLog warns)",
       "class": "HTML element class, will be applied to the completed tag",
       "display-all": "Whether to show all options in this dropdown (both title and options)",
       "hidden": "Whether to hide this dropdown",

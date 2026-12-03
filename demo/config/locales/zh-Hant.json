@@ -150,7 +150,7 @@
       }
     },
     "dropdown": {
-      "value": "標籤的key值",
+      "value": "標籤的key值；同一個元件裡不要重複（重複時只有第一個用於 v-model，debugLog 會警告）",
       "class": "HTML元件的class, 會直接套用至最後完成的標籤上",
       "display-all": "是否顯示裡面所有的option(title option與option全部顯示)",
       "hidden": "是否隱藏",

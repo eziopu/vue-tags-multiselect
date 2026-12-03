@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import type { GroupedModelValue, TagToken } from '@/types'
@@ -368,5 +368,52 @@ describe('key／value 與 Object 原型屬性同名', () => {
     expect(errors).toEqual([])
     expect(ms.tags()).toEqual(['C T'])
     expect(ms.model).toEqual({ constructor: ['toString'] })
+  })
+})
+
+describe('兩個同 value 的 dropdown', () => {
+  let ms: MultiselectDriver
+  afterEach(() => {
+    ms?.unmount()
+    vi.restoreAllMocks()
+  })
+
+  const TWO = `
+    <v-tag-dropdown v-if="state.first" value="c" custom>
+      <v-tag-option title>C1</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown v-if="state.second" value="c" custom>
+      <v-tag-option title>C2</v-tag-option>
+    </v-tag-dropdown>
+  `
+
+  it('後註冊的卸載：先註冊的狀態還在，v-model 照常對得到', async () => {
+    const state = reactive({ first: true, second: true })
+    ms = mountMultiselect(TWO, {}, { state })
+    await ms.focus()
+    state.second = false
+    await flushPromises()
+
+    await ms.setModel([{ key: 'c', operator: '=', value: 'x' }])
+    expect(ms.tags()).toEqual(['C1 x'])
+  })
+
+  it('先註冊的卸載：由還在的那個接手', async () => {
+    const state = reactive({ first: true, second: true })
+    ms = mountMultiselect(TWO, {}, { state })
+    await ms.focus()
+    state.first = false
+    await flushPromises()
+
+    await ms.setModel([{ key: 'c', operator: '=', value: 'x' }])
+    expect(ms.tags()).toEqual(['C2 x'])
+  })
+
+  it('debugLog 開啟時印出警告', async () => {
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {})
+    ms = mountMultiselect(TWO, { debugLog: true }, { state: { first: true, second: true } })
+    await flushPromises()
+
+    expect(spy.mock.calls.some((call) => String(call[0]).includes('Duplicate dropdown value'))).toBe(true)
   })
 })

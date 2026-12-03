@@ -1,5 +1,6 @@
 import {
   ref,
+  shallowRef,
   reactive,
   watch,
   watchEffect,
@@ -15,7 +16,7 @@ import normalizeOperators from "../../../utils/operators";
 import createDict from "../../../utils/createDict";
 import { DEFAULT_OPERATOR } from "../../../models";
 
-import type { OptionStatusMap, VDropdownPropsType } from "../../../types";
+import type { DropdownStatusEntry, OptionStatusMap, VDropdownPropsType } from "../../../types";
 
 // v-dropdown.vue 自己綁的 class，不是使用者給的，不能帶到 tag 上
 const CLASS_BLACKLIST = new Set([
@@ -39,6 +40,8 @@ import {
   appIsORConjunctionOptionVisibleKey,
   appConjunctionKey,
   appDropdownStatusKey,
+  logKey,
+  log2Key,
   dropdownPropsKey,
   dropdownIsDownKey,
   dropdownDisplayAllKey,
@@ -238,11 +241,27 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
   // == dropdownStatus 註冊 ==============
   // 以 value 為 key 寫進主元件的 dropdownStatus（只寫自己這一筆）；沒有 value（例如系統 dropdown）不註冊。
-  // value 可能在掛載後改變，所以跟著 value 搬家，而不是只在 setup 時註冊一次
+  // value 可能在掛載後改變，所以跟著 value 搬家，而不是只在 setup 時註冊一次。
+  // 同 value 的 dropdown 只有先註冊的那個寫入（後來的印警告、不寫），卸載時也只刪自己註冊的那筆；
+  // 先註冊的卸載後，由還在的那個接手
 
   const appDropdownStatus = inject(appDropdownStatusKey)!;
+  const log = inject(logKey, () => {});
+  const log2 = inject(log2Key, () => {});
+
+  // 自己註冊的那筆；沒註冊（沒有 value、或同 value 已被別的 dropdown 註冊）時為 null
+  const ownStatus = shallowRef<DropdownStatusEntry | null>(null);
 
   const registerStatus = (key: string): void => {
+    if (appDropdownStatus[key] != undefined) {
+      log(
+        `dropdown register`,
+        `Duplicate dropdown value! only the first one is used for v-model and status.`,
+        `warning`
+      );
+      log2(`dropdown value:${key}`);
+      return;
+    }
     appDropdownStatus[key] = {
       isAllOptionSelected: false,
       isDown: false,
@@ -250,35 +269,52 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       titleElm: null,
       classList: [],
       custom: props.custom,
-      options: {},
+      options: createDict(),
       operators: operators.value,
     };
+    // 讀回 reactive 版本，之後用它判斷那筆還是不是自己的
+    ownStatus.value = appDropdownStatus[key];
+  };
+
+  const unregisterStatus = (key: string): void => {
+    if (ownStatus.value != null && appDropdownStatus[key] === ownStatus.value) {
+      delete appDropdownStatus[key];
+    }
+    ownStatus.value = null;
   };
 
   watch(
     () => props.value,
     (value, oldValue) => {
-      if (oldValue) delete appDropdownStatus[oldValue];
+      if (oldValue) unregisterStatus(oldValue);
       if (value) registerStatus(value);
     },
     { immediate: true }
   );
 
+  // 同 value、先註冊的 dropdown 卸載（或改了 value）後接手
+  watch(
+    () => (props.value ? appDropdownStatus[props.value] : undefined),
+    (status) => {
+      if (status == undefined && props.value && ownStatus.value == null) {
+        registerStatus(props.value);
+      }
+    }
+  );
+
   // 分兩個 effect：選取狀態每選一個值都會變；內容（值、HTML、運算子）只有 option 增減或內容改變才變。
   // 內容沒變就不換掉 status.values／options，主元件依內容重算的東西（v-model 補套用、tag HTML 同步）才不會每選一個值就全部重算
-  const ownStatus = () => (props.value ? appDropdownStatus[props.value] : undefined);
-
   watchEffect(() => {
-    const status = ownStatus();
-    if (status == undefined) return;
+    const status = ownStatus.value;
+    if (status == null) return;
     status.isAllOptionSelected = isAllOptionSelected.value;
     status.isHidden = isHidden.value;
     status.isDown = isDown.value;
   });
 
   watchEffect(() => {
-    const status = ownStatus();
-    if (status == undefined) return;
+    const status = ownStatus.value;
+    if (status == null) return;
     const options = valueOptions.value;
     status.values = options.map((option) => option.value);
     status.titleElm = getTitleInnerHTML.value;
@@ -291,7 +327,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   });
 
   onBeforeUnmount(() => {
-    if (props.value) delete appDropdownStatus[props.value];
+    if (props.value) unregisterStatus(props.value);
   });
 
   // ============== PROVIDE ==============
