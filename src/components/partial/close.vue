@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'partial-close' })
+defineOptions({ name: 'PartialClose' })
 </script>
 
 <style scoped lang="scss">

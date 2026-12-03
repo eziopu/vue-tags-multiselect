@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue'
-import type { TagModel } from '../types'
+import type { TagModel, VTagsMultiselectExpose } from '../types'
 import type { UseExposeDeps } from './types'
 
 export default function useExpose(dep: UseExposeDeps) {
@@ -39,8 +39,10 @@ export default function useExpose(dep: UseExposeDeps) {
 
   const pushTag = dep.pushTag
 
+  const exposed: VTagsMultiselectExpose = { initialize, focus, blur, clear, clearTags, pushTag }
+
   return {
     elAppKeyForRerender,
-    exposed: { initialize, focus, blur, clear, clearTags, pushTag },
+    exposed,
   }
 }

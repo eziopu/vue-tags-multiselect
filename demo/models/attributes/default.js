@@ -46,7 +46,7 @@ export const EVENTS = {
 }
 
 export const EVENTS_RETURN_VALUES = {
-  status: ['disabled', 'loading', 'searching', 'editing', 'selecting', 'finish', 'delect-down']
+  status: ['disabled', 'loading', 'searching', 'editing', 'selecting', 'finish', 'select-down']
 }
 
 //------------------------------------------------------------------------------

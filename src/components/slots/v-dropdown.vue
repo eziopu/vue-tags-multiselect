@@ -20,7 +20,7 @@
 import { vDropdownProps } from './models'
 import useDropdown from './composables/useDropdown'
 
-defineOptions({ name: 'v-dropdown' })
+defineOptions({ name: 'VTagDropdown' })
 
 const props = defineProps(vDropdownProps())
 

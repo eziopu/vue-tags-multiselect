@@ -55,7 +55,7 @@ import useInput from './composables/useInput'
 import useValue from './composables/useValue'
 import useKeyboard from './composables/useKeyboard'
 
-defineOptions({ name: 'v-tag-value' })
+defineOptions({ name: 'VTagValue' })
 
 const props = defineProps({
   tag: {

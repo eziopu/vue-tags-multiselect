@@ -45,11 +45,13 @@ export interface OperatorOption {
   label: string
 }
 
+/** `placeholders` prop：輸入框在各狀態下的提示文字，以及畫面上的其他文字 */
 export interface PlaceholdersModel {
   initial: string
   loading: string
   selectDown: string
   finish: string
+  /** 就地編輯 tag 時輸入了重複值的提示 */
   tagValueRepeat: string
 }
 
@@ -125,8 +127,6 @@ export type GroupedModelValue = Record<string, (string | null)[]>
 
 export type ModelValue = TagToken[] | GroupedModelValue
 
-// ====== Expose ======
-
 /** `pushTag()` 的參數 */
 export interface PushTagInput {
   /** dropdown 的 value；省略時用正在選取中的 dropdown，都沒有就建立沒有 key 的 tag */
@@ -195,28 +195,47 @@ export interface DropdownInputObject {
   values: (string | OptionInputObject)[]
 }
 
-// ====== Component Props (for provide/inject) ======
+// ====== Component Props ======
 
-export interface AppProps {
+/** 同一個 key 能不能重複選：''（預設，選 OR 後才能）、'OR'（一律可以）、'AND'（一律不行） */
+export type Conjunction = '' | 'OR' | 'AND'
+
+/** tag 的刪除鈕：'always' 一律顯示、'edit' 編輯中才顯示、'none' 不顯示 */
+export type DeleteIconMode = 'always' | 'edit' | 'none'
+
+/** tag 的位置：''（預設，和輸入框同一列）、'top'、'bottom' */
+export type TagPosition = '' | 'top' | 'bottom'
+
+/** `<v-tags-multiselect>` 的 props */
+export interface VTagsMultiselectProps {
+  /** v-model：tag 陣列；`groupByKey` 時為 `{ key: values[] }` */
   modelValue?: ModelValue
-  groupByKey: boolean
-  disabled: boolean
-  loading: boolean
-  dropdownLoading: boolean
-  search: boolean
-  transition: boolean
-  create: boolean
-  clearable: boolean
-  merge: boolean
-  keyboard: boolean
-  conjunction: string
-  deleteIcon: string
-  tagPosition: string
-  debugLog: boolean
-  placeholders: Partial<PlaceholdersModel>
-  placeholder: string
-  options: OptionsInput
+  /** v-model 改用 1.x 的 `{ key: values[] }` 格式（無法得知 tag 順序、會遺失運算子） */
+  groupByKey?: boolean
+  disabled?: boolean
+  loading?: boolean
+  dropdownLoading?: boolean
+  search?: boolean
+  transition?: boolean
+  /** 可以在輸入框直接建立沒有 key 的 tag */
+  create?: boolean
+  clearable?: boolean
+  /** 同 key（＋運算子）的值合併成一個 tag 顯示 */
+  merge?: boolean
+  keyboard?: boolean
+  conjunction?: Conjunction
+  deleteIcon?: DeleteIconMode
+  tagPosition?: TagPosition
+  debugLog?: boolean
+  placeholders?: Partial<PlaceholdersModel>
+  /** 同 `placeholders.initial` */
+  placeholder?: string
+  /** data mode：用資料產生 dropdown／option */
+  options?: OptionsInput
 }
+
+/** 套用預設值之後的 props（內部使用） */
+export type AppProps = Required<Omit<VTagsMultiselectProps, 'modelValue'>> & Pick<VTagsMultiselectProps, 'modelValue'>
 
 export interface VDropdownPropsType {
   disabled: boolean
@@ -237,6 +256,12 @@ export interface VOptionPropsType {
   selected: boolean
   value: string
 }
+
+/** `<v-tag-dropdown>` 的 props */
+export type VTagDropdownProps = Partial<Omit<VDropdownPropsType, 'system'>>
+
+/** `<v-tag-option>` 的 props */
+export type VTagOptionProps = Partial<VOptionPropsType>
 
 // ====== Tag component props ======
 // tag/main.vue 的 tag prop 可能是 TagModel（未合併）或 TagsGroupByKeyModel（合併後），
@@ -268,16 +293,70 @@ export interface TagValueComponentProp {
 
 // ====== Emits ======
 
+/** `status` 事件陣列裡的值 */
+export type StatusValue = 'disabled' | 'loading' | 'searching' | 'editing' | 'selecting' | 'finish' | 'select-down'
+
+/** `remove-tag` 事件的值 */
+export interface RemovedTag {
+  key: string | null
+  value: string | null
+}
+
+/** `selecting-tag` 事件的值：正在選取中（已選標題、還沒完成）的 tag；結束選取時送 `{}` */
+export interface SelectingTag {
+  key: string | null
+  value: string | null
+  /** null = 還在選運算子 */
+  operator: string | null
+  titleElm: string | null
+  valueElm: string | null
+  operatorElm: string | null
+  classList: string[]
+  custom: boolean
+  displayValue: boolean
+}
+
 export type VTagsMultiselectEmits = {
   'update:modelValue': [value: ModelValue]
   focus: []
   blur: []
   clear: []
-  status: [value: string[]]
+  status: [value: StatusValue[]]
   'input-value': [value: string]
   'visible-change': [value: boolean]
-  'remove-tag': [value: { key: string | null; value: string | null }]
-  'selecting-tag': [value: Partial<TagModel> | Record<string, never>]
+  'remove-tag': [value: RemovedTag]
+  'selecting-tag': [value: SelectingTag | Record<string, never>]
+}
+
+// ====== Slots ======
+
+/** `<v-tags-multiselect>` 的 slots */
+export interface VTagsMultiselectSlots {
+  /** `<v-tag-dropdown>`／`<v-tag-option>` */
+  default?: () => unknown
+  /** 自訂 tag 值的顯示；對某個 tag 沒渲染任何東西時退回預設內容 */
+  'tag-value'?: (props: { tag: TagToken }) => unknown
+  /** merge 時值之間的連接符號（預設 `&`） */
+  'tag-conjunction'?: () => unknown
+  loading?: () => unknown
+  'dropdown-loading'?: () => unknown
+  'option-undo'?: () => unknown
+  'option-OR-conjunction'?: () => unknown
+}
+
+// ====== Expose ======
+
+/** 主元件 `ref` 可呼叫的方法 */
+export interface VTagsMultiselectExpose {
+  /** 清掉所有 tag 並重新掛載 */
+  initialize: () => void
+  focus: () => void
+  blur: () => void
+  /** 清空輸入框 */
+  clear: () => void
+  /** 清掉所有 tag */
+  clearTags: () => void
+  pushTag: (tag: PushTagInput) => void
 }
 
 // 與 Vue defineEmits<T>() 回傳的型別結構相同，讓 composable 能接收 main.vue 的 emit

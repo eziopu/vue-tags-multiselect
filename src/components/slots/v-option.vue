@@ -27,7 +27,7 @@ import useSearch from './composables/useSearch'
 import useOption from './composables/useOption'
 import useRegistration from './composables/useRegistration'
 
-defineOptions({ name: 'v-option' })
+defineOptions({ name: 'VTagOption' })
 
 const props = defineProps(vOptionProps())
 const emit = defineEmits<{ click: [event?: Event] }>()

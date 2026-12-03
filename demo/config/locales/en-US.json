@@ -85,7 +85,7 @@
       "status__parameter_extended_description": {
         "selecting": "@:attributes.events.selectingTag",
         "finish": "All options are completed and <code class='tag'>create</code> is false",
-        "delect-down": "All options are completed but <code class='tag'>create</code> is true"
+        "select-down": "All options are completed but <code class='tag'>create</code> is true"
       },
       "clear": "Triggered when the user clicks the clear button",
       "inputValue": "Gets the current value of the input",

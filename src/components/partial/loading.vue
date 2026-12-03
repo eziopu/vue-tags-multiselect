@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ name: 'partial-loading' })
+defineOptions({ name: 'PartialLoading' })
 </script>
 
 <style scoped lang="scss">

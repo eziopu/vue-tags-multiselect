@@ -61,7 +61,7 @@ import {
   logKey,
 } from '../../injectionKeys'
 
-defineOptions({ name: 'v-tag' })
+defineOptions({ name: 'VTag' })
 
 const props = defineProps({
   tag: {

@@ -43,3 +43,18 @@ describe('visible-change 事件', () => {
     expect(emitted[emitted.length - 1]).toEqual([false])
   })
 })
+
+describe('status 事件', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('所有選項都選完時送出 select-down', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    const emitted = (ms.app.emitted('status') ?? []) as string[][][]
+    expect(emitted[emitted.length - 1][0]).toContain('select-down')
+  })
+})

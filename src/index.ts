@@ -5,23 +5,32 @@ import vTagOption from './components/slots/v-option.vue'
 
 export { vTagsMultiselect, vTagDropdown, vTagOption }
 
+// 只匯出使用端會用到的型別；內部型別（TagModel、dropdown 狀態表等）不公開，之後修改不算 breaking change
 export type {
-  TagModel,
-  PlaceholdersModel,
-  KeydownModel,
-  TagsGroupByKeyModel,
-  TagsGroupByKeyValueModel,
-  DropdownStatusMap,
-  OptionStatusMap,
-  ProcessedDropdown,
-  ProcessedOption,
-  OptionsInput,
+  // v-model
   TagToken,
   ModelValue,
   GroupedModelValue,
+  // props
+  VTagsMultiselectProps,
+  Conjunction,
+  DeleteIconMode,
+  TagPosition,
+  PlaceholdersModel,
+  OptionsInput,
+  DropdownInputObject,
+  OptionInputObject,
   OperatorInput,
-  OperatorOption,
+  VTagDropdownProps,
+  VTagOptionProps,
+  // events、slots、expose
   VTagsMultiselectEmits,
+  StatusValue,
+  RemovedTag,
+  SelectingTag,
+  VTagsMultiselectSlots,
+  VTagsMultiselectExpose,
+  PushTagInput,
 } from './types'
 
 const install: Plugin['install'] = (app: App) => {

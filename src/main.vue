@@ -186,8 +186,7 @@ import VTagOption from './components/slots/v-option.vue'
 
 // composables
 import { computed } from 'vue'
-import type { PropType } from 'vue'
-import type { PlaceholdersModel, OptionsInput, ModelValue, VTagsMultiselectEmits, TagModel, TagsGroupByKeyModel } from './types'
+import type { VTagsMultiselectProps, VTagsMultiselectEmits, VTagsMultiselectSlots, TagModel, TagsGroupByKeyModel } from './types'
 import useLog from './composables/useLog'
 import useProcessOptions from './composables/useProcessOptions'
 import usePreprocessedData from './composables/usePreprocessedData'
@@ -204,30 +203,32 @@ import useExposeSetTag from './composables/useExposeSetTag'
 import useExpose from './composables/useExpose'
 import useClearable from './composables/useClearable'
 
-defineOptions({ name: 'v-tags-multiselect' })
+defineOptions({ name: 'VTagsMultiselect' })
 
-const props = defineProps({
-  modelValue: { type: [Array, Object] as PropType<ModelValue>, default: undefined },
-  groupByKey: { type: Boolean as PropType<boolean>, default: false },
-  disabled: { type: Boolean as PropType<boolean>, default: false },
-  loading: { type: Boolean as PropType<boolean>, default: false },
-  dropdownLoading: { type: Boolean as PropType<boolean>, default: false },
-  search: { type: Boolean as PropType<boolean>, default: true },
-  transition: { type: Boolean as PropType<boolean>, default: true },
-  create: { type: Boolean as PropType<boolean>, default: true },
-  clearable: { type: Boolean as PropType<boolean>, default: true },
-  merge: { type: Boolean as PropType<boolean>, default: true },
-  keyboard: { type: Boolean as PropType<boolean>, default: true },
-  conjunction: { type: String as PropType<string>, default: '' },
-  deleteIcon: { type: String as PropType<string>, default: 'always' },
-  tagPosition: { type: String as PropType<string>, default: '' },
-  debugLog: { type: Boolean as PropType<boolean>, default: false },
-  placeholders: { type: Object as PropType<Partial<PlaceholdersModel>>, default: () => ({}) },
-  placeholder: { type: String as PropType<string>, default: '' },
-  options: { type: [Object, Array] as PropType<OptionsInput>, default: () => ({}) },
+// props 的型別只寫在 types.ts 的 VTagsMultiselectProps（同時是對外公開的型別），預設值寫在這裡
+const props = withDefaults(defineProps<VTagsMultiselectProps>(), {
+  modelValue: undefined,
+  groupByKey: false,
+  disabled: false,
+  loading: false,
+  dropdownLoading: false,
+  search: true,
+  transition: true,
+  create: true,
+  clearable: true,
+  merge: true,
+  keyboard: true,
+  conjunction: '',
+  deleteIcon: 'always',
+  tagPosition: '',
+  debugLog: false,
+  placeholders: () => ({}),
+  placeholder: '',
+  options: () => ({}),
 })
 
 const emit = defineEmits<VTagsMultiselectEmits>()
+defineSlots<VTagsMultiselectSlots>()
 
 // ============== Composable chain ==============
 

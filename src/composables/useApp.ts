@@ -52,12 +52,9 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
     return props.disabled ? -1 : 0
   })
 
+  // tag 放在輸入框上方或下方（獨立一列）
   const isTagPositionVisible = computed(() => {
-    const position = props.tagPosition
-
-    const pattern = /(top|bottom)/
-
-    return pattern.test(position)
+    return props.tagPosition == 'top' || props.tagPosition == 'bottom'
   })
 
   // ============== METHODS ==============

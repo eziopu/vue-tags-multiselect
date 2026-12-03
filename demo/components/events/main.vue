@@ -54,7 +54,7 @@ const attributes = reactive({
       >
         <ul v-if="key == 'status'">
           <li
-            v-for="(value, key) in ['selecting', 'finish', 'delect-down']"
+            v-for="(value, key) in ['selecting', 'finish', 'select-down']"
             :key="key"
             style="margin-bottom: 6px"
           >
