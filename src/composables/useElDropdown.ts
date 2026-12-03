@@ -75,13 +75,17 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
 
   watch(editTagId, async (value: number) => {
     await nextTick()
+    // 等待期間元件可能已卸載（例如掛載後同一個 tick 就被關掉）
+    if (elControls.value == null || elApp.value == null) {
+      return
+    }
 
-    const elControlsRect = elControls.value!.getBoundingClientRect()
+    const elControlsRect = elControls.value.getBoundingClientRect()
     let topOffset = elControlsRect.height || 0
     let leftOffset = 0
 
     if (value != -1 && isElDropdownVisible.value != false) {
-      const editTag = elApp.value!.querySelector(
+      const editTag = elApp.value.querySelector(
         '.v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing'
       )
 

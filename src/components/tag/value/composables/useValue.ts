@@ -68,11 +68,11 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
       inputValue.value = props.tag.value ?? '';
       await nextTick();
       safeTimeout(() => {
-        elInput.value!.focus();
+        elInput.value?.focus();
       }, TAG_INPUT_FOCUS);
     } else {
       await nextTick();
-      elTagValueContent.value!.focus();
+      elTagValueContent.value?.focus();
     }
   });
 

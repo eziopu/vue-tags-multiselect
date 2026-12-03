@@ -104,7 +104,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
   const focusApp = (): void => {
     if (isEnable.value == true) {
-      elInput.value!.focus()
+      elInput.value?.focus()
     }
   }
 
@@ -118,7 +118,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
   const elAppFocus = (): void => {
     if (!props.disabled) {
-      elInput.value!.focus()
+      elInput.value?.focus()
       appEnable()
     }
   }

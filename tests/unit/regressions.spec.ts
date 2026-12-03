@@ -142,6 +142,23 @@ describe('卸載後的計時器', () => {
     // 失焦判斷的延遲是 200ms（APP_INPUT_BLUR）
     expect(() => vi.advanceTimersByTime(300)).not.toThrow()
   })
+
+  it('掛載後同一個 tick 就卸載：nextTick 之後的選單定位不會讀到已卸載的 DOM', async () => {
+    const errors: unknown[] = []
+    const ms = mountMultiselect(
+      `<v-tag-dropdown value="country">
+         <v-tag-option title>Country</v-tag-option>
+         <v-tag-option value="tw">Taiwan</v-tag-option>
+       </v-tag-dropdown>`,
+      {},
+      { model: [{ key: 'country', operator: '=', value: 'tw' }], errors }
+    )
+    ms.unmount()
+    await flushPromises()
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(errors).toEqual([])
+  })
 })
 
 describe('就地編輯 tag 的值', () => {

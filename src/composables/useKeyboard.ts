@@ -69,7 +69,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       await nextTick()
       const tagValues = getTagValueElms()
       if (value != -1) {
-        (tagValues[tagValues.length - 1 - value] as HTMLElement).click()
+        (tagValues[tagValues.length - 1 - value] as HTMLElement | undefined)?.click()
       } else {
         if (isActiveElementContainApp() == true) {
           focusReInit.value = true
@@ -118,12 +118,13 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const isDuplicateTag = dep.isDuplicateTag
 
-  const getDisplayOptionElms = (): NodeListOf<Element> => {
-    return elDropdown.value!.querySelectorAll('.v-option:not(.hidden)')
+  // 這兩個常在 await nextTick() 之後呼叫，元件可能已卸載：沒有元素就當成空的
+  const getDisplayOptionElms = (): Element[] => {
+    return elDropdown.value ? [...elDropdown.value.querySelectorAll('.v-option:not(.hidden)')] : []
   }
 
-  const getTagValueElms = (): NodeListOf<Element> => {
-    return elTags.value!.querySelectorAll('.v-tag__value')
+  const getTagValueElms = (): Element[] => {
+    return elTags.value ? [...elTags.value.querySelectorAll('.v-tag__value')] : []
   }
 
   const publicLog = dep.log
@@ -184,7 +185,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         if (keydown.verticalIndex != -1) {
           // 只選鍵盤選到、而且還顯示著的 option（搜尋後可能已被隱藏）
           const option = keyboardActiveOption.value
-          const isDisplayed = option != null && [...getDisplayOptionElms()].includes(option)
+          const isDisplayed = option != null && getDisplayOptionElms().includes(option)
 
           if (isDisplayed) {
             if (isHoverSystemOption() == true) {
