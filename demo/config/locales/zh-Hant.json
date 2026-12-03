@@ -101,7 +101,7 @@
       "clear": "使用者點擊清空按鈕時觸發",
       "inputValue": "取得當前 input 的值",
       "visibleChange": "下拉選單出現/隱藏時觸發",
-      "removeTag": "移除tag時觸發",
+      "removeTag": "移除 tag 時觸發；值是被移除的 tag，格式與 v-model 陣列的元素相同（{'{'} key, operator, value, custom? {'}'}）",
       "selectingTag": "取得當前選擇的tag(包括選擇中, 編輯中)"
     },
     "exposes": {

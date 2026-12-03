@@ -2,6 +2,7 @@ import { ref, reactive, provide, computed, watch, readonly } from 'vue'
 import type { TagModel, TagsGroupByKeyModel, AppEmit } from '../types'
 import type { UseTagDeps } from './types'
 import createDict from '../utils/createDict'
+import toTagToken from '../utils/toTagToken'
 import {
   DEFAULT_OPERATOR,
   getTagModel,
@@ -152,10 +153,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
         log(`delete tag: no tag with id ${id}`, `error`)
         continue
       }
-      emit('remove-tag', {
-        key: tags[position].key,
-        value: tags[position].value,
-      })
+      emit('remove-tag', toTagToken(tags[position]))
       tags.splice(position, 1)
       log(`delete tag ${id}`, `success`)
     }

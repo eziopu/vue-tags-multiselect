@@ -585,7 +585,7 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
     expect(remaining).toHaveLength(1)
     expect(remaining[0].element).toBe(second)
     expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'red', custom: true }])
-    expect(ms.app.emitted('remove-tag')).toEqual([[{ key: 'country', value: 'tw' }]])
+    expect(ms.app.emitted('remove-tag')).toEqual([[{ key: 'country', operator: '=', value: 'tw' }]])
   })
 })
 

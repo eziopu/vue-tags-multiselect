@@ -101,7 +101,7 @@
       "clear": "Triggered when the user clicks the clear button",
       "inputValue": "Gets the current value of the input",
       "visibleChange": "Triggered when the dropdown menu appears or disappears",
-      "removeTag": "Triggered when a tag is removed",
+      "removeTag": "Triggered when a tag is removed; the value is that tag in the v-model format ({'{'} key, operator, value, custom? {'}'})",
       "selectingTag": "Gets the currently selected tag (including selecting and editing states)"
     },
     "exposes": {

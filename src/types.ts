@@ -309,11 +309,8 @@ export interface TagValueComponentProp {
 /** `status` 事件陣列裡的值 */
 export type StatusValue = 'disabled' | 'loading' | 'searching' | 'editing' | 'selecting' | 'finish' | 'select-down'
 
-/** `remove-tag` 事件的值 */
-export interface RemovedTag {
-  key: string | null
-  value: string | null
-}
+/** `remove-tag` 事件的值：被刪掉的 tag，格式與 v-model 陣列的元素相同（含運算子） */
+export type RemovedTag = TagToken
 
 /** `selecting-tag` 事件的值：正在選取中（已選標題、還沒完成）的 tag；結束選取時送 `{}` */
 export interface SelectingTag {

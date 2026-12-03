@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 const SLOT = `
@@ -56,5 +57,40 @@ describe('status 事件', () => {
 
     const emitted = (ms.app.emitted('status') ?? []) as string[][][]
     expect(emitted[emitted.length - 1][0]).toContain('select-down')
+  })
+})
+
+describe('remove-tag 事件', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const AGE = `
+    <v-tag-dropdown value="age" :operators="['=', '!=']" custom>
+      <v-tag-option title>Age</v-tag-option>
+      <v-tag-option value="18">18</v-tag-option>
+    </v-tag-dropdown>
+  `
+  const removeTagAt = async (index: number) => {
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag')[index].find('.v-partial__close-icon').trigger('click')
+    await flushPromises()
+  }
+
+  it('送出被刪掉的 tag（與 v-model 的元素同格式），分得出運算子', async () => {
+    ms = mountMultiselect(AGE, { merge: false }, {
+      model: [
+        { key: 'age', operator: '=', value: '18' },
+        { key: 'age', operator: '!=', value: '18' },
+        { key: 'age', operator: '!=', value: '30' },
+      ],
+    })
+    await ms.focus()
+
+    await removeTagAt(1)
+    await removeTagAt(1)
+
+    expect(ms.app.emitted('remove-tag')).toEqual([
+      [{ key: 'age', operator: '!=', value: '18' }],
+      [{ key: 'age', operator: '!=', value: '30', custom: true }],
+    ])
   })
 })
