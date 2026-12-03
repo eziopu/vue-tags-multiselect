@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
+import type { OptionsInput } from '@/types'
 
 const DROPDOWNS = `
   <v-tag-dropdown value="country">
@@ -154,5 +155,36 @@ describe('data mode：只有 element 以 HTML 渲染', () => {
     await ms.type('&')
     expect(ms.isHidden('Tom & Jerry')).toBe(false)
     expect(ms.isHidden('<b>Korea</b>')).toBe(true)
+  })
+})
+
+describe('data mode 的 class：字串或陣列都可以', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const OPTIONS: OptionsInput = [
+    {
+      value: 'color',
+      class: ['v-red', 'v-bold'],
+      values: [{ title: true, element: 'Color' }, { value: 'red', class: ['v-mark'] }],
+    },
+    { value: 'size', class: 'v-blue', values: [{ title: true, element: 'Size' }, { value: 'L', class: 'v-mark' }] },
+  ]
+
+  it('dropdown 的 class 帶到 tag 上；option 的 class 只在 option 元素上', async () => {
+    ms = mountMultiselect('', { options: OPTIONS, conjunction: 'OR' })
+    await ms.focus()
+    expect(ms.option('red').classes()).toContain('v-mark')
+    expect(ms.option('L').classes()).toContain('v-mark')
+
+    await ms.clickOption('Color')
+    await ms.clickOption('red')
+    await ms.clickOption('Size')
+    await ms.clickOption('L')
+
+    const tags = ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag')
+    expect(tags[0].classes()).toEqual(expect.arrayContaining(['v-red', 'v-bold']))
+    expect(tags[1].classes()).toContain('v-blue')
+    expect(tags.some((tag) => tag.classes().includes('v-mark'))).toBe(false)
   })
 })

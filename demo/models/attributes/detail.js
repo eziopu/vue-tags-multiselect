@@ -136,6 +136,13 @@ export const GET_V_OPTION_PROPS_DETAIL = () => {
   return clear_value_add_is_required(to_detail_attributes(rest))
 }
 
+// class 同 Vue 的 :class，字串或陣列都可以，沒有預設值
+function set_class_type(result) {
+  result.class.type = 'String | Array'
+  result.class.default = ''
+  return result
+}
+
 //------------------------------------------------------------------------------
 // DATA_MODE_PROPS
 //------------------------------------------------------------------------------
@@ -147,6 +154,7 @@ export const GET_DATA_MODE_V_DROPDOWN_PROPS_DETAIL = () => {
   rest.values = []
   const result = clear_value_add_is_required(to_detail_attributes(rest))
   result.values.isRequired = true
+  set_class_type(result)
   return result
 }
 
@@ -155,5 +163,5 @@ export const GET_DATA_MODE_V_OPTION_PROPS_DETAIL = () => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { isDisplayForDemo, valueForDemo, ...rest } = V_OPTION_PROPS
   rest.element = '' // HTML 字串（沒有預設值）
-  return clear_value_add_is_required(to_detail_attributes(rest))
+  return set_class_type(clear_value_add_is_required(to_detail_attributes(rest)))
 }

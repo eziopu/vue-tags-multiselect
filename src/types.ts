@@ -157,7 +157,7 @@ export interface ProcessedDropdown {
   hidden: boolean
   custom: boolean
   value: string
-  class?: string
+  class?: string | string[]
   operators: OperatorInput[]
   values: ProcessedOption[]
 }
@@ -169,7 +169,7 @@ export interface ProcessedOption {
   divided: boolean
   selected: boolean
   value: string
-  class?: string
+  class?: string | string[]
   element?: string
 }
 
@@ -188,7 +188,8 @@ export interface OptionInputObject {
   selected?: boolean
   value?: string
   element?: string
-  class?: string
+  /** 加到 option 元素上的 class（字串或陣列，同 Vue 的 `:class`）；不會帶到 tag 上 */
+  class?: string | string[]
 }
 
 export interface DropdownInputObject {
@@ -198,7 +199,8 @@ export interface DropdownInputObject {
   hidden?: boolean
   custom?: boolean
   value?: string
-  class?: string
+  /** 加到 dropdown 元素上的 class（字串或陣列，同 Vue 的 `:class`）；也會套用到從這個 dropdown 建立的 tag 上 */
+  class?: string | string[]
   operators?: OperatorInput[]
   values: (string | OptionInputObject)[]
 }

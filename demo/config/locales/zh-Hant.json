@@ -155,7 +155,7 @@
     },
     "dropdown": {
       "value": "tag 的 key；同一個元件內不要重複（重複時只有第一個用於 v-model，debugLog 會警告）",
-      "class": "class 會套用到從這個 dropdown 建立的 tag 上",
+      "class": "dropdown 的 class（字串或陣列，同 Vue 的 :class）；也會套用到從這個 dropdown 建立的 tag 上",
       "display-all": "是否同時顯示標題與所有值（不必先選標題）",
       "hidden": "是否隱藏這個 dropdown",
       "custom": "允許使用者自行輸入值（不限於選項），完成後也能直接輸入改寫 tag 的值",
@@ -177,7 +177,7 @@
         "1": "只有 dropdown 的 <code class='tag'>display-all</code> 為 true、或沒有標題時，其他選項才會直接顯示",
         "2": "dropdown 可以沒有標題"
       },
-      "class": "@:attributes.dropdown.class",
+      "class": "加到這個 option 元素上的 class（字串或陣列，同 Vue 的 :class）；不像 dropdown 的 class，不會套用到 tag 上",
       "no_title": "沒有標題的 dropdown 一律顯示所有選項，不論 <code class='tag'>display-all</code> 的值",
       "display-value": "tag 上顯示原始的 value，而不是 option 的 HTML",
       "disabled": "是否停用這個選項",
@@ -224,7 +224,7 @@
         "languages": "目前有兩種語言（English／繁體中文）",
         "colorTheme": "也有淺色與深色模式！"
       },
-      "basic": "最簡單的用法：不用 slot、不設參數，就是單純的 tag 輸入框",
+      "basic": "最簡單（佛系）用法：不用 slot、不設參數，就是單純的 tag 輸入框",
       "addOption": "加入 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 與 <code class='tag'>&lt;v-tag-option&gt;</code>（slot），讓它變成下拉選單",
       "addOption__details": {
         "1": "<code class='tag'>&lt;v-tag-dropdown&gt;</code>：tag 的 key",

@@ -155,7 +155,7 @@
     },
     "dropdown": {
       "value": "Tag key; keep it unique within a component (with duplicates only the first is used for v-model, and debugLog warns)",
-      "class": "Class names applied to the tags created from this dropdown",
+      "class": "Class names for this dropdown (a string or an array, like Vue's :class); they are also applied to the tags created from it",
       "display-all": "Whether to show the title and all values at once (no need to select the title first)",
       "hidden": "Whether to hide this dropdown",
       "custom": "Let users type their own value (not only the options); the tag's value can then be edited by typing",
@@ -177,7 +177,7 @@
         "1": "The other options are shown right away only when the dropdown's <code class='tag'>display-all</code> is true, or the dropdown has no title",
         "2": "A dropdown does not need a title"
       },
-      "class": "@:attributes.dropdown.class",
+      "class": "Class names added to this option element (a string or an array, like Vue's :class); unlike the dropdown's class, it is not applied to the tag",
       "no_title": "A dropdown without a title always shows all its options, whatever its <code class='tag'>display-all</code> is",
       "display-value": "Show the raw value on the tag instead of the option's HTML",
       "disabled": "Whether to disable this option",
