@@ -107,7 +107,7 @@ export type UseSyncTagHtmlDeps = Pick<TagApi, 'tags' | 'stashTag'> & Pick<Prepro
 
 export type UseAriaDeps = Pick<KeyboardApi, 'keyboardActiveOption'>
 
-export type UseExposeDeps = Pick<AppApi, 'init' | 'isActive'> &
+export type UseExposeDeps = Pick<AppApi, 'init' | 'isActive' | 'elAppFocus' | 'isActiveElementContainApp'> &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<TagApi, 'tags'> &
   Pick<ExposeSetTagApi, 'pushTag'>

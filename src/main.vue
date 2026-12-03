@@ -282,7 +282,7 @@ const { selectOption, findTitleOption } = useOptionRegistry()
 
 const { pushTag } = useExposeSetTag(props, { appIsLock, dropdownStatus, isEditMode, stashTag, focusApp, updateTag, isDuplicateTag, setStashTag, setTagToTags, tagsGroupByKey, selectOption, findTitleOption, log, log3 })
 
-const { elAppKeyForRerender, exposed } = useExpose({ init, isActive, elInputValue, tags, pushTag })
+const { elAppKeyForRerender, exposed } = useExpose({ init, isActive, elAppFocus, isActiveElementContainApp, elInputValue, tags, pushTag })
 defineExpose(exposed)
 </script>
 

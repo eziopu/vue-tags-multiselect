@@ -940,3 +940,72 @@ describe('輸入法組字中的按鍵交給輸入法', () => {
     expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(true)
   })
 })
+
+describe('expose 的 focus()／blur() 移動焦點', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+    </v-tag-dropdown>
+  `
+  const call = async (name: 'focus' | 'blur') => {
+    ;(ms.app.vm as unknown as Record<string, () => void>)[name]()
+    await flushPromises()
+  }
+
+  it('focus()：焦點進主輸入框、選單打開', async () => {
+    ms = mountMultiselect(SLOT)
+
+    await call('focus')
+
+    expect(document.activeElement).toBe(ms.input.element)
+    expect(ms.input.attributes('aria-expanded')).toBe('true')
+  })
+
+  it('disabled 時 focus() 不動', async () => {
+    ms = mountMultiselect(SLOT, { disabled: true })
+
+    await call('focus')
+
+    expect(document.activeElement).not.toBe(ms.input.element)
+    expect(ms.input.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('blur()：焦點離開主輸入框、選單關閉，之後也不會再打開', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+
+    await call('blur')
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await flushPromises()
+
+    expect(document.activeElement).not.toBe(ms.input.element)
+    expect(ms.input.attributes('aria-expanded')).toBe('false')
+    expect(ms.stash()).toBeNull()
+  })
+
+  it('編輯 tag 時 blur()：編輯中的輸入框也失去焦點', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="age" custom>
+        <v-tag-option title>Age</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.type('18')
+    await ms.press('Enter')
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    input.element.focus()
+
+    await call('blur')
+
+    expect(document.activeElement).not.toBe(input.element)
+    expect(ms.app.element.contains(document.activeElement)).toBe(false)
+  })
+})

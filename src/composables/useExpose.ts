@@ -7,11 +7,16 @@ export default function useExpose(dep: UseExposeDeps) {
   const init = dep.init
   const isActive = dep.isActive
 
+  // 焦點真的移進輸入框（disabled 時不動），與使用者點擊相同
   const focus = (): void => {
-    isActive.value = true
+    dep.elAppFocus()
   }
 
+  // 焦點在元件內（主輸入框或編輯中的 tag 輸入框）就移走，再關閉選單
   const blur = (): void => {
+    if (dep.isActiveElementContainApp()) {
+      (document.activeElement as HTMLElement).blur()
+    }
     isActive.value = false
     init('expose blur()')
   }
