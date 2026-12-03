@@ -68,12 +68,8 @@ export interface AriaLabelsModel {
 }
 
 export interface KeydownModel {
-  enterLock: boolean
   verticalIndex: number
-  verticalLock: boolean
   horizontalIndex: number
-  horizontalLock: boolean
-  backspaceLock: boolean
 }
 
 // ====== Dropdown Status ======

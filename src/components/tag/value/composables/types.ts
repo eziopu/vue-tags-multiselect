@@ -18,7 +18,6 @@ export interface UseKeyboardDeps {
   elInput: Ref<HTMLInputElement | null>
   inputValue: Ref<string>
   nextWillDelete: Ref<boolean>
-  keydownHorizontalLock: Ref<boolean>
   editByInput: ComputedRef<boolean>
   deleteTag: (where?: string, reason?: string) => void
   valueRepeatFlashing: () => void

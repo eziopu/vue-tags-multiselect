@@ -1,6 +1,4 @@
 import { ref, shallowRef, computed, nextTick, watch, provide } from 'vue'
-import { APP_KEYDOWN_LOCK_BY_TAG_INPUT_FOCUS } from '../timeouts'
-import useSafeTimeout from './useSafeTimeout'
 import isImeKeydown from '../utils/isImeKeydown'
 import { appHandleKeydownKey, appKeyboardActiveOptionKey } from '../injectionKeys'
 import type { AppProps } from '../types'
@@ -50,7 +48,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         return
       }
       keyboardActiveOption.value = (getDisplayOptionElms()[value] as HTMLElement | undefined) ?? null
-      keydown.enterLock = false
     }
   )
 
@@ -78,7 +75,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   )
 
   const editTagId = dep.editTagId
-  const { safeTimeout } = useSafeTimeout()
   watch(editTagId, async (value: number) => {
     if (value == -1) {
       return
@@ -97,15 +93,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         keydown.horizontalIndex = targetIndex
       }
     }
-    safeTimeout(() => {
-      if (isActiveElementContainApp() == true) {
-        const actElm = document.activeElement as HTMLElement
-        const isTagValueInput = actElm.classList.contains('v-tag__value--input')
-        keydown.horizontalLock = isTagValueInput
-        keydown.backspaceLock = isTagValueInput
-        keydown.enterLock = isTagValueInput
-      }
-    }, APP_KEYDOWN_LOCK_BY_TAG_INPUT_FOCUS)
   })
 
   // ============== METHODS ==============
@@ -143,8 +130,13 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     return option != null && option !== target && elDropdown.value?.contains(option) == true
   }
 
+  /** 事件來自 tag 的值輸入框（就地編輯 custom 值）：Enter、Backspace、左右鍵由那個輸入框自己處理 */
+  const isFromTagInput = (event: KeyboardEvent): boolean => {
+    return event.target instanceof Element && event.target.classList.contains('v-tag__value--input')
+  }
+
   /**
-   * @param options.fromTagInput tag 輸入框的游標已到頭，把左右鍵轉過來切換 tag（此時忽略 horizontalLock）
+   * @param options.fromTagInput tag 輸入框的游標已到頭，把左右鍵轉過來切換 tag
    */
   const handleKeydown = async (event: KeyboardEvent, options: { fromTagInput?: boolean } = {}): Promise<void> => {
     if (isFromOptionContent(event)) {
@@ -173,7 +165,8 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     switch (event.key) {
       case 'Enter':
         log(`get ${event.key}`)
-        if (keydown.enterLock == true) {
+        // tag 輸入框的 Enter 由它自己確認；有 option 被鍵盤選到時才由這裡選取該 option
+        if (isFromTagInput(event) && keydown.verticalIndex == -1) {
           return
         }
         event.preventDefault()
@@ -237,7 +230,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       case 'Delete':
       case 'Backspace': {
         log(`get ${event.key}`)
-        if (elInputValue.value != '' || keydown.backspaceLock == true) {
+        if (elInputValue.value != '' || isFromTagInput(event)) {
           return
         }
         event.preventDefault()
@@ -251,9 +244,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         event.preventDefault()
         await nextTick()
 
-        if (keydown.verticalLock == true) {
-          break
-        }
         const numElements = getDisplayOptionElms().length
         let newIndex =
           event.key == 'ArrowUp'
@@ -276,11 +266,9 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       case 'ArrowLeft':
       case 'ArrowRight': {
         log(`get ${event.key}`)
-        if (options.fromTagInput == true) {
-          keydown.horizontalLock = false
-        }
-        // 正在編輯 tag 的輸入框、或主輸入框有字時，左右鍵用來移動游標，不切換 tag（比照 Backspace）
-        if (keydown.horizontalLock == true || elInputValue.value != '') {
+        // 正在編輯 tag 的輸入框、或主輸入框有字時，左右鍵用來移動游標，不切換 tag（比照 Backspace）；
+        // tag 輸入框的游標已到頭時，它會帶 fromTagInput 轉過來
+        if ((options.fromTagInput != true && isFromTagInput(event)) || elInputValue.value != '') {
           break
         }
         // 要在 await 之前呼叫：await 之後事件已經處理完，preventDefault 沒有作用

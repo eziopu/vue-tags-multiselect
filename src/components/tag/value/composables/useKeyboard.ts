@@ -1,6 +1,4 @@
 import { ref, nextTick, inject, watch } from "vue";
-import { TAG_INPUT_KEYDOWN_AUTO_UNLOCK } from "../../../../timeouts";
-import useSafeTimeout from "../../../../composables/useSafeTimeout";
 import isImeKeydown from "../../../../utils/isImeKeydown";
 
 import {
@@ -28,23 +26,15 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
 
   const nextKeydownWillUseAppKeydown = ref(false);
 
-  // In order to tag, if the Keydown event is passed during input editing, execute the app's Keydown again.
-  const keydownHorizontalLock = dep.keydownHorizontalLock;
-
   // ============== COMPUTED ==============
 
   const editByInput = dep.editByInput;
 
   // ============== WATCH ==============
 
-  const { safeTimeout } = useSafeTimeout();
-
   watch(editByInput, async () => {
     await nextTick();
     nextKeydownWillUseAppKeydown.value = isInputSelectionLimit();
-    safeTimeout(() => {
-      keydownHorizontalLock.value = false;
-    }, TAG_INPUT_KEYDOWN_AUTO_UNLOCK);
   });
 
   watch(inputValue, (newValue) => {
@@ -66,17 +56,35 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
     publicLog("tag keyup", context, type);
   };
 
-  // keyup 看不出輸入法狀態（macOS 確認選字的 keyup 已不在組字中），所以記下對應的 keydown
-  let isLastKeydownIme = false;
+  /**
+   * 在這個輸入框按下、還沒放開的鍵，與按下當時的狀態。keyup 只處理這裡按下的鍵：
+   * 從主輸入框按 ← 進入編輯時，焦點在放開前就移過來，那次的 keyup 不能當成在這裡按的。
+   * 依鍵記錄（不只記最後一個）：打字快時按鍵會重疊（按下 Enter 時前一個字還沒放開）
+   */
+  const pressedKeys = new Map<string, { isIme: boolean; isOptionChosen: boolean }>();
+
   const handleKeydown = (event: KeyboardEvent): void => {
-    isLastKeydownIme = isImeKeydown(event);
+    pressedKeys.set(event.key, {
+      // keyup 看不出輸入法狀態（macOS 確認選字的 keyup 已不在組字中），所以記下對應的 keydown
+      isIme: isImeKeydown(event),
+      // 有 option 被鍵盤選到：這次 Enter 由主元件選取該 option（主元件的 keydown 之後會清掉選取），這裡不再確認
+      isOptionChosen: appKeydown.verticalIndex != -1,
+    });
+  };
+
+  const handleBlur = (): void => {
+    pressedKeys.clear();
   };
 
   // using Keyup is to ensure that the input copy and other functions are executed first.
   const handleKeyup = async (event: KeyboardEvent) => {
+    const pressed = pressedKeys.get(event.key);
+    pressedKeys.delete(event.key);
+    if (pressed == undefined) {
+      return;
+    }
     // 輸入法組字中或確認選字的按鍵：交給輸入法，不刪 tag、不確認編輯
-    if (isLastKeydownIme || event.isComposing) {
-      isLastKeydownIme = false;
+    if (pressed.isIme || event.isComposing) {
       return;
     }
 
@@ -112,6 +120,9 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
       case "Enter":
         log(`get ${event.key}`);
         event.preventDefault();
+        if (pressed.isOptionChosen) {
+          return;
+        }
         await nextTick();
         handleEnter();
         break;
@@ -120,10 +131,6 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
         log(`get ${event.key}`);
         event.preventDefault();
         await nextTick();
-        if (keydownHorizontalLock.value == true) {
-          keydownHorizontalLock.value = false;
-          return;
-        }
         if (getElInputSelectionStart() == 0) {
           handleKeydownVerticalBoundary(event);
         }
@@ -134,10 +141,6 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
         log(`get ${event.key}`);
         event.preventDefault();
         await nextTick();
-        if (keydownHorizontalLock.value == true) {
-          keydownHorizontalLock.value = false;
-          return;
-        }
         if (getElInputSelectionStart() == inputValue.value.length) {
           handleKeydownVerticalBoundary(event);
         }
@@ -150,10 +153,6 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
 
   /** 確認編輯中的值：空值刪除 tag、重複時閃爍提示、對到既有 option 時改選該 option，其餘寫回 tag 並回到主輸入框 */
   const handleEnter = (): void => {
-    // enterLock 為 false 代表有 option 被鍵盤選到，Enter 交給主元件處理
-    if (appKeydown.enterLock == false) {
-      return;
-    }
     if (inputValue.value == "") {
       log(`value is empty, delete tag`);
       deleteTag("keyup Enter");
@@ -205,6 +204,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   return {
     handleKeydown,
     handleKeyup,
+    handleBlur,
     nextKeydownWillUseAppKeydown,
   };
 }

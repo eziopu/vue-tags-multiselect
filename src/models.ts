@@ -38,12 +38,8 @@ export function getPlaceholdersModel(item: Partial<PlaceholdersModel> = {}): Pla
 
 export function getKeydownModel(item: Partial<KeydownModel> = {}): KeydownModel {
   return {
-    enterLock: item.enterLock || false,
     verticalIndex: defaultNumber(item.verticalIndex),
-    verticalLock: item.verticalLock || false,
     horizontalIndex: defaultNumber(item.horizontalIndex),
-    horizontalLock: item.horizontalLock || false,
-    backspaceLock: item.backspaceLock || false,
   }
 }
 

@@ -23,9 +23,6 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
 
   const inputValue = dep.inputValue;
 
-  // In order to tag, if the Keydown event is passed during input editing, execute the app's Keydown again.
-  const keydownHorizontalLock = ref(false);
-
   // ============== INJECT ================
 
   const appProps = inject(appPropsKey)!;
@@ -64,7 +61,6 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
       return;
     }
     if (props.tag.custom == true) {
-      keydownHorizontalLock.value = true;
       inputValue.value = props.tag.value ?? '';
       await nextTick();
       safeTimeout(() => {
@@ -106,7 +102,6 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     elTagValueContent,
     editByInput,
     editMyself,
-    keydownHorizontalLock,
 
     handleClick,
   };

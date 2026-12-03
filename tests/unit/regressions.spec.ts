@@ -268,13 +268,13 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
 
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-  /** 點第 index 個 tag 的值進入編輯，焦點放進它的輸入框（等鍵盤鎖解開，Enter 才會交給 tag 處理） */
+  /** 點第 index 個 tag 的值進入編輯，焦點放進它的輸入框；之後馬上按鍵，不等任何計時器 */
   const openEdit = async (index: number) => {
     await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[index].trigger('click')
     await sleep(50)
     const input = ms.wrapper.findAll<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')[index]
     input.element.focus()
-    await sleep(150)
+    await flushPromises()
     return input
   }
 
@@ -295,6 +295,7 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
     expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '18' }])
     expect(modelEmits()).toBe(emitsBefore)
 
+    await input.trigger('keydown', { key: 'Enter' })
     await input.trigger('keyup', { key: 'Enter' })
     await flushPromises()
     expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '200', custom: true }])
@@ -358,6 +359,7 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
     const input = await openEdit(1)
 
     await input.setValue('20')
+    await input.trigger('keydown', { key: 'Enter' })
     await input.trigger('keyup', { key: 'Enter' })
     await flushPromises()
 
@@ -384,6 +386,97 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
       { key: 'age', operator: '=', value: '25', custom: true },
       { key: 'age', operator: '=', value: '30', custom: true },
     ])
+  })
+})
+
+describe('就地編輯時的按鍵：依事件來源判斷，不靠計時鎖', () => {
+  const SLOT = `
+    <v-tag-dropdown value="age" custom>
+      <v-tag-option title>Age</v-tag-option>
+      <v-tag-option value="18">18</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  const press = (el: Element, type: 'keydown' | 'keyup', key: string) =>
+    el.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true }))
+  const editingInput = () => ms.wrapper.find<HTMLInputElement>('.v-tag.editing .v-tag__value--input')
+  const editingText = () => ms.wrapper.find('.v-tag.editing').text().replace(/\s+/g, ' ').trim()
+
+  const TWO_TAGS = {
+    model: [
+      { key: 'age', operator: '=', value: '20' },
+      { key: 'age', operator: '=', value: '30' },
+    ],
+  }
+
+  /** 點第 index 個 tag 的值進入編輯，等焦點進到輸入框後馬上回傳（不等其他計時器） */
+  const openEdit = async (index: number) => {
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[index].trigger('click')
+    await sleep(50)
+    const input = editingInput()
+    input.element.focus()
+    await flushPromises()
+    return input
+  }
+
+  it('進入編輯後馬上按 Backspace：只交給輸入框，不退回、不刪 tag', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, TWO_TAGS)
+    await ms.focus()
+    const input = await openEdit(1)
+
+    press(input.element, 'keydown', 'Backspace')
+    press(input.element, 'keyup', 'Backspace')
+    await sleep(150)
+
+    expect(ms.tags()).toEqual(['Age 20', 'Age 30'])
+    expect(editingText()).toContain('30')
+    expect(ms.lastModel()).toBeUndefined()
+  })
+
+  it('從主輸入框按 ← 進入編輯：按久一點才放開，也不會再切到前一個 tag', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, TWO_TAGS)
+    await ms.focus()
+
+    press(ms.input.element, 'keydown', 'ArrowLeft')
+    await sleep(300)
+    const input = editingInput()
+    expect(document.activeElement).toBe(input.element)
+    input.element.setSelectionRange(0, 0)
+    press(input.element, 'keyup', 'ArrowLeft')
+    await sleep(300)
+
+    expect(editingText()).toContain('30')
+  })
+
+  it('輸入框游標在最前面時按 ←：移到前一個 tag', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, TWO_TAGS)
+    await ms.focus()
+    const input = await openEdit(1)
+
+    input.element.setSelectionRange(0, 0)
+    press(input.element, 'keydown', 'ArrowLeft')
+    press(input.element, 'keyup', 'ArrowLeft')
+    await sleep(300)
+
+    expect(editingText()).toContain('20')
+  })
+
+  it('編輯時用 ↓ 選到 option 再按 Enter：選取該 option，不再寫回輸入框的值', async () => {
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'age', operator: '=', value: '20' }] })
+    await ms.focus()
+    const input = await openEdit(0)
+
+    await input.setValue('25')
+    press(input.element, 'keydown', 'ArrowDown')
+    await flushPromises()
+    press(input.element, 'keydown', 'Enter')
+    press(input.element, 'keyup', 'Enter')
+    await sleep(150)
+
+    expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '18' }])
   })
 })
 
@@ -438,6 +531,7 @@ describe('conjunction AND：用過的 key 就算選完', () => {
     input.element.focus()
     await new Promise((resolve) => setTimeout(resolve, 150))
     await input.setValue('20')
+    await input.trigger('keydown', { key: 'Enter' })
     await input.trigger('keyup', { key: 'Enter' })
     await flushPromises()
 
@@ -843,6 +937,7 @@ describe('src 審查：option 註冊表與子元件不直接改狀態（中優�
     input.element.focus()
     await new Promise((resolve) => setTimeout(resolve, 150))
     await input.setValue('eren')
+    await input.trigger('keydown', { key: 'Enter' })
     await input.trigger('keyup', { key: 'Enter' })
     await flushPromises()
 

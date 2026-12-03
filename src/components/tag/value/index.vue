@@ -42,7 +42,7 @@
       @keydown="handleKeydown"
       @keyup="handleKeyup"
       @focus="elInputFocus"
-      @blur="elInputBlur"
+      @blur="handleBlur(); elInputBlur()"
     />
   </div>
 </template>
@@ -67,8 +67,8 @@ const props = defineProps({
 
 const { deleteTag } = useDelete(props)
 const { elInput, inputValue, inputWidth, isInputValueRepeat, nextWillDelete, valueRepeatFlashing, isDuplicateValue, commitInput, elInputFocus, elInputBlur, blur } = useInput(props, { deleteTag })
-const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByInput, editMyself, keydownHorizontalLock, handleClick } = useValue(props, { elInput, inputValue })
-const { handleKeydown, handleKeyup } = useKeyboard(props, { elInput, inputValue, nextWillDelete, keydownHorizontalLock, editByInput, deleteTag, valueRepeatFlashing, isDuplicateValue, commitInput })
+const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByInput, editMyself, handleClick } = useValue(props, { elInput, inputValue })
+const { handleKeydown, handleKeyup, handleBlur } = useKeyboard(props, { elInput, inputValue, nextWillDelete, editByInput, deleteTag, valueRepeatFlashing, isDuplicateValue, commitInput })
 
 // option 的 HTML；displayValue 或沒有 option HTML（使用者輸入的值）時為 null，改顯示純文字的 value
 const valueHtml = computed(() => {
