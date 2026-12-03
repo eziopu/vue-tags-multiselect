@@ -20,6 +20,7 @@ import {
   dropdownClassListKey,
   dropdownGetTitleInnerHTMLKey,
   dropdownOperatorsKey,
+  dropdownContentVersionKey,
 } from "../../../injectionKeys";
 
 import { defaultDropdownProps } from "../models";
@@ -58,13 +59,16 @@ export default function useSetTag(
   });
 
   // option 的內容（slot 渲染出的 HTML）：掛載後才有；之後內容改變（例如切換語系）也會重算，
-  // 搜尋、註冊名稱與新 tag 的 HTML 都讀它。已經建立的 tag 保留建立當時的 HTML
-  const contentVersion = useDomVersion(
-    elOption,
-    { childList: true, subtree: true, characterData: true, attributes: true },
-    // 只有 option 自己的屬性變了（hover、hidden 等 class）不影響內容
-    (mutations) => mutations.some((mutation) => mutation.type !== "attributes" || mutation.target !== elOption.value)
-  );
+  // 搜尋、註冊名稱與新 tag 的 HTML 都讀它。已經建立的 tag 保留建立當時的 HTML。
+  // 變動由所屬 dropdown 的 observer 計數（大量 option 時不必各掛一個）；不在 dropdown 裡才自己觀察
+  const contentVersion =
+    inject(dropdownContentVersionKey, null) ??
+    useDomVersion(
+      elOption,
+      { childList: true, subtree: true, characterData: true, attributes: true },
+      // 只有 option 自己的屬性變了（hover、hidden 等 class）不影響內容
+      (mutations) => mutations.some((mutation) => mutation.type !== "attributes" || mutation.target !== elOption.value)
+    );
   const innerHTML = computed(() => {
     void contentVersion.value;
     if (elOption.value == null) {

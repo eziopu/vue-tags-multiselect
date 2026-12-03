@@ -38,8 +38,8 @@ const emit = defineEmits<{ click: [event?: Event] }>()
 const { elOption, innerHTML, isDisabled, handleClick, selectOption, currentOperator } = useSetTag(props, emit)
 const { isCanSearch, isSearchable } = useSearch(props, { innerHTML })
 const optionId = useUniqueId('v-tag-option')
-const { isSelected, isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator, elOption })
-const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, isHidden, isSelected, isSearchable })
+const { isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator, elOption })
+const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, isHidden, isSearchable })
 </script>
 
 <style scoped lang="scss">

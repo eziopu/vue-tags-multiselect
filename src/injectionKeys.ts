@@ -86,6 +86,8 @@ export const dropdownIsDownKey: InjectionKey<Ref<boolean>> = Symbol('dropdownIsD
 export const dropdownDisplayAllKey: InjectionKey<Ref<boolean>> = Symbol('dropdownDisplayAll')
 export const dropdownGetTitleInnerHTMLKey: InjectionKey<Ref<string | null>> = Symbol('dropdownGetTitleInnerHTML')
 export const dropdownClassListKey: InjectionKey<Ref<string[]>> = Symbol('dropdownClassList')
+// dropdown 裡的內容（option 的 slot 內容）每變動一次加 1；option 的 innerHTML 讀它，不必每個 option 各掛一個 MutationObserver
+export const dropdownContentVersionKey: InjectionKey<Readonly<Ref<number>>> = Symbol('dropdownContentVersion')
 export const dropdownIsAnyOptionBeSearchedKey: InjectionKey<Ref<boolean>> = Symbol('dropdownIsAnyOptionBeSearched')
 export const dropdownOptionStatusKey: InjectionKey<OptionStatusMap> = Symbol('dropdownOptionStatus')
 export const dropdownOperatorsKey: InjectionKey<Ref<OperatorOption[]>> = Symbol('dropdownOperators')

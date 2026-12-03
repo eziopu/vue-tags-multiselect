@@ -117,37 +117,9 @@
               </VTagOption>
             </VTagDropdown>
 
-            <VTagDropdown
-              v-for="(dropdown, key) in processedOptions"
-              class="data-dropdown"
-              :key="`data_${key}_${dropdown.value}`"
-              :disabled="dropdown.disabled"
-              :divided="dropdown.divided"
-              :displayAll="dropdown.displayAll"
-              :hidden="dropdown.hidden"
-              :custom="dropdown.custom"
-              :value="dropdown.value"
-              :operators="dropdown.operators"
-              :class="dropdown.class"
-            >
-              <VTagOption
-                v-for="(option, value_key) in dropdown.values"
-                class="data-option"
-                :key="`data_${value_key}_${option.value}`"
-                :title="option.title"
-                :displayValue="option.displayValue"
-                :disabled="option.disabled"
-                :divided="option.divided"
-                :selected="option.selected"
-                :value="option.value"
-                :class="option.class"
-              >
-                <div v-if="option.element != null" v-html="option.element"></div>
-                <div v-else>{{ option.value }}</div>
-              </VTagOption>
-            </VTagDropdown>
+            <DataDropdowns :dropdowns="processedOptions" />
 
-            <slot></slot>
+            <SlotHost :host="defaultSlotHost" />
           </div>
         </Transition>
 
@@ -194,6 +166,9 @@ import PartialLoading from './components/partial/loading.vue'
 import PartialClose from './components/partial/close.vue'
 import VTagDropdown from './components/slots/v-dropdown.vue'
 import VTagOption from './components/slots/v-option.vue'
+import DataDropdowns from './components/data-dropdowns.vue'
+import SlotHost from './components/slot-host'
+import useSlotHost from './composables/useSlotHost'
 
 // composables
 import { computed } from 'vue'
@@ -251,6 +226,8 @@ const { log, log2, log3 } = useLog(props)
 const { dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isPassTagInputBlur, appIsLock, appIsFinish } = usePreprocessedData(props)
 
 const { processedOptions } = useProcessOptions(props, { log })
+// default slot（使用端的 dropdown）由 SlotHost 渲染：主元件因自己的狀態重繪時不重跑它
+const defaultSlotHost = useSlotHost()
 
 const { tags, stashTag, isEditMode, editTagId, tagsGroupByKey, tagsGroupByTitle, updateTag, deleteTags, setStashTag, setTagToTags, isDuplicateTag } = useTag(emit, { log, log2, log3 })
 

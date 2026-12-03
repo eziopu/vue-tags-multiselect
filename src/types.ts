@@ -103,7 +103,6 @@ export interface OptionStatusEntry {
   displayValue: boolean
   isTitle: boolean
   isHidden: boolean
-  isSelected: boolean
   isBeSearched: boolean
 }
 

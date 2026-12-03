@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
+import { reactive } from 'vue'
+import { flushPromises } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 const COUNTRY = `
@@ -131,5 +133,78 @@ describe('選完標題後搜尋值', () => {
     expect(ms.input.element.value).toBe('')
     expect(ms.isHidden('Taiwan')).toBe(false)
     expect(ms.isHidden('Japan')).toBe(false)
+  })
+})
+
+// dropdown／option 改由 SlotHost 渲染（主元件或 dropdown 因自己的狀態重繪時不重跑 slot）後，
+// 使用端的資料改變時仍要更新
+describe('使用端的資料改變時，選項跟著更新', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const LIST = `
+    <v-tag-dropdown v-for="d in state.list" :key="d.key" :value="d.key">
+      <v-tag-option title>{{ d.title }}</v-tag-option>
+      <v-tag-option v-for="o in d.values" :key="o" :value="o">{{ d.title }} {{ o }}</v-tag-option>
+    </v-tag-dropdown>
+  `
+
+  it('dropdown 在 v-for 裡、option 引用外層變數：整個換掉清單', async () => {
+    const state = reactive({ list: [{ key: 'a', title: 'A', values: ['1'] }] })
+    // OR：同一個 key 可以再選
+    ms = mountMultiselect(LIST, { conjunction: 'OR' }, { state })
+    await ms.focus()
+    await ms.clickOption('A')
+    await ms.clickOption('A 1')
+
+    state.list = [
+      { key: 'a', title: 'A', values: ['1', '2'] },
+      { key: 'b', title: 'B', values: ['9'] },
+    ]
+    await flushPromises()
+    await ms.focus()
+
+    await ms.clickOption('A')
+    expect(ms.isHidden('A 2')).toBe(false)
+    await ms.clickOption('A 2')
+    await ms.clickOption('B')
+    await ms.clickOption('B 9')
+    expect(ms.tags()).toEqual(['A A 1 A 2', 'B B 9'])
+  })
+
+  it('原地 push 新的值', async () => {
+    const state = reactive({ list: [{ key: 'a', title: 'A', values: ['1'] }] })
+    ms = mountMultiselect(LIST, {}, { state })
+    await ms.focus()
+
+    state.list[0].values.push('2')
+    await flushPromises()
+    await ms.clickOption('A')
+    await ms.clickOption('A 2')
+    expect(ms.tags()).toEqual(['A A 2'])
+  })
+
+  it('原地改標題文字：選單與新的 tag 用新文字', async () => {
+    const state = reactive({ list: [{ key: 'a', title: 'A', values: ['1'] }] })
+    ms = mountMultiselect(LIST, {}, { state })
+    await ms.focus()
+
+    state.list[0].title = 'Alpha'
+    await flushPromises()
+    await ms.clickOption('Alpha')
+    await ms.clickOption('Alpha 1')
+    expect(ms.tags()).toEqual(['Alpha Alpha 1'])
+  })
+
+  it('data mode：換掉 options', async () => {
+    const props = reactive({ options: { a: ['1'] } as Record<string, string[]> })
+    ms = mountMultiselect('', props)
+    await ms.focus()
+    props.options = { a: ['1', '2'], b: ['x'] }
+    await flushPromises()
+
+    // 簡寫沒有標題 option，值直接列出
+    await ms.clickOption('x')
+    expect(ms.lastModel()).toEqual([{ key: 'b', operator: '=', value: 'x' }])
   })
 })

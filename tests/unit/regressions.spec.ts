@@ -732,7 +732,9 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
     `, { merge: false })
     await flushPromises()
 
-    expect(ms.tags()).toEqual(['Country Taiwan'])
+    // 顯示哪一個 option 的內容不保證（同 value 的 option 互相覆蓋），只確認只有一個
+    expect(ms.tags()).toHaveLength(1)
+    expect(ms.lastModel()).toEqual([{ key: 'country', operator: '=', value: 'tw' }])
   })
 
   it('編輯 tag 時 pushTag() 給它自己原本的值：不算重複', async () => {

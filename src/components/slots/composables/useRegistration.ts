@@ -76,7 +76,6 @@ export default function useRegistration(props: Readonly<VOptionPropsType>, dep: 
       displayValue: props.displayValue,
       isTitle: props.title,
       isHidden: false,
-      isSelected: false,
       isBeSearched: false,
     };
     ownedName.value = name;
@@ -93,7 +92,6 @@ export default function useRegistration(props: Readonly<VOptionPropsType>, dep: 
     }
     status.displayValue = props.displayValue;
     status.isHidden = dep.isHidden.value;
-    status.isSelected = dep.isSelected.value;
     status.isBeSearched = dep.isSearchable.value;
   });
 

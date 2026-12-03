@@ -13,6 +13,7 @@ import clearHTML from "../../../utils/clearHTML";
 import useDomVersion from "../../../composables/useDomVersion";
 import normalizeOperators from "../../../utils/operators";
 import createDict from "../../../utils/createDict";
+import { DEFAULT_OPERATOR } from "../../../models";
 
 import type { OptionStatusMap, VDropdownPropsType } from "../../../types";
 
@@ -30,6 +31,7 @@ const CLASS_BLACKLIST = new Set([
 ]);
 
 import {
+  appTagsKey,
   appStashTagKey,
   appEditTagIdKey,
   appIsDuplicateTagByKeyKey,
@@ -42,6 +44,7 @@ import {
   dropdownDisplayAllKey,
   dropdownGetTitleInnerHTMLKey,
   dropdownClassListKey,
+  dropdownContentVersionKey,
   dropdownIsAnyOptionBeSearchedKey,
   dropdownOptionStatusKey,
   dropdownOperatorsKey,
@@ -69,18 +72,25 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // 有多個運算子時，同一個值可以搭配不同運算子重複使用，跟 custom 一樣不會「選完」
   const isOpenEnded = computed(() => props.custom == true || operators.value.length > 1);
 
-  // 標題 HTML 與使用者綁的 class 從 DOM 讀；掛載後改變（切換語系、綁定的 class）由 domVersion 觸發重算。
+  // 標題 HTML、option 的內容與使用者綁的 class 從 DOM 讀；掛載後改變（切換語系、綁定的 class）靠這兩個計數觸發重算。
   // 不改成等 option 註冊：`selected` option 在自己的 onMounted 就選取，那時標題 option 可能還沒註冊
-  const domVersion = useDomVersion(elDropdown, {
-    attributes: true,
-    attributeFilter: ["class"],
-    childList: true,
-    subtree: true,
-    characterData: true,
-  });
+  // 內容：整個 dropdown 一個 observer，option 共用（provide 給 option）。dropdown 與 option 元素自己的屬性
+  // （hover、hidden、selecting 等 class、aria-*）是元件狀態不是內容，不算，否則滑鼠移動就讓所有 option 重讀 innerHTML
+  const contentVersion = useDomVersion(
+    elDropdown,
+    { attributes: true, childList: true, subtree: true, characterData: true },
+    (mutations) =>
+      mutations.some((mutation) => {
+        if (mutation.type !== "attributes") return true;
+        const target = mutation.target as Element;
+        return target !== elDropdown.value && !target.classList.contains("v-option");
+      })
+  );
+  // dropdown 自己的 class（使用者綁的 class 會帶到新 tag 上）
+  const classVersion = useDomVersion(elDropdown, { attributes: true, attributeFilter: ["class"] });
 
   const getTitleInnerHTML = computed(() => {
-    void domVersion.value;
+    void contentVersion.value;
     if (elDropdown.value == null) {
       return null;
     }
@@ -155,7 +165,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // 使用者加在 dropdown 上的 class（新 tag 會帶上）。內容沒變就沿用舊陣列，
   // 避免 DOM 每次變動（option 的 hover 等）都讓依賴它的 watchEffect 重跑
   const classList = computed<string[]>((oldValue) => {
-    void domVersion.value;
+    void classVersion.value;
     if (elDropdown.value == null) return [];
     const list = [...elDropdown.value.classList].filter((x) => !CLASS_BLACKLIST.has(x));
     return oldValue != undefined && oldValue.join(" ") === list.join(" ") ? oldValue : list;
@@ -177,25 +187,38 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
   const appConjunction = inject(appConjunctionKey)!;
 
-  const optionStatusDerived = computed(() => {
-    let allSelected = true;
-    let allHidden = true;
-    let anySearched = false;
-    for (const status of Object.values(optionStatus)) {
-      if (!status.isTitle) {
-        if (!status.isSelected) allSelected = false;
-      }
-      if (!status.isHidden) allHidden = false;
-      if (status.isBeSearched) anySearched = true;
-    }
-    return { allSelected, allHidden, anySearched };
+  // 已註冊的值 option（不含標題）的內容。只讀內容欄位，選取／隱藏／搜尋狀態改變時不重算
+  const valueOptions = computed(() =>
+    Object.values(optionStatus)
+      .filter((option) => !option.isTitle)
+      .map((option) => ({ value: option.value, valueElm: option.valueElm, displayValue: option.displayValue }))
+  );
+
+  const appTags = inject(appTagsKey)!;
+
+  // 依 tag 判斷（與 option 的 isSelected 同一個條件），不讀各 option 寫回的狀態：
+  // 每個 option 的 isHidden 都會讀 isDown，若它依賴 option 逐一寫回的狀態，大量 option 時會變成 O(N²)
+  const isAllOptionSelected = computed(() => {
+    const operator =
+      appStashTag.key == props.value && appStashTag.operator != null
+        ? appStashTag.operator
+        : operators.value[0].value;
+    const selected = new Set(
+      appTags
+        .filter((tag) => tag.key == props.value && (tag.operator ?? DEFAULT_OPERATOR) == operator)
+        .map((tag) => tag.value)
+    );
+    return valueOptions.value.every((option) => selected.has(option.value));
   });
 
-  const isAllOptionSelected = computed(() => optionStatusDerived.value.allSelected);
+  // 以下兩個只有 dropdown 自己（與標題 option）讀，分開算，互不觸發
+  const isAllOptionIsHidden = computed(() =>
+    Object.values(optionStatus).every((option) => option.isHidden)
+  );
 
-  const isAllOptionIsHidden = computed(() => optionStatusDerived.value.allHidden);
-
-  const isAnyOptionBeSearched = computed(() => optionStatusDerived.value.anySearched);
+  const isAnyOptionBeSearched = computed(() =>
+    Object.values(optionStatus).some((option) => option.isBeSearched)
+  );
 
   const isDown = computed(() => {
     // AND 模式下 key 只能用一次，custom／多運算子的 dropdown 也一樣，要先於 isOpenEnded 判斷
@@ -241,14 +264,22 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     { immediate: true }
   );
 
+  // 分兩個 effect：選取狀態每選一個值都會變；內容（值、HTML、運算子）只有 option 增減或內容改變才變。
+  // 內容沒變就不換掉 status.values／options，主元件依內容重算的東西（v-model 補套用、tag HTML 同步）才不會每選一個值就全部重算
+  const ownStatus = () => (props.value ? appDropdownStatus[props.value] : undefined);
+
   watchEffect(() => {
-    const status = props.value ? appDropdownStatus[props.value] : undefined;
+    const status = ownStatus();
     if (status == undefined) return;
     status.isAllOptionSelected = isAllOptionSelected.value;
     status.isHidden = isHidden.value;
     status.isDown = isDown.value;
-    // optionStatus 的 key 是「value_innerHTML」註冊名稱，這裡要的是 option 本身的 value
-    const options = Object.values(optionStatus).filter((option) => !option.isTitle);
+  });
+
+  watchEffect(() => {
+    const status = ownStatus();
+    if (status == undefined) return;
+    const options = valueOptions.value;
     status.values = options.map((option) => option.value);
     status.titleElm = getTitleInnerHTML.value;
     status.classList = classList.value;
@@ -274,6 +305,8 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   provide(dropdownGetTitleInnerHTMLKey, getTitleInnerHTML);
 
   provide(dropdownClassListKey, classList);
+
+  provide(dropdownContentVersionKey, contentVersion);
 
   provide(dropdownIsAnyOptionBeSearchedKey, isAnyOptionBeSearched);
 
