@@ -8,6 +8,7 @@ export default {
 import DemoTemplate from './demo-template.vue'
 import ShowCode from './show-codes/main.vue'
 import { GET_EVENTS_DETAIL } from '@models/attributes/detail.js'
+import { EVENTS_RETURN_VALUES } from '@models/attributes/default.js'
 import { ref, onMounted, reactive } from 'vue'
 
 const results = {
@@ -54,7 +55,7 @@ const attributes = reactive({
       >
         <ul v-if="key == 'status'">
           <li
-            v-for="(value, key) in ['selecting', 'finish', 'select-down']"
+            v-for="(value, key) in EVENTS_RETURN_VALUES.status"
             :key="key"
             style="margin-bottom: 6px"
           >

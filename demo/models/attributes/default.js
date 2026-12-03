@@ -38,11 +38,11 @@ export const EVENTS = {
   focus: '() => void',
   blur: '() => void',
   clear: '() => void',
-  status: '() => void',
-  inputValue: '(String) => String',
-  visibleChange: '(Boolean) => Boolean',
-  removeTag: '(Object) => Object',
-  selectingTag: '(Object) => Object'
+  status: '(statuses: string[]) => void',
+  inputValue: '(text: string) => void',
+  visibleChange: '(visible: boolean) => void',
+  removeTag: '(tag: TagToken) => void',
+  selectingTag: '(tag: SelectingTag | {}) => void'
 }
 
 export const EVENTS_RETURN_VALUES = {

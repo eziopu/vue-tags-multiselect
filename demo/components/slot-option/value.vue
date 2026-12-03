@@ -39,7 +39,7 @@ const framework = inject('framework')
 
       <div>
         <div>
-          result is tag array
+          v-model output:
           <br />
           <pre><code>[{ key: "country", operator: "=", value: "mare" }, ...]</code></pre>
         </div>

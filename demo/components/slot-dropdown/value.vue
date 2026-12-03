@@ -21,7 +21,7 @@ import ALineCode from './tools/a-line-code.vue'
       </div>
 
       <div>
-        result is tag array
+        v-model output:
         <br />
         <pre><code>[{ key: "country", operator: "=", value: ... }, ...]</code></pre>
       </div>

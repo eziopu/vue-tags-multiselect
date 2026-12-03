@@ -8,8 +8,10 @@ export function toBoolean (input) {
   return input == "false" ? false : true;
 }
 
-export function toUpperCaseFirstLetter(str = '') {
-  return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+/** 屬性名稱轉成段落標題：tagPosition／tag-position → Tag position */
+export function toHeading(str = '') {
+  const words = str.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/-/g, ' ').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 export function toKebabCase(str = '') {

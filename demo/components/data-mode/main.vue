@@ -74,13 +74,13 @@ const i18n = 'ui.page.dataMode'
       :datas="options4"
     >
       <template #depiction>
-        <p>class `v-red` style like custom-style demo page</p>
+        <p>class: <code class="tag">v-red</code>, styled like on the Custom Style page</p>
       </template>
     </DemoTemplate>
 
     <DemoTemplate label="demo5: [object(operators: [strings]), object]" :datas="options5">
       <template #depiction>
-        <p>operators: like <code class="tag">&lt;v-tag-dropdown :operators&gt;</code>, see Slot Dropdown page</p>
+        <p>operators: same as <code class="tag">&lt;v-tag-dropdown :operators&gt;</code> (see the Slot Dropdown page)</p>
       </template>
     </DemoTemplate>
 

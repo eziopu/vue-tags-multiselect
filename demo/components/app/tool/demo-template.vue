@@ -40,7 +40,7 @@ const demoOptionSetting = {
   </div>
 
   <div v-else :id="`app-${props.label}`" class="demo">
-    <ToolTitle>{{ $toUpperCaseFirstLetter($toCamelCase(props.label)) }}</ToolTitle>
+    <ToolTitle>{{ $toHeading(props.label) }}</ToolTitle>
 
     <div class="depiction">
       <p>

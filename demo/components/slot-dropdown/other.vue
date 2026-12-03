@@ -32,7 +32,7 @@ const attributes = reactive({
           </div>
         </div>
         <div class="attribute">
-          <h3>DisplayAll</h3>
+          <h3>Display all</h3>
           <div class="flex-between">
             <div class="depiction">
               {{ $t(`attributes.dropdown.display-all`) }}

@@ -1,67 +1,67 @@
 {
   "_comment": "zh-Hant Chinese (T)",
   "package": {
-    "main": "這是個複雜的多選器",
+    "main": "Vue 3 的複雜多層選擇器。",
     "description": {
-      "1": "此套件由兩層結構組成，類似dropdown包著dropdown",
-      "2": "會複製option的html內容作為tag的顯示依據",
-      "3": "*也可以使用純資料方式生成選項",
-      "4": "最後會輸出一個包含key與values的object"
+      "1": "先選類別再選值：每個 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 是一個 key，裡面的 option 是它的值（中間可以多一步選運算子）",
+      "2": "選取後 option 的 HTML 會原樣複製到 tag 上，tag 可以顯示圖示、徽章或有格式的文字",
+      "3": "*也可以用資料（<code class='tag'>options</code> prop）產生選項",
+      "4": "v-model 是依選取順序排列的 tag 陣列，每個 tag 為 <code class='tag'>{'{'} key, operator, value {'}'}</code>"
     },
     "setup": {
-      "global": "在 main.js 中，你可以將它掛載為全域的 Vue 元件",
-      "component": "在特定的元件中(例如：Component.vue)"
+      "global": "在 main.js 註冊成全域元件",
+      "component": "在單一元件中使用（例如 Component.vue）"
     }
   },
   "attributes": {
     "app": {
       "v-model": "綁定值：依選取順序排列的 tag 陣列，每個 tag 為 {'{'} key, operator, value {'}'}",
-      "disabled": "是否禁用",
-      "loading": "是否在讀取中",
-      "debugLog": "是否在瀏覽器的開發者工具內顯示console.log",
+      "disabled": "是否停用元件",
+      "loading": "是否載入中",
+      "debugLog": "是否在瀏覽器的 console 印出除錯訊息（含警告）",
       "groupByKey": "v-model 改用 1.x 的 {'{'} key: values[] {'}'} 格式輸出",
-      "groupByKey__notice": "此格式無法得知 tag 的順序",
-      "dropdownLoading": "下拉式選單是否在讀取中",
-      "search": "是否可使用輸入框搜尋 option（比對 value 與畫面上的文字）；選完標題後也可搜尋該 dropdown 的值",
-      "create": "是否可使用輸入框建立 tag",
-      "create__notice": "當 create 與 search 皆為 false 時, 輸入框將無法輸入文字",
-      "clearable": "是否啟用清空按鈕",
-      "merge": "合併相同 key 值的 tag",
-      "keyboard": "是否啟用keyboard操作",
-      "keyboard__detail": "套件獲得焦點(focus)後, 可使用以下按鍵操作, 左右可編輯tag",
-      "transition": "是否啟用css動畫效果",
-      "tagPosition": "tags 擺放位置, 預設值放於input左側, 可改放置上方或是下方",
-      "tagPosition__notice": "無論上下方並不影響 <code class='tag'>keyboard</code> 的操作",
-      "conjunction": "選項顯示模式",
+      "groupByKey__notice": "此格式無法得知 tag 的順序，也會遺失運算子",
+      "dropdownLoading": "下拉選單是否載入中",
+      "search": "是否可用輸入框搜尋 option（比對 value 與畫面上的文字）；選完標題後也可搜尋該 dropdown 的值",
+      "create": "是否可用輸入框建立 tag（按 Enter）",
+      "create__notice": "create 與 search 都為 false 時，輸入框不能輸入文字",
+      "clearable": "是否顯示清除鈕",
+      "merge": "把 key（與運算子）相同的 tag 合併成一個",
+      "keyboard": "是否啟用鍵盤操作",
+      "keyboard__detail": "元件取得焦點後可用以下按鍵操作；左右鍵可選取 tag 來編輯",
+      "transition": "是否啟用 CSS 動畫",
+      "tagPosition": "tag 的位置：預設在輸入框左側，也可以放在上方或下方",
+      "tagPosition__notice": "放在上方或下方都不影響 <code class='tag'>keyboard</code> 的操作",
+      "conjunction": "選項顯示模式：用過的 key 能不能再選",
       "conjunction__parameters": {
-        "null": "- : 當有完成的tag, 'OR'模式的按鈕會至頂顯示(預設值)",
-        "OR": "OR: 總是顯示還可以選擇的option",
-        "AND": "AND: 只顯示未選擇過的dropdown(篩選條件為key值)"
+        "null": "- : 用過的 key 會隱藏；完成 tag 後，下拉選單最上方會出現「OR」選項，點了才能再選同一個 key（預設值）",
+        "OR": "OR：用過的 key 一律可以再選",
+        "AND": "AND：用過的 key 不能再選（該 dropdown 會隱藏）"
       },
-      "deleteIcon": "刪除tag的按鈕顯示模式",
-      "deleteIcon__notice": "編輯模式時鍵盤的delete按鈕依舊能刪除",
+      "deleteIcon": "tag 刪除鈕的顯示方式",
+      "deleteIcon__notice": "不論哪種模式，都能用 Backspace 刪除 tag（keyboard 開啟時）",
       "deleteIcon__parameters": {
-        "always": "always: 總是顯示(預設值)",
-        "edit": "edit: 只在編輯模式顯示",
-        "none": "none: 總是不顯示 *只能使用鍵盤的刪除鍵"
+        "always": "always：一律顯示（預設值）",
+        "edit": "edit：只在編輯中的 tag 上顯示",
+        "none": "none：一律不顯示 *只能用鍵盤刪除"
       },
-      "placeholder": "提示文字, 請選以下一種來使用",
+      "placeholder": "提示文字，以下兩種擇一使用",
       "placeholder__details": {
-        "placeholder": "類型為string，如同'輸入框'的placeholder",
-        "placeholders": "類型為object，放置各種不同情境的placeholder",
-        "remark": "placeholder的優先權會大於placeholders"
+        "placeholder": "字串，同原生輸入框的 placeholder",
+        "placeholders": "物件，依情境分別設定文字",
+        "remark": "兩者都設定時以 placeholder 為準"
       },
-      "placeholders__detail": "個別情境的文字",
+      "placeholders__detail": "各情境的文字",
       "placeholders": {
-        "initial": "初始預設文字, 僅在無tag時啟用",
-        "loading": "讀取中的文字",
-        "loading__notice": "僅在參數 <code class='tag'>loading</code> 為 true 時啟用",
-        "selectDown": "選項皆已選完，但仍可建立標籤時的文字",
-        "selectDown__notice": "僅在參數 <code class='tag'>create</code> 為 true 時啟用",
-        "finish": "所有選項皆已完成時的文字",
-        "finish__notice": "僅在參數 <code class='tag'>create</code> 為 false 時啟用",
-        "tagValueRepeat": "更新tag 檢測到value重複時啟用",
-        "tagValueRepeat__notice": "聚焦tag元件後僅會閃爍兩次後消失"
+        "initial": "沒有任何 tag 時顯示",
+        "loading": "載入中顯示",
+        "loading__notice": "僅在參數 <code class='tag'>loading</code> 為 true 時使用",
+        "selectDown": "選項都選完、但仍可從輸入框建立 tag 時顯示",
+        "selectDown__notice": "僅在參數 <code class='tag'>create</code> 為 true 時使用",
+        "finish": "選項都選完、不能再新增 tag 時顯示",
+        "finish__notice": "僅在參數 <code class='tag'>create</code> 為 false 時使用",
+        "tagValueRepeat": "編輯 tag 的值與其他 tag 重複時顯示",
+        "tagValueRepeat__notice": "會在編輯中的 tag 閃爍兩次後消失"
       },
       "ariaLabels": "螢幕閱讀器用的文字（畫面上不顯示）",
       "ariaLabels__detail": "輸入框是 combobox、下拉選單是 listbox：用上下鍵選到的選項會被唸出，焦點一直留在輸入框。Tab 只會停在輸入框；刪除 tag 用 Backspace，或用左右鍵選到 tag 後按 Backspace",
@@ -73,112 +73,116 @@
       }
     },
     "slots": {
-      "v-tag-dropdown": "下拉選單的容器, 請使用 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 元件",
-      "v-tag-option": "下拉選單的內容, 請使用 <code class='tag'>&lt;v-tag-option&gt;</code> 元件",
-      "loading": "讀取中的模板",
-      "loading__notice": "僅在參數<code class='tag'>loading</code> 為 true 時運作",
-      "dropdown-loading": "下拉式選單讀取中的模板",
-      "dropdown-loading__notice": "只針對dropdown區塊的loading模板",
-      "tag-conjunction": "tag合併後value之間的連接符號",
-      "tag-conjunction__notice": "僅在參數 <code class='tag'>merge</code> 為 true 時運作",
+      "v-tag-dropdown": "一個下拉選單（一組選項），它的 value 就是 tag 的 key。請使用 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 元件",
+      "v-tag-option": "下拉選單中的選項：標題或值。請使用 <code class='tag'>&lt;v-tag-option&gt;</code> 元件",
+      "loading": "載入中顯示的內容",
+      "loading__notice": "僅在參數 <code class='tag'>loading</code> 為 true 時使用",
+      "dropdown-loading": "下拉選單載入中顯示的內容",
+      "dropdown-loading__notice": "顯示在下拉選單內；沒有提供時改用 loading slot 的內容",
+      "tag-conjunction": "合併後，tag 各個值之間的連接符號",
+      "tag-conjunction__notice": "僅在參數 <code class='tag'>merge</code> 為 true 時使用",
       "tag-value": "自訂 tag 值的顯示，會收到 <code class='tag'>{'{'} tag {'}'}</code>（和 v-model 的一筆相同：key、operator、value、custom）",
       "tag-value__notice": "slot 對某個 tag 沒有渲染任何東西時，顯示預設內容",
       "tag-value__plain": "value 一律以純文字顯示（可能來自使用者輸入或 v-model）；要顯示 HTML 請寫在 option 的內容，或用這個 slot",
-      "option-undo": "下拉選單中返回的模板",
-      "option-undo__notice": "僅在選擇了 <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> 後顯示；一次退一步（已選運算子時先退回選運算子），同 Backspace",
-      "option-OR-conjunction": "下拉選單中更改成OR模式的模板",
-      "option-OR-conjunction__notice": "僅在參數 <code class='tag'>conjunction</code> 為 'null' 時顯示"
+      "option-undo": "下拉選單中「返回」選項的內容",
+      "option-undo__notice": "選了 <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> 後才顯示；一次退一步（已選運算子時先退回選運算子），同 Backspace",
+      "option-OR-conjunction": "下拉選單中「OR」選項的內容",
+      "option-OR-conjunction__notice": "僅在參數 <code class='tag'>conjunction</code> 為 null 時顯示"
     },
     "events": {
-      "focus": "當套件獲得焦點時觸發",
-      "blur": "當套件失去焦點時觸發",
-      "status": "取得當前操作的狀態",
+      "focus": "元件取得焦點時觸發",
+      "blur": "元件失去焦點時觸發",
+      "status": "狀態改變時觸發，值為目前所有狀態的陣列",
       "status__parameter_extended_description": {
-        "selecting": "@:attributes.events.selectingTag",
-        "finish": "選項皆完成且 <code class='tag'>create</code> 為 false",
-        "select-down": "選項皆完成但 <code class='tag'>create</code> 為 true"
+        "selecting": "下拉選單開啟中",
+        "disabled": "參數 <code class='tag'>disabled</code> 為 true",
+        "loading": "參數 <code class='tag'>loading</code> 為 true",
+        "searching": "輸入框有文字，且 <code class='tag'>search</code> 為 true",
+        "editing": "正在編輯 tag",
+        "finish": "選項都選完，且 <code class='tag'>create</code> 為 false",
+        "select-down": "選項都選完，但 <code class='tag'>create</code> 為 true"
       },
-      "clear": "使用者點擊清空按鈕時觸發",
-      "inputValue": "取得當前 input 的值",
-      "visibleChange": "下拉選單出現/隱藏時觸發",
+      "clear": "使用者點擊清除鈕時觸發",
+      "inputValue": "輸入框內容每次改變時觸發，值為目前的文字",
+      "visibleChange": "下拉選單開啟或關閉時觸發，值為是否開啟",
       "removeTag": "使用者刪除 tag 時觸發（刪除鈕、Backspace、清空 tag 的值）；值是被移除的 tag，格式與 v-model 陣列的元素相同（{'{'} key, operator, value, custom? {'}'}）。清除鈕（改送 clear）、clearTags()、initialize() 與外部設 v-model 都不會觸發；要掌握每次變動請看 v-model",
-      "selectingTag": "取得當前選擇的tag(包括選擇中, 編輯中)"
+      "selectingTag": "選取中的 tag 改變時觸發（選了標題、運算子，或正在編輯 tag）；結束時送出 {'{'}{'}'}"
     },
     "exposes": {
-      "focus": "使套件的輸入框取得焦點",
-      "blur": "讓套件的輸入框失去焦點，並隱藏下拉式選單",
-      "clear": "清空輸入框",
-      "clearTags": "清空已選擇的tag",
-      "initialize": "重新初始化套件",
-      "pushTag": "強制賦予一個tag給套件",
+      "focus": "讓輸入框取得焦點",
+      "blur": "讓輸入框失去焦點，並關閉下拉選單",
+      "clear": "清空輸入框的文字",
+      "clearTags": "移除所有 tag",
+      "initialize": "重設元件：移除所有 tag、清空輸入框，並重新渲染選項",
+      "pushTag": "以程式新增 tag",
       "pushTag__details": {
-        "sub-description": "會依照你輸入的參數與套件情況, 創建全新的tag或是與當前的tag結合",
+        "sub-description": "依參數與元件目前的狀態，建立新的 tag，或完成選取中的 tag",
         "no-key": {
-          "description": "當參數(tag object)內容沒有key時 | 沒有輸入key",
-          "simple-description": "沒有key時",
-          "1": "若當前為選擇狀態中, 會匹配當前的 <code class='tag'>&lt;v-tag-dropdown&gt;</code> | 選擇狀態中",
-          "2": "其餘狀況, 會直接生成tag | 非選擇狀態中"
+          "description": "參數（tag 物件）沒有 key 時 | 沒有 key",
+          "simple-description": "沒有 key 時",
+          "1": "選取中時，成為目前 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 的值 | 選取中",
+          "2": "其他情況直接建立沒有 key 的 tag | 非選取中"
         },
         "has-key": {
-          "description": "當參數(tag object)內容有key時 | 有輸入key",
-          "simple-description": "有key時",
-          "1": "有相同的 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 的key, 會自動匹配並完成該tag, 無論是否在選擇狀態中 | 有一樣的key",
-          "2": "無相符合 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 的key, 會直接生成tag | 沒有一樣的key"
+          "description": "參數（tag 物件）有 key 時 | 有 key",
+          "simple-description": "有 key 時",
+          "1": "有 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 的 value 與 key 相同時，用它完成 tag，不論是否在選取中 | 有相同的 key",
+          "2": "沒有對應的 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 時，直接建立 tag | 沒有相同的 key"
         },
         "demo0": {
-          "description": "在 <code class='tag'>&lt;v-tag-option&gt;</code> 加入組件, 就必須使用此方式",
-          "notice": "為了輸入外部的值, <code class='tag'>&lt;v-tag-option&gt;</code> 的 value 請不要填寫",
-          "comment": "該範例使用以下套件"
+          "description": "在 <code class='tag'>&lt;v-tag-option&gt;</code> 裡放元件（選色器、日期選擇器等）時，要用這個方法送出它的值",
+          "notice": "這個 <code class='tag'>&lt;v-tag-option&gt;</code> 的 value 請留空，點它時才不會被選取",
+          "comment": "這個範例使用以下套件"
         },
         "demo1": {
-          "title": "任意把玩",
+          "title": "動手試試",
           "description": "送出按鈕會延遲",
-          "description-1": "秒後發送",
-          "sub-description": "按下按鈕後請立刻去操作",
+          "description-1": "秒後才送出",
+          "sub-description": "按下後馬上去操作元件，可以看到選取中時的結果",
           "fast": "快速套用情境"
         },
         "parameter": {
-          "key": "標籤的key值",
-          "value": "標籤的value值",
-          "valueElm": "value的顯示元件",
-          "titleElm": "title的顯示元件",
-          "classList": "自訂的class name",
-          "custom": "完成tag後, 是否允許任意修改標籤的value值",
-          "displayValue": "完成tag後, 是否改顯示標籤的value值",
+          "key": "tag 的 key",
+          "value": "tag 的值",
+          "valueElm": "值的顯示內容（HTML 字串）",
+          "titleElm": "標題的顯示內容（HTML 字串）",
+          "classList": "加到 tag 上的 class",
+          "custom": "完成後是否可以直接輸入改寫 tag 的值",
+          "displayValue": "顯示原始的 value，而不是 HTML",
           "operator": "標籤的運算子；沒給時使用該 dropdown 的第一個運算子"
         }
       }
     },
     "dropdown": {
-      "value": "標籤的key值；同一個元件裡不要重複（重複時只有第一個用於 v-model，debugLog 會警告）",
-      "class": "HTML元件的class, 會直接套用至最後完成的標籤上",
-      "display-all": "是否顯示裡面所有的option(title option與option全部顯示)",
-      "hidden": "是否隱藏",
-      "custom": "是否允許任意修改標籤的value值",
-      "disabled": "是否禁用該dropdown內的所有的option",
-      "divided": "是否頂部有分隔線",
-      "values": "可選擇的options",
+      "value": "tag 的 key；同一個元件內不要重複（重複時只有第一個用於 v-model，debugLog 會警告）",
+      "class": "class 會套用到從這個 dropdown 建立的 tag 上",
+      "display-all": "是否同時顯示標題與所有值（不必先選標題）",
+      "hidden": "是否隱藏這個 dropdown",
+      "custom": "允許使用者自行輸入值（不限於選項），完成後也能直接輸入改寫 tag 的值",
+      "disabled": "是否停用這個 dropdown 的所有選項",
+      "divided": "是否在上方顯示分隔線",
+      "values": "選項（字串或物件）",
       "operators": "運算子清單（字串，或 {'{'} value, label {'}'}，label 可放 HTML）；沒設定時只有預設的「等於」，流程與一般 dropdown 相同"
     },
     "option": {
-      "value": "標籤的value值",
+      "value": "tag 的值",
       "value__notice": "非必填",
       "value__notices": {
-        "0": "有填寫: 點擊後賦予dropdown值(values)",
-        "1": "沒有填寫: 則不賦予點擊事件與不賦予dropdown值(values)",
-        "2": "若沒有填寫的情況又要賦予dropdown值，請使用 <code class='tag'>pushTag</code> method"
+        "0": "有填寫：點擊後成為 tag 的值",
+        "1": "沒有填寫：不能點選，也不會加入任何值",
+        "2": "沒有填寫又要加入值時（例如 option 裡放了元件），請用 <code class='tag'>pushTag</code> 方法"
       },
-      "title": "dropdown的起始點, 其餘的option將不會顯示",
+      "title": "dropdown 的標題（代表 key）：選取標題前，其他選項不會顯示",
       "title__notices": {
-        "1": "除非dropdown的參數 <code class='tag'>display-all</code> 為true 或是該dropdown沒有title option的存在, 其餘的option才會顯示",
-        "2": "dropdown內可以沒有任何的title option"
+        "1": "只有 dropdown 的 <code class='tag'>display-all</code> 為 true、或沒有標題時，其他選項才會直接顯示",
+        "2": "dropdown 可以沒有標題"
       },
       "class": "@:attributes.dropdown.class",
-      "no_title": "沒有title option的dropdown, 無論dropdown的參數 <code class='tag'>display-all</code> 是否為true, 皆會顯示",
-      "display-value": "標籤的value值是否要顯示value而不是html渲染的樣式",
-      "disabled": "是否禁用",
-      "divided": "是否底部有分隔線",
-      "selected": "是否為預設",
+      "no_title": "沒有標題的 dropdown 一律顯示所有選項，不論 <code class='tag'>display-all</code> 的值",
+      "display-value": "tag 上顯示原始的 value，而不是 option 的 HTML",
+      "disabled": "是否停用這個選項",
+      "divided": "是否在下方顯示分隔線",
+      "selected": "是否自動選取這個選項",
       "selected__notice": "只在 option 掛載時套用一次（initialize() 會重新渲染選項，所以那時會再套用）；之後才改成 true、或清掉 tag，都不會再選取。產生的 tag 還是可以被刪除；v-model 有值時不生效（以 v-model 為準，同原生 <select v-model>）",
       "element": "顯示的內容，以 HTML 渲染（不要放使用者輸入或未經處理的 API 資料）*若沒有則以純文字顯示 value"
     }
@@ -196,11 +200,11 @@
       "example": "範例",
       "defaultIs__key": "預設值為 {key}",
       "Attribute": "屬性",
-      "Description": "描述",
+      "Description": "說明",
       "Type": "類型",
       "AcceptedValues": "可接受值",
       "Default": "預設值 | 預設",
-      "FunctionName": "函數名稱",
+      "FunctionName": "函式名稱",
       "Name": "名稱",
       "Output": "輸出",
       "Required": "必填",
@@ -215,77 +219,78 @@
     "page": {
       "intro": {
         "wellcome": "歡迎來到說明與範例頁",
-        "pages": "這裡有更多參數與範例頁",
-        "frameworks": "可切換不同的CSS框架",
-        "languages": "目前有兩種語言(en/zh)",
-        "colorTheme": "還有明亮與深色模式!"
+        "pages": "這裡可以切換到其他參數與範例頁",
+        "frameworks": "可切換不同的 CSS 框架",
+        "languages": "目前有兩種語言（English／繁體中文）",
+        "colorTheme": "也有淺色與深色模式！"
       },
-      "basic": "最佛系用法, 不用插槽(slot), 不給參數, 就只是單純的標籤條",
-      "addOption": "讓它像個下拉式選單, 加入  <code class='tag'>&lt;v-tag-dropdown&gt;</code> (slots) 與  <code class='tag'>&lt;v-tag-option&gt;</code> (slots)",
+      "basic": "最簡單的用法：不用 slot、不設參數，就是單純的 tag 輸入框",
+      "addOption": "加入 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 與 <code class='tag'>&lt;v-tag-option&gt;</code>（slot），讓它變成下拉選單",
       "addOption__details": {
-        "1": "<code class='tag'>&lt;v-tag-dropdown&gt;</code> : 標籤的key值",
-        "2": "<code class='tag'>&lt;v-tag-option&gt;</code> : 標籤的value值, 必須在  <code class='tag'>&lt;v-tag-dropdown&gt;</code> 內",
-        "3": "如果  <code class='tag'>&lt;v-tag-option&gt;</code> 設定為title, 其他的option則會隱藏, 直到點擊title為止"
+        "1": "<code class='tag'>&lt;v-tag-dropdown&gt;</code>：tag 的 key",
+        "2": "<code class='tag'>&lt;v-tag-option&gt;</code>：tag 的值，必須放在 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 內",
+        "3": "<code class='tag'>&lt;v-tag-option&gt;</code> 設為 title 時，其他選項會先隱藏，選了標題才顯示"
       },
       "sentence": {
-        "The_attributes_changes_in_this_demo_will_only_affect_the_first_dropdown": "此demo的參數變動只會改變第一個 dropdown",
-        "Some_attributes_will_change_the_second_dropdown": "部分參數改變第二個 dropdown",
-        "The_attributes_changes_in_this_demo_will_only_affect_the_first_option(title)": "此demo的參數變動只會改變第一個 option(title)",
-        "The_attributes_changes_in_this_demo_will_only_affect_the_second_option": "此demo的參數變動只會改變第二個 option",
-        "Some_attributes_will_change_the_second_option": "部分參數改變第二個 option",
+        "The_attributes_changes_in_this_demo_will_only_affect_the_first_dropdown": "這個範例的設定會改變第一個 dropdown",
+        "Some_attributes_will_change_the_second_dropdown": "標示「改變第二個 dropdown」的設定則改變第二個",
+        "The_attributes_changes_in_this_demo_will_only_affect_the_first_option(title)": "這個範例的設定只會改變第一個 option（標題）",
+        "The_attributes_changes_in_this_demo_will_only_affect_the_second_option": "這個範例的設定只會改變第二個 option",
+        "Some_attributes_will_change_the_second_option": "部分設定也會改變第二個 option",
         "notice": {
-          "click_the_tag_to_edit_mode": "點擊 tag value 的區域, 讓它變成編輯模式",
-          "change_the_second": "改變第二個"
+          "click_the_tag_to_edit_mode": "點擊 tag 的值即可編輯",
+          "change_the_second": "改變第二個 dropdown",
+          "option_selected": "替 option 設定 selected（initialize() 會再套用一次）"
         }
       },
       "customStyle": {
         "hidden": {
-          "title": "簡易的隱藏方式",
+          "title": "只在下拉選單或 tag 中隱藏",
           "mains": {
-            "1": "提供一個簡易的方式在 <code class='tag'>&lt;v-tag-option&gt;</code> 內隱藏的class name",
-            "2": "由於會複製option的html內容，也可以自行加入自定義的樣式"
+            "1": "在 <code class='tag'>&lt;v-tag-option&gt;</code> 內的元素加上以下 class，就能只在其中一處隱藏",
+            "2": "因為 option 的 HTML 會複製到 tag 上，也可以加入自己的樣式"
           },
-          "v-hidden-in-dropdown": "僅在dropdown內隱藏",
-          "v-hidden-in-tag": "僅在成為tag後隱藏"
+          "v-hidden-in-dropdown": "只在下拉選單中隱藏",
+          "v-hidden-in-tag": "只在 tag 中隱藏"
         },
         "html-tree": {
-          "title": "元件 class 名稱 tree view",
+          "title": "元件的 class 結構",
           "mains": {
-            "1": "若要自行修改樣式請依照以下主要結構的classList",
-            "2": "*若要修改 v-tag 的間距(css: gap) 請至下一個說明",
-            "3": "*雙斜線( // )後面的為 當下操作情境或是參數設定而自動添加的"
+            "1": "要自訂樣式時，請參考以下結構的 class 名稱",
+            "2": "*要修改 tag 之間的間距（CSS gap），請看下一段",
+            "3": "*雙斜線（ // ）後面的 class 會依目前的操作狀態或參數自動加上"
           }
         },
         "v-tag-dropdown__class": {
           "title": "&lt;v-tag-dropdown&gt; class",
           "mains": {
-            "1": "在 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 定義的class name 會套用在 v-tag 上"
+            "1": "設定在 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 的 class 會套用到它的 tag 上"
           }
         },
         "v-tag-spacing": {
           "title": "&lt;v-tag&gt; 間距",
           "mains": {
-            "1": "由於排版問題, 在 div.v-tags-multiselect__main 內的 v-tag 並非使用css gap方式排版",
-            "2": "請使用css :root 方式覆蓋以下範例的預設值(3px)"
+            "1": "因為排版的關係，div.v-tags-multiselect__main 內的 tag 不是用 CSS gap 排間距",
+            "2": "請在 :root 覆寫預設值（3px），如下方範例"
           }
         }
       },
       "dataMode": {
         "mains": {
-          "1": "此方式並不與 slot <code class='tag'>&lt;v-tag-dropdown&gt;</code> 與 slot <code class='tag'>&lt;v-tag-option&gt;</code> 方式衝突，兩者可共用",
-          "2": "可使用最基本的 object 輸入key values 即可 *demo1",
-          "3": "也可以使用 object array *demo3&4 詳細設定參數，values 也是如此",
+          "1": "資料寫法可以和 slot 寫法（<code class='tag'>&lt;v-tag-dropdown&gt;</code>、<code class='tag'>&lt;v-tag-option&gt;</code>）同時使用",
+          "2": "最簡單的寫法是「key 對應值陣列」的物件 *demo1",
+          "3": "也可以傳入物件陣列來設定所有參數，values 裡也可以放物件 *demo3、demo4",
           "4": "只有 <code class='tag'>element</code> 會以 HTML 渲染（可放圖示、粗體等）；字串簡寫與 <code class='tag'>value</code> 是資料，一律以純文字顯示，裡面的標籤不會被執行 *demo6。<code class='tag'>element</code> 會原樣當 HTML，不要放使用者輸入或未經處理的 API 資料"
         },
         "demo6": "Māre 用 <code class='tag'>element</code> 顯示粗體；<code class='tag'>'&lt;b&gt;Eldia&lt;/b&gt;'</code> 是字串，照字面顯示（v-model 的值也是這個字串）",
         "parameters": {
           "first": {
-            "title": "第一層 object 參數",
-            "main": "與 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 相似，就是多了一個必填的`values`"
+            "title": "dropdown 物件（第一層）",
+            "main": "與 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 相同，另外多一個必填的 <code class='tag'>values</code>"
           },
           "second": {
-            "title": "第二層 object 參數",
-            "main": "與 <code class='tag'>&lt;v-tag-option&gt;</code> 相似，就是多了一個 <code class='tag'>element</code>：以 HTML 渲染的顯示內容（沒有時以純文字顯示 value）"
+            "title": "option 物件（第二層）",
+            "main": "與 <code class='tag'>&lt;v-tag-option&gt;</code> 相同，另外多一個 <code class='tag'>element</code>：以 HTML 渲染的顯示內容（沒有時以純文字顯示 value）"
           }
         }
       },
@@ -355,7 +360,7 @@
         "Levi Ackerman": "里維·阿卡曼"
       },
       "remark": {
-        "Free!": "自由!",
+        "Free!": "自由！",
         "Good at acting": "影帝",
         "Sit down": "你坐啊！"
       }

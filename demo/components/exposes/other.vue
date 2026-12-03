@@ -73,7 +73,7 @@ const i18n = "attributes.exposes";
           </div>
         </div>
         <div class="attribute flex-between" style="margin-top: 2rem;">
-          <p>add option selected</p>
+          <p>{{ $t(`ui.page.sentence.notice.option_selected`) }}</p>
           <button type="button" 
             class="small ui button btn btn-sm"
             :class="{

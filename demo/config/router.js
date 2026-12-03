@@ -22,7 +22,7 @@ const routes = [
   { path: '/exposes', name: 'Exposes', component: Exposes },
   { path: '/events', name: 'Events', component: Events },
   { path: '/play', name: 'Play', component: Play },
-  { path: '/data-mode', name: 'DataMode', component: DataMode },
+  { path: '/data-mode', name: 'Data Mode', component: DataMode },
   { path: '/custom-style', name: 'Custom Style', component: CustomStyle },
 ]
 
