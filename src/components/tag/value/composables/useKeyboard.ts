@@ -1,6 +1,7 @@
 import { ref, nextTick, inject, watch } from "vue";
 import { TAG_INPUT_KEYDOWN_AUTO_UNLOCK } from "../../../../timeouts";
 import useSafeTimeout from "../../../../composables/useSafeTimeout";
+import isImeKeydown from "../../../../utils/isImeKeydown";
 
 import {
   appPropsKey,
@@ -67,8 +68,20 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
     publicLog("tag keyup", context, type);
   };
 
+  // keyup 看不出輸入法狀態（macOS 確認選字的 keyup 已不在組字中），所以記下對應的 keydown
+  let isLastKeydownIme = false;
+  const handleKeydown = (event: KeyboardEvent): void => {
+    isLastKeydownIme = isImeKeydown(event);
+  };
+
   // using Keyup is to ensure that the input copy and other functions are executed first.
   const handleKeyup = async (event: KeyboardEvent) => {
+    // 輸入法組字中或確認選字的按鍵：交給輸入法，不刪 tag、不確認編輯
+    if (isLastKeydownIme || event.isComposing) {
+      isLastKeydownIme = false;
+      return;
+    }
+
     if (appProps.keyboard == false) {
       if (event.key == "Backspace" || event.key == "Enter") {
         log(
@@ -191,6 +204,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   };
 
   return {
+    handleKeydown,
     handleKeyup,
     nextKeydownWillUseAppKeydown,
   };

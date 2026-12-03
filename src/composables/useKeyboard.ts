@@ -1,6 +1,7 @@
 import { ref, shallowRef, computed, nextTick, watch, provide } from 'vue'
 import { APP_KEYDOWN_LOCK_BY_TAG_INPUT_FOCUS } from '../timeouts'
 import useSafeTimeout from './useSafeTimeout'
+import isImeKeydown from '../utils/isImeKeydown'
 import { appHandleKeydownKey, appKeyboardActiveOptionKey } from '../injectionKeys'
 import { DEFAULT_OPERATOR } from '../models'
 import type { AppProps } from '../types'
@@ -149,6 +150,12 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
    */
   const handleKeydown = async (event: KeyboardEvent, options: { fromTagInput?: boolean } = {}): Promise<void> => {
     if (isFromOptionContent(event)) {
+      return
+    }
+
+    // 輸入法組字中的按鍵交給輸入法（macOS 的 Chrome 送真正的 key 並帶 isComposing；
+    // Safari 確認選字的 Enter 在組字結束後才送，keyCode 為 229）
+    if (isImeKeydown(event)) {
       return
     }
 

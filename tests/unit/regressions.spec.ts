@@ -859,3 +859,84 @@ describe('option 內嵌元件的按鍵交給元件自己處理', () => {
     wrapper.unmount()
   })
 })
+
+describe('輸入法組字中的按鍵交給輸入法', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="age" custom>
+      <v-tag-option title>Age</v-tag-option>
+    </v-tag-dropdown>
+  `
+
+  // macOS 的 Chrome：組字中送真正的 key 並帶 isComposing；Safari 確認選字的 Enter：isComposing 為 false、keyCode 229
+  const imeEvent = (type: string, key: string, kind: 'composing' | 'safari' = 'composing') => {
+    const event = new KeyboardEvent(type, { key, bubbles: true, cancelable: true, isComposing: kind == 'composing' })
+    if (kind == 'safari') Object.defineProperty(event, 'keyCode', { value: 229 })
+    return event
+  }
+
+  it('主輸入框空著、組字中按 Backspace：不刪 tag', async () => {
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'country', operator: '=', value: 'tw' }] })
+    await ms.focus()
+
+    ms.input.element.dispatchEvent(imeEvent('keydown', 'Backspace'))
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+
+  it('組字中按 Enter、Safari 確認選字的 Enter：不建立 tag', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.type('abc')
+
+    ms.input.element.dispatchEvent(imeEvent('keydown', 'Enter'))
+    await flushPromises()
+    ms.input.element.dispatchEvent(imeEvent('keydown', 'Enter', 'safari'))
+    await flushPromises()
+
+    expect(ms.tags()).toEqual([])
+    expect(ms.input.element.value).toBe('abc')
+  })
+
+  it('組字中按方向鍵：不切換 tag、不移動選單反白', async () => {
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'country', operator: '=', value: 'tw' }] })
+    await ms.focus()
+
+    ms.input.element.dispatchEvent(imeEvent('keydown', 'ArrowLeft'))
+    ms.input.element.dispatchEvent(imeEvent('keydown', 'ArrowDown'))
+    await flushPromises()
+
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(false)
+    expect(ms.input.attributes('aria-activedescendant')).toBeUndefined()
+  })
+
+  it('就地編輯 tag：組字中的 Backspace 不刪 tag、確認選字的 Enter 不結束編輯', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.type('18')
+    await ms.press('Enter')
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    input.element.focus()
+    await input.setValue('')
+
+    // 組字中 v-model 不更新，輸入框看起來是空的；macOS 確認選字後的 keyup 已不在組字中
+    for (const key of ['Backspace', 'Backspace', 'Enter']) {
+      input.element.dispatchEvent(imeEvent('keydown', key))
+      input.element.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }))
+      await flushPromises()
+    }
+
+    expect(ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag')).toHaveLength(1)
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(true)
+  })
+})
