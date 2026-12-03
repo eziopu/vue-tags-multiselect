@@ -13,6 +13,7 @@ import DemoTemplate from './tool/demo-template.vue'
 
 import Loadings from './loadings.vue'
 import Placeholders from './placeholders.vue'
+import AriaLabels from './aria-labels.vue'
 </script>
 
 <template>
@@ -60,5 +61,6 @@ import Placeholders from './placeholders.vue'
 
     <Placeholders></Placeholders>
     <Loadings></Loadings>
+    <AriaLabels></AriaLabels>
   </div>
 </template>

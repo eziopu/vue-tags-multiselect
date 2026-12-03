@@ -62,6 +62,14 @@
         "finish__notice": "僅在參數 <code class='tag'>create</code> 為 false 時啟用",
         "tagValueRepeat": "更新tag 檢測到value重複時啟用",
         "tagValueRepeat__notice": "聚焦tag元件後僅會閃爍兩次後消失"
+      },
+      "ariaLabels": "螢幕閱讀器用的文字（畫面上不顯示）",
+      "ariaLabels__detail": "輸入框是 combobox、下拉選單是 listbox：用上下鍵選到的選項會被唸出，焦點一直留在輸入框。Tab 只會停在輸入框；刪除 tag 用 Backspace，或用左右鍵選到 tag 後按 Backspace",
+      "ariaLabels__keys": {
+        "input": "輸入框的名稱（placeholder 會隨狀態改變、也可能是空的，不拿來當名稱）",
+        "listbox": "下拉選單的名稱",
+        "removeTag": "tag 的刪除鈕；後面會接上 tag 的文字，例如「Remove Country Taiwan」",
+        "clear": "清除鈕"
       }
     },
     "slots": {
@@ -73,6 +81,9 @@
       "dropdown-loading__notice": "只針對dropdown區塊的loading模板",
       "tag-conjunction": "tag合併後value之間的連接符號",
       "tag-conjunction__notice": "僅在參數 <code class='tag'>merge</code> 為 true 時運作",
+      "tag-value": "自訂 tag 值的顯示，會收到 <code class='tag'>{'{'} tag {'}'}</code>（和 v-model 的一筆相同：key、operator、value、custom）",
+      "tag-value__notice": "slot 對某個 tag 沒有渲染任何東西時，顯示預設內容",
+      "tag-value__plain": "value 一律以純文字顯示（可能來自使用者輸入或 v-model）；要顯示 HTML 請寫在 option 的內容，或用這個 slot",
       "option-undo": "下拉選單中返回的模板",
       "option-undo__notice": "僅在選擇了 <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> 後顯示",
       "option-OR-conjunction": "下拉選單中更改成OR模式的模板",

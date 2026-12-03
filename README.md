@@ -92,18 +92,51 @@ or
 </v-tags-multiselect>
 ```
 
+### Custom tag values (`tag-value` slot)
+
+Tag values are always rendered as plain text. To show HTML, put it in the option's content, or render the value yourself with the `tag-value` slot. The slot receives `{ tag }` (`{ key, operator, value, custom? }`, the same shape as a v-model item); when it renders nothing for a tag, the default content is shown.
+
+```html
+<v-tags-multiselect v-model="result">
+  <v-tag-dropdown value="color" custom>
+    <v-tag-option title>Color</v-tag-option>
+  </v-tag-dropdown>
+
+  <template #tag-value="{ tag }">
+    <span v-if="tag.key === 'color'" class="swatch" :style="{ background: tag.value }"></span>
+  </template>
+</v-tags-multiselect>
+```
+
+### Accessibility
+
+The input is a WAI-ARIA combobox and the dropdown a listbox: the option chosen with the arrow keys is announced while focus stays in the input. Only the input is in the Tab order; delete a tag with Backspace, or select it with the left/right arrow keys and press Backspace. Screen-reader texts can be changed with `aria-labels`:
+
+```html
+<v-tags-multiselect :aria-labels="{ input: 'Filter', listbox: 'Options', removeTag: 'Remove', clear: 'Clear' }" />
+```
+
 ### TypeScript Support
 
 ```ts
 import type {
-  TagModel,              // Single tag data structure
-  TagsGroupByKeyModel,   // Grouped tag structure (when merge is enabled)
-  PlaceholdersModel,     // Placeholder configuration
-  OptionsInput,          // Input format for the options prop
-  ProcessedDropdown,     // Processed dropdown structure
-  ProcessedOption,       // Processed option structure
-  DropdownStatusMap,     // Dropdown status map
-  OptionStatusMap,       // Option status map
-  VTagsMultiselectEmits, // Component event definitions
+  TagToken,                // One item of v-model: { key, operator, value, custom? }
+  ModelValue,              // v-model value (TagToken[], or { key: values[] } with groupByKey)
+  VTagsMultiselectProps,   // Props of <v-tags-multiselect>
+  OptionsInput,            // `options` prop (DropdownInputObject / OptionInputObject)
+  OperatorInput,           // `operators` of <v-tag-dropdown>
+  VTagsMultiselectEmits,   // Events (StatusValue, RemovedTag, SelectingTag)
+  VTagsMultiselectSlots,   // Slots
+  VTagsMultiselectExpose,  // Methods on the component ref
+  PushTagInput,            // Argument of pushTag()
 } from 'vue-tags-multiselect'
 ```
+
+## Upgrading from 1.x
+
+- `v-model` is an ordered array of `{ key, operator, value, custom? }`. Set `group-by-key` to keep the 1.x `{ key: values[] }` format (it cannot tell the order of the tags and loses operators).
+- Tag values are rendered as plain text, never as HTML (they may come from user input or v-model). Use the option's content or the `tag-value` slot for HTML.
+- `input-value` and `visible-change` send the plain value on every change.
+- The `status` value `delect-down` is renamed `select-down`.
+- Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
+- Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are `<button>`s with an accessible name.

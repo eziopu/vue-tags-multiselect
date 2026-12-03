@@ -62,6 +62,14 @@
         "finish__notice": "Only enabled when the <code class='tag'>create</code> attribute is false",
         "tagValueRepeat": "Displayed when a duplicate tag value is detected",
         "tagValueRepeat__notice": "Only flashes twice then disappears after focusing on the tag element"
+      },
+      "ariaLabels": "Text for screen readers (not shown on screen)",
+      "ariaLabels__detail": "The input is a combobox and the dropdown a listbox: the option chosen with the arrow keys is announced while focus stays in the input. Only the input is in the Tab order; delete a tag with Backspace, or select it with the left/right arrow keys and press Backspace",
+      "ariaLabels__keys": {
+        "input": "Name of the input (the placeholder changes with the state and can be empty, so it is not used as the name)",
+        "listbox": "Name of the dropdown",
+        "removeTag": "Delete button of a tag; the tag's text is appended, e.g. \"Remove Country Taiwan\"",
+        "clear": "Clear button"
       }
     },
     "slots": {
@@ -73,6 +81,9 @@
       "dropdown-loading__notice": "Only applies to the dropdown section's loading template",
       "tag-conjunction": "Conjunction symbol between merged tag values",
       "tag-conjunction__notice": "Only works when the <code class='tag'>merge</code> attribute is true",
+      "tag-value": "Custom display of a tag value. Receives <code class='tag'>{'{'} tag {'}'}</code> (the same shape as a v-model item: key, operator, value, custom)",
+      "tag-value__notice": "When the slot renders nothing for a tag, the default content is shown",
+      "tag-value__plain": "Values are always shown as plain text (they may come from user input or v-model); to show HTML, put it in the option's content or use this slot",
       "option-undo": "Undo option template in the dropdown",
       "option-undo__notice": "Only displayed after selecting a <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code>",
       "option-OR-conjunction": "OR conjunction option template in the dropdown",
