@@ -12,6 +12,7 @@ import {
 import clearHTML from "../../../utils/clearHTML";
 import useDomVersion from "../../../composables/useDomVersion";
 import normalizeOperators from "../../../utils/operators";
+import createDict from "../../../utils/createDict";
 
 import type { OptionStatusMap, VDropdownPropsType } from "../../../types";
 
@@ -49,7 +50,7 @@ import {
 export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // ============== DATA ================
 
-  const optionStatus: OptionStatusMap = reactive({});
+  const optionStatus: OptionStatusMap = reactive(createDict());
 
   // ============== REFS ================
 
@@ -253,7 +254,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     status.classList = classList.value;
     status.custom = props.custom;
     status.operators = operators.value;
-    status.options = Object.fromEntries(
+    status.options = createDict(
       options.map((option) => [option.value, { valueElm: option.valueElm, displayValue: option.displayValue }])
     );
   });

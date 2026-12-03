@@ -1,6 +1,7 @@
 import { watch } from 'vue'
 import type { TagModel } from '../types'
 import type { UseSyncTagHtmlDeps } from './types'
+import createDict from '../utils/createDict'
 
 /** 某個 dropdown 目前的顯示 HTML：標題、各 option（以 value 為 key）、各運算子的 label */
 interface DropdownHtml {
@@ -17,13 +18,13 @@ export default function useSyncTagHtml(dep: UseSyncTagHtmlDeps) {
   const { tags, stashTag, dropdownStatus } = dep
 
   const snapshot = (): Record<string, DropdownHtml> =>
-    Object.fromEntries(
+    createDict(
       Object.entries(dropdownStatus).map(([key, status]) => [
         key,
         {
           title: status.titleElm,
-          options: Object.fromEntries(Object.entries(status.options).map(([value, option]) => [value, option.valueElm])),
-          operators: Object.fromEntries(status.operators.map((operator) => [operator.value, operator.label])),
+          options: createDict(Object.entries(status.options).map(([value, option]) => [value, option.valueElm])),
+          operators: createDict(status.operators.map((operator) => [operator.value, operator.label])),
         },
       ])
     )

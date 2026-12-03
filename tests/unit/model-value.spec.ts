@@ -321,3 +321,52 @@ describe('從外部設定 v-model：選項之後才載入', () => {
     expect(ms.model).toEqual([{ key: 'name', operator: '=', value: 'eren' }])
   })
 })
+
+describe('key／value 與 Object 原型屬性同名', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('外部 v-model 的 key 是 constructor（沒有這個 dropdown）：先不顯示，不丟例外', async () => {
+    const errors: unknown[] = []
+    const model = [
+      { key: 'constructor', operator: '=', value: 'x' },
+      { key: 'country', operator: '=', value: 'tw' },
+    ]
+    ms = mountMultiselect(SLOT, {}, { model, errors })
+    await flushPromises()
+
+    expect(errors).toEqual([])
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+    expect(ms.model).toEqual(model)
+  })
+
+  it('外部 v-model 的 value 是 toString（沒有這個 option、沒開 custom）：先不顯示', async () => {
+    const errors: unknown[] = []
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'country', operator: '=', value: 'toString' }], errors })
+    await flushPromises()
+
+    expect(errors).toEqual([])
+    expect(ms.tags()).toEqual([])
+  })
+
+  it('dropdown 的 value 是 constructor、option 的 value 是 toString：可選取，groupByKey 照常輸出', async () => {
+    const errors: unknown[] = []
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="constructor">
+         <v-tag-option title>C</v-tag-option>
+         <v-tag-option value="toString">T</v-tag-option>
+       </v-tag-dropdown>`,
+      { groupByKey: true },
+      { errors }
+    )
+    await ms.focus()
+    expect(ms.isHidden('T')).toBe(true)
+    await ms.clickOption('C')
+    expect(ms.isHidden('T')).toBe(false)
+    await ms.clickOption('T')
+
+    expect(errors).toEqual([])
+    expect(ms.tags()).toEqual(['C T'])
+    expect(ms.model).toEqual({ constructor: ['toString'] })
+  })
+})

@@ -1,6 +1,7 @@
 import { computed, provide, readonly } from 'vue'
 import type { DropdownStatusMap, OperatorOption } from '../types'
 import type { UseSystemOptionDeps } from './types'
+import createDict from '../utils/createDict'
 import {
   appIsUndoOptionVisibleKey,
   appIsORConjunctionOptionVisibleKey,
@@ -88,7 +89,7 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
   const isStillOptionsCanSelected = (): boolean => {
     // const dropdownStatus = { country: { isDown: true, isAllOptionSelected: true }, country2: { isDown: false, isAllOptionSelected: false }, ... } (reactive)
     // const tagsGroupByKey = { "country": ["val1", "val2"], "country2": ["val1"] } (computed)
-    const tempTagsGroupByKey: Record<string, (string | null)[]> = { ...tagsGroupByKey.value }
+    const tempTagsGroupByKey: Record<string, (string | null)[]> = Object.assign(createDict(), tagsGroupByKey.value)
     Object.keys(dropdownStatus).forEach((key) => {
       if (
         dropdownStatus[key].isDown == true &&

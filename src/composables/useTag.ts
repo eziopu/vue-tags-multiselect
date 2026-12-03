@@ -1,6 +1,7 @@
 import { ref, reactive, provide, computed, watch, readonly } from 'vue'
 import type { TagModel, TagsGroupByKeyModel, AppEmit } from '../types'
 import type { UseTagDeps } from './types'
+import createDict from '../utils/createDict'
 import {
   DEFAULT_OPERATOR,
   getTagModel,
@@ -88,7 +89,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
         result[item.key!] = [item.value]
       }
       return result
-    }, {})
+    }, createDict())
   })
 
   // ============== METHODS ==============

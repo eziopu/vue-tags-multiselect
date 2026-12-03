@@ -5,12 +5,13 @@ import {
   appIsLockKey,
   appConsumePassTagInputBlurKey,
 } from '../injectionKeys'
+import createDict from '../utils/createDict'
 
 export default function usePreprocessedData(props: Readonly<AppProps>) {
   // ================= Dropdown status ====================
   // ============== DATA ================
 
-  const dropdownStatus: DropdownStatusMap = reactive({})
+  const dropdownStatus: DropdownStatusMap = reactive(createDict())
 
   // ============== PROVIDE ==============
 
