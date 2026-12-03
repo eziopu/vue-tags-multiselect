@@ -1,7 +1,8 @@
-import { computed, watch, onMounted, nextTick } from 'vue'
+import { computed, watch, onMounted, nextTick, provide } from 'vue'
 import type { AppEmit, AppProps, ModelValue, TagModel, TagToken } from '../types'
 import { DEFAULT_OPERATOR } from '../models'
 import toTagToken from '../utils/toTagToken'
+import { appHasModelValueKey } from '../injectionKeys'
 import type { UseModelValueDeps } from './types'
 
 /**
@@ -9,6 +10,7 @@ import type { UseModelValueDeps } from './types'
  * - 預設輸出 tag 陣列（TagToken[]），`groupByKey` 開啟時輸出 1.x 的 `{ key: values[] }`
  * - 外部設值時依 dropdown 的 option 組出與點選相同的 tag；對不到 option 時，
  *   dropdown 有開 custom 就收下（純文字），否則先不顯示並在 debugLog 警告
+ * - v-model 有值時 option 的 `selected` 不生效；v-model 為空（或沒綁）才由 `selected` 產生 tag 並 emit
  * - 外部設值不回寫父層（同原生 `<select v-model>`）：對不到的值仍留在父層。
  *   使用者改動 tag 之前，有新的 dropdown／option／運算子註冊時會再套用一次，
  *   選項從 API 載入也能補上；使用者一改動，就以畫面為準 emit
@@ -180,6 +182,11 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
       applyModelValue(pendingModelValue)
     }
   })
+
+  // option 掛載時讀它決定 selected 要不要產生 tag：v-model 有值就以 v-model 為準。
+  // 選項之後才載入（父層的值還在等 option）時也一樣，selected 不會蓋掉父層的值
+  const hasModelValue = computed(() => props.modelValue != null && toTokens(props.modelValue).length > 0)
+  provide(appHasModelValueKey, hasModelValue)
 
   // 子元件（dropdown／option）都掛載完才能比對 option；dropdown 把 option 資訊寫進
   // dropdownStatus 是 watchEffect，要等下一次 flush，所以先 nextTick。

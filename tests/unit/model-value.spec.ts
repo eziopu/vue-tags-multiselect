@@ -133,6 +133,75 @@ describe('從外部設定 v-model', () => {
   })
 })
 
+describe('v-model 有值時 option 的 selected 不生效', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('初始 v-model 與 selected 不同：顯示 v-model 的值，父層不被改寫', async () => {
+    const model = [{ key: 'country', operator: '=', value: 'jp' }]
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="country">
+         <v-tag-option title>Country</v-tag-option>
+         <v-tag-option value="tw" selected>Taiwan</v-tag-option>
+         <v-tag-option value="jp">Japan</v-tag-option>
+       </v-tag-dropdown>`,
+      {},
+      { model }
+    )
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country Japan'])
+    expect(ms.model).toEqual(model)
+    expect(ms.app.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('選項之後才載入（含 selected）：補上 v-model 的值，selected 不加 tag', async () => {
+    const state = reactive({ countries: [] as { value: string; selected: boolean }[] })
+    const model = [{ key: 'country', operator: '=', value: 'jp' }]
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="country">
+         <v-tag-option title>Country</v-tag-option>
+         <v-tag-option v-for="c in state.countries" :key="c.value" :value="c.value" :selected="c.selected">{{ c.value }}</v-tag-option>
+       </v-tag-dropdown>`,
+      {},
+      { model, state }
+    )
+    await flushPromises()
+
+    state.countries.push({ value: 'tw', selected: true }, { value: 'jp', selected: false })
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country jp'])
+    expect(ms.model).toEqual(model)
+    expect(ms.app.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  it('initialize() 清掉 tag 後重新掛載的 selected 仍會生效（demo 的用法）', async () => {
+    const state = reactive({ selected: false })
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="country">
+         <v-tag-option title :selected="state.selected">Country</v-tag-option>
+         <v-tag-option value="tw">Taiwan</v-tag-option>
+       </v-tag-dropdown>`,
+      {},
+      { model: [], state }
+    )
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    expect(ms.model).toHaveLength(1)
+
+    state.selected = true
+    await flushPromises()
+    ;(ms.app.vm as unknown as { initialize: () => void }).initialize()
+    await flushPromises()
+
+    expect(ms.tags()).toEqual([])
+    expect(ms.stash()).toBe('Country')
+    expect(ms.model).toEqual([])
+  })
+})
+
 describe('父層原地修改 v-model 陣列', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())

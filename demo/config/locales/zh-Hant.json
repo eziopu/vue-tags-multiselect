@@ -179,7 +179,7 @@
       "disabled": "是否禁用",
       "divided": "是否底部有分隔線",
       "selected": "是否為預設",
-      "selected__notice": "還是可以被刪除",
+      "selected__notice": "還是可以被刪除；v-model 有值時不生效（以 v-model 為準，同原生 <select v-model>）",
       "element": "顯示的HTML元素 *若沒有則顯示value"
     }
   },

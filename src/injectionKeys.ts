@@ -61,6 +61,10 @@ export const appRegisterOptionKey: InjectionKey<(handle: OptionHandle) => () => 
 /** 請指定的 option 選取（與使用者點選相同）；找不到回傳 false */
 export const appSelectOptionKey: InjectionKey<(key: string, value: string, operator?: string | null) => boolean> = Symbol('appSelectOption')
 
+// === useModelValue ===
+/** 父層 v-model 有值：option 的 selected 不生效（比照原生 `<select v-model>`，以 v-model 為準） */
+export const appHasModelValueKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appHasModelValue')
+
 // === useElInput ===
 export const appPlaceholdersKey: InjectionKey<Readonly<Ref<PlaceholdersModel>>> = Symbol('appPlaceholders')
 

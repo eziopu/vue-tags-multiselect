@@ -6,6 +6,7 @@ import {
   appStashTagKey,
   appConjunctionKey,
   appKeyboardActiveOptionKey,
+  appHasModelValueKey,
   dropdownPropsKey,
   dropdownIsDownKey,
   dropdownIsAnyOptionBeSearchedKey,
@@ -145,7 +146,13 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
 
   const log = inject(logKey)!;
   const log2 = inject(log2Key)!;
+  const appHasModelValue = inject(appHasModelValueKey, computed(() => false));
   onMounted(() => {
+    if (props.selected == true && appHasModelValue.value == true) {
+      log(`option(key:${dropdownProps.value}, value:${props.value})`);
+      log2(`props.selected is ignored because v-model has a value`);
+      return;
+    }
     if (props.selected == true) {
       log(`option(key:${dropdownProps.value}, value:${props.value})`);
       log2(`props.selected is true`);

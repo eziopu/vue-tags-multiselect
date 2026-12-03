@@ -179,7 +179,7 @@
       "disabled": "Whether to disable this option",
       "divided": "Whether to display a bottom divider",
       "selected": "Whether this option is selected by default",
-      "selected__notice": "Can still be deleted",
+      "selected__notice": "Can still be deleted. Ignored when v-model already has a value (v-model wins, like a native <select v-model>)",
       "element": "Displayed HTML element *If not present, the value will be displayed"
     }
   },
