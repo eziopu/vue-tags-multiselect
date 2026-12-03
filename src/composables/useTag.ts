@@ -107,25 +107,43 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     }
   }
 
-  const setTagToTags = (item: Partial<TagModel> = {}): void => {
+  /**
+   * 加入一個完成的 tag。所有建立 tag 的路徑（點選 option、Enter、pushTag()、v-model）都經過這裡，
+   * 重複（同 key、值、運算子）只在這裡擋，呼叫端不必各自檢查
+   * @returns 是否有加入；重複時為 false
+   */
+  const setTagToTags = (item: Partial<TagModel> = {}): boolean => {
     // 完成的 tag 一定要有運算子；null 只允許出現在暫存 tag
-    tags.push({ ...getTagModel({ ...item, operator: item.operator ?? DEFAULT_OPERATOR }), id: nextTagId++ })
+    const tag = getTagModel({ ...item, operator: item.operator ?? DEFAULT_OPERATOR })
+    if (isDuplicateTag(tag.key, tag.value, tag.operator)) {
+      log(`stashTag to tags`, `the tag already exists, not generated`, `warning`)
+      return false
+    }
+    tags.push({ ...tag, id: nextTagId++ })
     log(`stashTag to tags`, `success`)
+    return true
   }
 
   /**
    * @param id 要改的 tag；預設是編輯中的 tag。就地編輯在失焦時才寫回，那時編輯對象可能已換成別的 tag（左右鍵切換），所以要指定
    */
-  const updateTag = (item: Partial<TagModel> = {}, id: number = editTagId.value): void => {
+  const updateTag = (item: Partial<TagModel> = {}, id: number = editTagId.value): boolean => {
     if (id == -1) {
       log(`cannot update the tag, not in edit mode`, `error`)
-      return
+      return false
     }
 
     const tag = tags.find((tag) => tag.id === id)
     if (tag == undefined) {
       log(`cannot update the tag, tag is undefined`, `error`)
-      return
+      return false
+    }
+
+    // 改成和別的 tag 一樣（同 key、值、運算子）就不改；改成自己原本的值不算重複
+    const value = item.value || null
+    if (tags.some((other) => other.id !== tag.id && other.key == tag.key && other.value == value && other.operator == tag.operator)) {
+      log(`${tag.key} tag update`, `the tag already exists, not updated`, `warning`)
+      return false
     }
 
     const oldValue = tag.value
@@ -141,6 +159,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     log(`${tag.key} tag update`, `success`)
     log2(`old value : ${oldValue}`)
     log2(`new value : ${item.value}`)
+    return true
   }
 
   const deleteTags = (ids: number[] = []): void => {

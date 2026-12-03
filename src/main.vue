@@ -273,7 +273,7 @@ const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props
 
 useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 
-const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, tagsGroupByTitle, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, isDuplicateTag, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction })
+const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, tagsGroupByTitle, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction })
 
 const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardActiveOption })
 
@@ -281,7 +281,7 @@ const { isClearableVisible, clear } = useClearable(props, emit, { tags, tagsGrou
 
 const { selectOption, findTitleOption } = useOptionRegistry()
 
-const { pushTag } = useExposeSetTag(props, { appIsLock, dropdownStatus, isEditMode, stashTag, focusApp, updateTag, isDuplicateTag, setStashTag, setTagToTags, tagsGroupByKey, selectOption, findTitleOption, log, log3 })
+const { pushTag } = useExposeSetTag(props, { appIsLock, dropdownStatus, isEditMode, stashTag, focusApp, updateTag, isDuplicateTag, setStashTag, setTagToTags, selectOption, findTitleOption, log, log3 })
 
 const { elAppKeyForRerender, exposed } = useExpose({ init, isActive, elAppFocus, isActiveElementContainApp, elInputValue, tags, pushTag })
 defineExpose(exposed)

@@ -136,17 +136,9 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
       return
     }
 
-    const seen = new Set<string>()
     const resolved: Partial<TagModel>[] = []
     let isWaiting = false
     for (const token of toTokens(input)) {
-      const id = JSON.stringify([token.key, token.operator ?? DEFAULT_OPERATOR, token.value])
-      if (seen.has(id)) {
-        warn(`ignored duplicate tag "${token.value}" (key: ${token.key})`)
-        continue
-      }
-      seen.add(id)
-
       const tag = resolveToken(token)
       if (tag === WAITING) {
         isWaiting = true
@@ -157,10 +149,15 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
 
     dep.editTagId.value = -1
     tags.splice(0, tags.length)
-    resolved.forEach((tag) => dep.setTagToTags(tag))
+    // 重複由 setTagToTags 擋：要等運算子解析完才比得出來（沒給運算子 = dropdown 的第一個）
+    for (const tag of resolved) {
+      if (dep.setTagToTags(tag) == false) {
+        warn(`ignored duplicate tag "${tag.value}" (key: ${tag.key})`)
+      }
+    }
     pendingModelValue = isWaiting ? input : null
     appliedOutput = JSON.stringify(output.value)
-    dep.log('v-model', `applied ${resolved.length} tag(s) from v-model`, 'success')
+    dep.log('v-model', `applied ${tags.length} tag(s) from v-model`, 'success')
   }
 
   // 目前註冊了哪些 dropdown／option／運算子。dropdownStatus 每次更新都會換成新物件，

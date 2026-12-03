@@ -3,7 +3,6 @@ import { APP_KEYDOWN_LOCK_BY_TAG_INPUT_FOCUS } from '../timeouts'
 import useSafeTimeout from './useSafeTimeout'
 import isImeKeydown from '../utils/isImeKeydown'
 import { appHandleKeydownKey, appKeyboardActiveOptionKey } from '../injectionKeys'
-import { DEFAULT_OPERATOR } from '../models'
 import type { AppProps } from '../types'
 import type { UseKeyboardDeps } from './types'
 
@@ -116,7 +115,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const deleteTags = dep.deleteTags
 
-  const isDuplicateTag = dep.isDuplicateTag
 
   // 這兩個常在 await nextTick() 之後呼叫，元件可能已卸載：沒有元素就當成空的
   const getDisplayOptionElms = (): Element[] => {
@@ -208,18 +206,13 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
             value: elInputValue.value,
           }
 
-          // 同一個值（含運算子）已經有 tag 時不再建一個，其餘照建立成功處理（清掉輸入）
+          // 同一個值（含運算子）已經有 tag 時 setTagToTags 不會再建一個，其餘照建立成功處理（清掉輸入）
           if (
             props.create == true &&
             stashTag.key == null &&
             isEditMode.value == false
           ) {
-            if (isDuplicateTag(null, newTag.value, DEFAULT_OPERATOR)) {
-              log(`the tag already exists, not generated`, 'warning')
-            } else {
-              log(`generate a tag`)
-              setTagToTags(newTag)
-            }
+            setTagToTags(newTag)
             log(`initialize`)
             init()
           }
@@ -230,15 +223,10 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
             stashTag.operator != null &&
             stashTag.custom == true
           ) {
-            if (isDuplicateTag(stashTag.key, newTag.value, stashTag.operator)) {
-              log(`the tag already exists, not generated`, 'warning')
-            } else {
-              log(`generate a tag`)
-              setTagToTags({
-                ...stashTag,
-                ...newTag,
-              })
-            }
+            setTagToTags({
+              ...stashTag,
+              ...newTag,
+            })
             setStashTag()
             log(`initialize`)
             init()

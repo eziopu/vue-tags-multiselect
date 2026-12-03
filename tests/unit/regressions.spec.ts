@@ -673,6 +673,67 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
     expect(ms.tags()).toEqual(['abc'])
   })
 
+  // 重複只由 setTagToTags／updateTag 擋，下面是各自沒檢查、靠它擋下來的路徑
+  it('v-model 沒給運算子與明寫第一個運算子算同一個 tag', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="age" :operators="['!=', '=']">
+        <v-tag-option title>Age</v-tag-option>
+        <v-tag-option value="18">18</v-tag-option>
+      </v-tag-dropdown>
+    `, { merge: false }, {
+      model: [
+        { key: 'age', value: '18' } as never,
+        { key: 'age', operator: '!=', value: '18' },
+      ],
+    })
+    await ms.focus()
+
+    expect(ms.tags()).toEqual(['Age != 18'])
+  })
+
+  it('同 value 的兩個 option 都設 selected：只建一個 tag', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw" selected>Taiwan</v-tag-option>
+        <v-tag-option value="tw" selected>臺灣</v-tag-option>
+      </v-tag-dropdown>
+    `, { merge: false })
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+
+  it('編輯 tag 時 pushTag() 給它自己原本的值：不算重複', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, {
+      model: [
+        { key: 'color', operator: '=', value: 'red' },
+        { key: 'color', operator: '=', value: 'blue' },
+      ],
+    })
+    await ms.focus()
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
+    await flushPromises()
+    await ms.pushTag({ value: 'blue', valueElm: '<i class="blue"></i>' })
+
+    expect(ms.wrapper.find('.v-tags-multiselect__tags i.blue').exists()).toBe(true)
+  })
+
+  it('編輯 tag 時 pushTag() 給別的 tag 的值：不改', async () => {
+    ms = mountMultiselect(SLOT, { merge: false }, {
+      model: [
+        { key: 'color', operator: '=', value: 'red' },
+        { key: 'color', operator: '=', value: 'blue' },
+      ],
+    })
+    await ms.focus()
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
+    await flushPromises()
+    await ms.pushTag({ value: 'red' })
+
+    expect(ms.tags()).toEqual(['Color red', 'Color blue'])
+  })
+
   it('刪掉前面的 tag 後，後面 tag 的元件不會被改拿去顯示別的 tag', async () => {
     ms = mountMultiselect(SLOT, { merge: false }, {
       model: [

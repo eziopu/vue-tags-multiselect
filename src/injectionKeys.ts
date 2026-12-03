@@ -24,9 +24,9 @@ export const log3Key: InjectionKey<(content: string, parameter: unknown) => void
 export const appTagsKey: InjectionKey<DeepReadonly<TagModel[]>> = Symbol('appTags')
 export const appStashTagKey: InjectionKey<DeepReadonly<TagModel>> = Symbol('appStashTag')
 export const appSetStashTagKey: InjectionKey<(item?: Partial<TagModel>) => void> = Symbol('appSetStashTag')
-export const appSetTagToTagsKey: InjectionKey<(item?: Partial<TagModel>) => void> = Symbol('appSetTagToTags')
+export const appSetTagToTagsKey: InjectionKey<(item?: Partial<TagModel>) => boolean> = Symbol('appSetTagToTags')
 /** 更新編輯中的 tag（暫存 tag 會跟著同步） */
-export const appUpdateTagKey: InjectionKey<(item: Partial<TagModel>, id?: number) => void> = Symbol('appUpdateTag')
+export const appUpdateTagKey: InjectionKey<(item: Partial<TagModel>, id?: number) => boolean> = Symbol('appUpdateTag')
 export const appDeleteTagsKey: InjectionKey<(ids: number[]) => void> = Symbol('appDeleteTags')
 export const appIsDuplicateTagKey: InjectionKey<(keyName: string | null, value: string | null, operator?: string | null) => boolean> = Symbol('appIsDuplicateTag')
 export const appIsDuplicateTagByKeyKey: InjectionKey<(keyName: string) => boolean> = Symbol('appIsDuplicateTagByKey')

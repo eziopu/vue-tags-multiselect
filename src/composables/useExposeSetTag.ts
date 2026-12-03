@@ -25,7 +25,6 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
 
   const setTagToTags = dep.setTagToTags
 
-  const tagsGroupByKey = dep.tagsGroupByKey
 
   const selectOption = dep.selectOption
 
@@ -92,12 +91,9 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     const isOnStashDropdown = stashTag.key != null && targetKey == stashTag.key
     const requestedOperator = item.operator ?? (isOnStashDropdown ? stashTag.operator : null)
 
-    // 已經有同樣的 tag：只有「編輯中、而且這個 key 只有這一個 tag」時放行（改成同一個值）
-    if (isDuplicateTag(targetKey, input.value, resolveOperator(targetKey, requestedOperator).operator)) {
-      const isEditingTheOnlyTag = isEditMode.value == true && tagsGroupByKey.value[String(targetKey)]?.length == 1
-      if (!isEditingTheOnlyTag) {
-        return fail('tag value is repeat')
-      }
+    // 重複由 setTagToTags／updateTag 擋（編輯時排除自己）；不是編輯時先在這裡擋，免得選了標題才發現重複
+    if (isEditMode.value == false && isDuplicateTag(targetKey, input.value, resolveOperator(targetKey, requestedOperator).operator)) {
+      return fail('tag value is repeat')
     }
 
     // 對得到既有 option：請該 option 自己選取（與使用者點選相同）
@@ -109,9 +105,9 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     // 正在這個 dropdown 選值或編輯
     if (stashTag.key != null && (input.key == stashTag.key || input.key == null)) {
       if (isEditMode.value == true) {
-        updateTag({ value: input.value, valueElm: input.valueElm, classList: input.classList })
+        const isUpdated = updateTag({ value: input.value, valueElm: input.valueElm, classList: input.classList })
         focusApp()
-        return done('update tag')
+        return isUpdated ? done('update tag') : fail('tag value is repeat')
       }
       // 用上面決定的運算子（getTagModel 會把 undefined 補成預設，不能用 input.operator）
       mergeStashTagToFinish({ ...input, operator: requestedOperator })

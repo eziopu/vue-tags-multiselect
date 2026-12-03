@@ -72,7 +72,6 @@ export type UseKeyboardDeps = Pick<
     | 'setStashTag'
     | 'deleteTags'
     | 'editTagId'
-    | 'isDuplicateTag'
   > &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<ElDropdownApi, 'elDropdown'> &
@@ -97,7 +96,6 @@ export type UseExposeSetTagDeps = Pick<PreprocessedApi, 'appIsLock' | 'dropdownS
     | 'isDuplicateTag'
     | 'setStashTag'
     | 'setTagToTags'
-    | 'tagsGroupByKey'
   > &
   Pick<AppApi, 'focusApp'> &
   Pick<OptionRegistryApi, 'selectOption' | 'findTitleOption'> &
