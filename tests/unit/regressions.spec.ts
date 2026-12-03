@@ -39,6 +39,37 @@ describe('conjunction 與 Backspace', () => {
     expect(ms.tags()).toEqual(['Country Taiwan'])
     expect(ms.wrapper.find('.v-option.conjunction').exists()).toBe(true)
   })
+
+  it('選了 OR 再選標題：Backspace 先取消標題，再按一次才清掉 OR', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.clickSystemOption('conjunction')
+    await ms.clickOption('Country')
+
+    await ms.press('Backspace')
+    expect(ms.stash()).toBeNull()
+    expect(ms.wrapper.find('.v-option.conjunction').exists()).toBe(false)
+
+    await ms.press('Backspace')
+    expect(ms.wrapper.find('.v-option.conjunction').exists()).toBe(true)
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+
+  it('merge 時 Backspace 一次只刪最後一個值', async () => {
+    ms = mountMultiselect(SLOT, { conjunction: 'OR' })
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.clickOption('Country')
+    await ms.clickOption('Japan')
+    expect(ms.tags()).toEqual(['Country Taiwan Japan'])
+
+    await ms.press('Backspace')
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+    expect(ms.app.emitted('remove-tag')).toEqual([[{ key: 'country', operator: '=', value: 'jp' }]])
+  })
 })
 
 describe('disabled option', () => {

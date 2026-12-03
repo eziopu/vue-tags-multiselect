@@ -85,7 +85,7 @@
       "tag-value__notice": "When the slot renders nothing for a tag, the default content is shown",
       "tag-value__plain": "Values are always shown as plain text (they may come from user input or v-model); to show HTML, put it in the option's content or use this slot",
       "option-undo": "Undo option template in the dropdown",
-      "option-undo__notice": "Only displayed after selecting a <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code>",
+      "option-undo__notice": "Only displayed after selecting a <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code>; goes back one step (to choosing the operator when one is chosen), like Backspace",
       "option-OR-conjunction": "OR conjunction option template in the dropdown",
       "option-OR-conjunction__notice": "Only displayed when the <code class='tag'>conjunction</code> attribute is null"
     },

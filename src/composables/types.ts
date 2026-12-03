@@ -65,7 +65,6 @@ export type UseKeyboardDeps = Pick<
   Pick<
     TagApi,
     | 'tags'
-    | 'tagsGroupByTitle'
     | 'isEditMode'
     | 'stashTag'
     | 'setTagToTags'
@@ -78,7 +77,7 @@ export type UseKeyboardDeps = Pick<
   Pick<PreprocessedApi, 'appIsLock' | 'isPassTagInputBlur'> &
   Pick<
     SystemOptionApi,
-    'isUndoOptionVisible' | 'isORConjunctionOptionVisible' | 'elOptionUndo' | 'elOptionORConjunction'
+    'isUndoOptionVisible' | 'isORConjunctionOptionVisible' | 'elOptionUndo' | 'elOptionORConjunction' | 'undoStashTag'
   > &
   Pick<LogApi, 'log'>
 

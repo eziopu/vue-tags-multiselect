@@ -142,6 +142,7 @@ import type {
 - `input-value` and `visible-change` send the plain value on every change.
 - `remove-tag` sends the removed tag in the `v-model` format (`{ key, operator, value, custom? }`; 1.x sent `{ key, value }`).
 - An option's `selected` only applies while `v-model` is empty (or not bound); when `v-model` has a value it wins, like a native `<select v-model>`.
+- Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With `merge`, it deletes one value, not the whole group.
 - The `status` value `delect-down` is renamed `select-down`.
 - Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
 - Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are `<button>`s with an accessible name.

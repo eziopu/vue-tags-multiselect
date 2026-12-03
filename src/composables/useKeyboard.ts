@@ -13,7 +13,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const tags = dep.tags
 
-  const tagsGroupByTitle = dep.tagsGroupByTitle
 
   const conjunction = dep.conjunction
 
@@ -309,20 +308,18 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     }
   }
   /** Backspace／Delete（輸入框沒有字時）：依序退回暫存 tag、刪除編輯中的 tag、取消 OR、刪除最後一個 tag */
+  // 一次退一步，順序與選取相反：運算子 → 標題 → 使用者選的 OR → 最後一個值
   const handleBackspace = (): void => {
-    let isExecuted = false
-
     if (stashTag.key != null && stashTag.value == null) {
-      log(`clear stashTag`)
-      setStashTag()
-      isExecuted = true
+      dep.undoStashTag()
+      return
     }
 
     if (isEditMode.value == true && stashTag.custom == false) {
       log(`delete the tag`)
       deleteTags([editTagId.value])
       focusApp()
-      isExecuted = true
+      return
     }
 
     // 只清掉使用者透過系統 option 選的 OR；props 固定的 OR／AND 不受 Backspace 影響
@@ -336,18 +333,13 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       return
     }
 
-    if (isExecuted || tagsGroupByTitle.value.length == 0) {
+    if (tags.length == 0) {
       return
     }
 
-    if (props.merge == true) {
-      const lastGroup = tagsGroupByTitle.value[tagsGroupByTitle.value.length - 1]
-      log(`delete tags`)
-      deleteTags(lastGroup.values.map((value) => value.id))
-    } else {
-      log(`delete the last tag`)
-      deleteTags([tags[tags.length - 1].id])
-    }
+    // merge 時最後一個 tag 也是最後一組的最後一個值（該組會排到最後），一次只刪它
+    log(`delete the last tag`)
+    deleteTags([tags[tags.length - 1].id])
   }
 
   const isUndoOptionVisible = dep.isUndoOptionVisible

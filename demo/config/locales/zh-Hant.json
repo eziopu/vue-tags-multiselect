@@ -85,7 +85,7 @@
       "tag-value__notice": "slot 對某個 tag 沒有渲染任何東西時，顯示預設內容",
       "tag-value__plain": "value 一律以純文字顯示（可能來自使用者輸入或 v-model）；要顯示 HTML 請寫在 option 的內容，或用這個 slot",
       "option-undo": "下拉選單中返回的模板",
-      "option-undo__notice": "僅在選擇了 <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> 後顯示",
+      "option-undo__notice": "僅在選擇了 <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> 後顯示；一次退一步（已選運算子時先退回選運算子），同 Backspace",
       "option-OR-conjunction": "下拉選單中更改成OR模式的模板",
       "option-OR-conjunction__notice": "僅在參數 <code class='tag'>conjunction</code> 為 'null' 時顯示"
     },

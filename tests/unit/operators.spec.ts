@@ -101,6 +101,41 @@ describe('設定多個 operators', () => {
     expect(ms.operatorOptions()).toEqual([])
   })
 
+  it('選好運算子後按 Backspace 先退回選運算子，再按一次才取消暫存 tag', async () => {
+    ms = mountMultiselect(AGE())
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.clickOperator('!=')
+
+    await ms.press('Backspace')
+    expect(ms.stash()).toBe('Age')
+    expect(ms.operatorOptions()).toEqual(['=', '!=', '大於'])
+
+    await ms.press('Backspace')
+    expect(ms.stash()).toBeNull()
+  })
+
+  it('選好運算子後點 Undo 也只退回選運算子', async () => {
+    ms = mountMultiselect(AGE())
+    await ms.focus()
+    await ms.clickOption('Age')
+    await ms.clickOperator('!=')
+    await ms.clickSystemOption('undo')
+
+    expect(ms.stash()).toBe('Age')
+    expect(ms.operatorOptions()).toEqual(['=', '!=', '大於'])
+  })
+
+  it('只有一個運算子（自動帶入）時，Backspace 直接取消暫存 tag', async () => {
+    ms = mountMultiselect(AGE().replace(`:operators="['=', '!=', { value: 'gt', label: '大於' }]"`, `:operators="['!=']"`))
+    await ms.focus()
+    await ms.clickOption('Age')
+    expect(ms.stash()).toContain('!=')
+
+    await ms.press('Backspace')
+    expect(ms.stash()).toBeNull()
+  })
+
   it('同一個值搭配不同運算子各成一個 tag', async () => {
     ms = mountMultiselect(AGE(), { conjunction: 'OR' })
     await ms.focus()
