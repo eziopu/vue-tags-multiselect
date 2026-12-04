@@ -65,9 +65,9 @@ export const EXPOSES = {
 export const EXPOSES__PUSHTAG_PARAMETER = {
   key: 'null',
   value: 'null',
-  valueElm: 'null',
-  titleElm: 'null',
-  classList: [],
+  html: 'null',
+  titleHtml: 'null',
+  class: '',
   custom: false,
   operator: 'null'
 }

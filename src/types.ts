@@ -145,11 +145,16 @@ export interface PushTagInput {
   value: string
   /** 運算子；省略時用正在選取中已選的，再沒有就用該 dropdown 的第一個 */
   operator?: string | null
-  /** 值的顯示 HTML（開發者提供，會以 v-html 渲染） */
-  valueElm?: string | null
-  /** 標題的顯示 HTML（開發者提供，會以 v-html 渲染） */
-  titleElm?: string | null
-  classList?: string[]
+  /** 值的顯示 HTML（開發者提供，會以 v-html 渲染；不要放使用者輸入）。沒有時以純文字顯示 value */
+  html?: string | null
+  /** 標題的顯示 HTML（開發者提供，會以 v-html 渲染）；沒有時用 dropdown 的標題 */
+  titleHtml?: string | null
+  /** 加到 tag 上的 class（字串或陣列，同 data mode）；沒有時用 dropdown 的 class */
+  class?: string | string[]
+  /** 之後可以在 tag 上直接輸入改寫值 */
+  custom?: boolean
+  /** tag 顯示 value 的純文字，而不是 `html` */
+  displayValue?: boolean
 }
 
 // ====== Processed Options ======
@@ -174,7 +179,7 @@ export interface ProcessedOption {
   selected: boolean
   value: string
   class?: string | string[]
-  element?: string
+  html?: string
 }
 
 // ====== Options Input ======
@@ -191,7 +196,8 @@ export interface OptionInputObject {
   /** 掛載時自動選取（只套用一次；之後改成 true、清掉 tag 都不會再選取）。v-model 有值時不生效 */
   selected?: boolean
   value?: string
-  element?: string
+  /** 顯示的內容，以 HTML 渲染（開發者提供；不要放使用者輸入）。沒有時以純文字顯示 value */
+  html?: string
   /** 加到 option 元素上的 class（字串或陣列，同 Vue 的 `:class`）；不會帶到 tag 上 */
   class?: string | string[]
 }

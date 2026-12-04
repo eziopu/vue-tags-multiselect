@@ -27,10 +27,7 @@ const pushTag = async () => {
   startTimer();
   setTimeout(() => {
     if (elGeneralDemo.value) {
-      elGeneralDemo.value.$.refs.VTagsMultiselect.pushTag({
-        ...attributes,
-        ...{classList: [attributes.classList]}
-      });
+      elGeneralDemo.value.$.refs.VTagsMultiselect.pushTag({ ...attributes });
     }
     isProcess.value = false;
   }, delay.value*1000);

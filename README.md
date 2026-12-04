@@ -81,7 +81,7 @@ or
     country: [
       {
         title: true,
-        element: `<i class='fa fa-flag'></i> Country`
+        html: `<i class='fa fa-flag'></i> Country`
       },
       'Māre',
       'Eldia'
@@ -138,7 +138,7 @@ import type {
 
 - `v-model` is an ordered array of `{ key, operator, value, custom? }`. Set `group-by-key` to keep the 1.x `{ key: values[] }` format (it cannot tell the order of the tags and loses operators).
 - Tag values are rendered as plain text, never as HTML (they may come from user input or v-model). Use the option's content or the `tag-value` slot for HTML.
-- In the `options` data, plain strings and `value` are shown as plain text; 1.x rendered them as HTML. Put HTML in `element` (`{ value: 'kr', element: '<b>Korea</b>' }`).
+- In the `options` data, plain strings and `value` are shown as plain text; 1.x rendered them as HTML. Put HTML in `html` (`{ value: 'kr', html: '<b>Korea</b>' }`; 1.x called it `element`).
 - `input-value` and `visible-change` send the plain value on every change.
 - `remove-tag` sends the removed tag in the `v-model` format (`{ key, operator, value, custom? }`; 1.x sent `{ key, value }`).
 - An option's `selected` only applies while `v-model` is empty (or not bound); when `v-model` has a value it wins, like a native `<select v-model>`.
@@ -147,6 +147,7 @@ import type {
 - With `conjunction` null, clicking the OR option lists only the keys already used (with Undo to go back), not every key; after one value is added, the list returns to the unused keys.
 - Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With `merge`, it deletes one value, not the whole group.
 - Slots renamed: `tag-conjunction` → `tag-separator`, `option-OR-conjunction` → `option-or` (an uppercase slot name does not work in in-DOM templates, where the browser lowercases attribute names).
+- `pushTag()` takes `html`, `titleHtml` and `class` (a string or an array) instead of `valueElm`, `titleElm` and `classList`, matching the `options` data.
 - The exposed `clear()` is renamed `clearInput()`: it only clears the input text, while the `clear` event means the clear button removed all tags.
 - The `status` value `delect-down` is renamed `select-done`, and `placeholders.selectDown` is renamed `selectDone` ("down" was a misspelling of "done").
 - Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.

@@ -74,12 +74,24 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     focusApp()
   }
 
+  /** 對外的參數名稱（html、titleHtml、class）轉成內部 tag 的欄位 */
+  const toTagFields = (item: PushTagInput): Partial<TagModel> => ({
+    key: item.key,
+    value: item.value,
+    operator: item.operator,
+    valueElm: item.html ?? null,
+    titleElm: item.titleHtml ?? null,
+    classList: typeof item.class === 'string' ? item.class.split(/\s+/).filter(Boolean) : item.class ?? [],
+    custom: item.custom,
+    displayValue: item.displayValue,
+  })
+
   type PushTagResult = { ok: boolean; message: string }
   const done = (message: string): PushTagResult => ({ ok: true, message })
   const fail = (message: string): PushTagResult => ({ ok: false, message })
 
   const addTag = (item: PushTagInput): PushTagResult => {
-    const input = getTagModel(item)
+    const input = getTagModel(toTagFields(item))
 
     if (input.value == null) return fail('value is empty')
     if (appIsLock.value == true) return fail('app is lock')

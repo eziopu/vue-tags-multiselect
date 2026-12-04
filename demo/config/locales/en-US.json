@@ -144,9 +144,9 @@
         "parameter": {
           "key": "Tag key",
           "value": "Tag value",
-          "valueElm": "HTML shown for the value (a string)",
-          "titleElm": "HTML shown for the title (a string)",
-          "classList": "Class names added to the tag",
+          "html": "HTML shown for the value (a string, rendered as HTML; never put user input in it)",
+          "titleHtml": "HTML shown for the title (a string)",
+          "class": "Class names added to the tag (a string or an array)",
           "custom": "Whether the tag's value can be edited by typing afterwards",
           "displayValue": "Show the raw value instead of the HTML",
           "operator": "The tag's operator; defaults to the dropdown's first operator"
@@ -184,7 +184,7 @@
       "divided": "Whether to show a divider below it",
       "selected": "Whether to select this option automatically",
       "selected__notice": "Applied once, when the option mounts (initialize() re-renders the options, so it applies again then); setting it to true later, or clearing the tags, does not select it again. The tag can still be deleted. Ignored when v-model already has a value (v-model wins, like a native <select v-model>)",
-      "element": "Content to display, rendered as HTML (never put user input or unchecked API data in it) *If not present, value is shown as plain text"
+      "html": "Content to display, rendered as HTML (never put user input or unchecked API data in it) *If not present, value is shown as plain text"
     }
   },
   "ui": {
@@ -280,9 +280,9 @@
           "1": "Data mode can be used together with the <code class='tag'>&lt;v-tag-dropdown&gt;</code> and <code class='tag'>&lt;v-tag-option&gt;</code> slots",
           "2": "The simplest form is an object of key → values *demo1",
           "3": "Or pass an array of objects to set every parameter; values can be objects too *demo3, demo4",
-          "4": "Only <code class='tag'>element</code> is rendered as HTML (icons, bold text, …); plain strings and <code class='tag'>value</code> are data and always shown as plain text, so tags inside them never run *demo6. <code class='tag'>element</code> is used as HTML as is: never put user input or unchecked API data in it"
+          "4": "Only <code class='tag'>html</code> is rendered as HTML (icons, bold text, …); plain strings and <code class='tag'>value</code> are data and always shown as plain text, so tags inside them never run *demo6. <code class='tag'>html</code> is used as HTML as is: never put user input or unchecked API data in it"
         },
-        "demo6": "Māre uses <code class='tag'>element</code> to show bold text; <code class='tag'>'&lt;b&gt;Eldia&lt;/b&gt;'</code> is a string and is shown literally (it is also the v-model value)",
+        "demo6": "Māre uses <code class='tag'>html</code> to show bold text; <code class='tag'>'&lt;b&gt;Eldia&lt;/b&gt;'</code> is a string and is shown literally (it is also the v-model value)",
         "parameters": {
           "first": {
             "title": "Dropdown object (first level)",
@@ -290,7 +290,7 @@
           },
           "second": {
             "title": "Option object (second level)",
-            "main": "Same as <code class='tag'>&lt;v-tag-option&gt;</code>, plus an <code class='tag'>element</code> field: the content to show, rendered as HTML (without it, value is shown as plain text)"
+            "main": "Same as <code class='tag'>&lt;v-tag-option&gt;</code>, plus an <code class='tag'>html</code> field: the content to show, rendered as HTML (without it, value is shown as plain text)"
           }
         }
       },

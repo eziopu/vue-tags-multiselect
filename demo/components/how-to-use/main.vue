@@ -61,7 +61,7 @@ import ShowHtmlCode from '@tools/show-html-code/main.vue'
       :app="{
         options: {
           country: [
-            { title: true, element: `<i class='fa fa-flag'></i> ${$t('ui.general.Country')}` },
+            { title: true, html: `<i class='fa fa-flag'></i> ${$t('ui.general.Country')}` },
             'Māre',
             'Eldia'
           ]

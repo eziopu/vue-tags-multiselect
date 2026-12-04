@@ -841,7 +841,7 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
     await ms.focus()
     await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
     await flushPromises()
-    await ms.pushTag({ value: 'blue', valueElm: '<i class="blue"></i>' })
+    await ms.pushTag({ value: 'blue', html: '<i class="blue"></i>' })
 
     expect(ms.wrapper.find('.v-tags-multiselect__tags i.blue').exists()).toBe(true)
   })
@@ -895,10 +895,10 @@ describe('src 審查：option 註冊表與子元件不直接改狀態（中優�
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
 
-  it('沒先選標題就 pushTag({ key, valueElm })：valueElm 不會被丟掉', async () => {
+  it('沒先選標題就 pushTag({ key, html })：html 不會被丟掉', async () => {
     ms = mountMultiselect(SLOT)
     await ms.focus()
-    await ms.pushTag({ key: 'color', value: 'red', valueElm: '<span class="swatch"></span>' })
+    await ms.pushTag({ key: 'color', value: 'red', html: '<span class="swatch"></span>' })
 
     expect(ms.wrapper.find('.v-tags-multiselect__tags .swatch').exists()).toBe(true)
     expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'red' }])
@@ -1074,7 +1074,7 @@ describe('切換語系後已建立的 tag 也換成新內容', () => {
     const state = reactive({ title: 'Country', taiwan: 'Taiwan', is: 'is', isNot: 'is not', color: 'Color' })
     ms = mountWithState(state)
     await ms.focus()
-    await ms.pushTag({ key: 'color', value: 'red', titleElm: '<i>Paint</i>', valueElm: '<b>Red</b>' })
+    await ms.pushTag({ key: 'color', value: 'red', titleHtml: '<i>Paint</i>', html: '<b>Red</b>' })
 
     state.color = '顏色'
     await flushPromises()

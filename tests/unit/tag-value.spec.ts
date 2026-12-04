@@ -54,13 +54,25 @@ describe('tag 的 value 以純文字顯示（XSS）', () => {
     expect(ms.wrapper.find('.v-tags-multiselect__tags .flag').exists()).toBe(true)
   })
 
-  it('pushTag() 的 valueElm 照舊渲染成 HTML（demo 色票的流程：先選標題再 pushTag）', async () => {
+  it('pushTag() 的 html 照舊渲染成 HTML（demo 色票的流程：先選標題再 pushTag）', async () => {
     ms = mountMultiselect(DROPDOWNS)
     await ms.focus()
     await ms.clickOption('Color')
-    await ms.pushTag({ key: 'color', value: 'red', valueElm: '<span class="swatch"></span>' })
+    await ms.pushTag({ key: 'color', value: 'red', html: '<span class="swatch"></span>' })
 
     expect(ms.wrapper.find('.v-tags-multiselect__tags .swatch').exists()).toBe(true)
+  })
+
+  it.each([
+    ['字串', 'v-a v-b'],
+    ['陣列', ['v-a', 'v-b']],
+  ] as const)('pushTag() 的 class 可以是%s，會加到 tag 上', async (_, cls) => {
+    ms = mountMultiselect(DROPDOWNS)
+    await ms.focus()
+    await ms.pushTag({ value: 'hello', class: cls as string | string[] })
+
+    const tag = ms.wrapper.find('.v-tags-multiselect__tags .v-tag')
+    expect(tag.classes()).toEqual(expect.arrayContaining(['v-a', 'v-b']))
   })
 })
 
@@ -102,13 +114,13 @@ describe('tag-value slot', () => {
   })
 })
 
-describe('data mode：只有 element 以 HTML 渲染', () => {
+describe('data mode：只有 html 以 HTML 渲染', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
 
-  it('字串簡寫與沒有 element 的 value 以純文字顯示，選取後的 tag 也是', async () => {
+  it('字串簡寫與沒有 html 的 value 以純文字顯示，選取後的 tag 也是', async () => {
     ms = mountMultiselect('', {
-      options: { name: [{ title: true, element: 'Name' }, HTML_VALUE, { value: '<i id="injected-value">x</i>' }] },
+      options: { name: [{ title: true, html: 'Name' }, HTML_VALUE, { value: '<i id="injected-value">x</i>' }] },
     })
     await ms.focus()
 
@@ -124,12 +136,12 @@ describe('data mode：只有 element 以 HTML 渲染', () => {
     expect(ms.model).toEqual([{ key: 'name', operator: '=', value: HTML_VALUE }])
   })
 
-  it('element 照常以 HTML 渲染，選取後複製到 tag', async () => {
+  it('html 照常以 HTML 渲染，選取後複製到 tag', async () => {
     ms = mountMultiselect('', {
       options: {
         country: [
-          { title: true, element: '<i class="icon"></i> Country' },
-          { value: 'tw', element: '<b class="flag">Taiwan</b>' },
+          { title: true, html: '<i class="icon"></i> Country' },
+          { value: 'tw', html: '<b class="flag">Taiwan</b>' },
         ],
       },
     })
@@ -166,9 +178,9 @@ describe('data mode 的 class：字串或陣列都可以', () => {
     {
       value: 'color',
       class: ['v-red', 'v-bold'],
-      values: [{ title: true, element: 'Color' }, { value: 'red', class: ['v-mark'] }],
+      values: [{ title: true, html: 'Color' }, { value: 'red', class: ['v-mark'] }],
     },
-    { value: 'size', class: 'v-blue', values: [{ title: true, element: 'Size' }, { value: 'L', class: 'v-mark' }] },
+    { value: 'size', class: 'v-blue', values: [{ title: true, html: 'Size' }, { value: 'L', class: 'v-mark' }] },
   ]
 
   it('dropdown 的 class 帶到 tag 上；option 的 class 只在 option 元素上', async () => {

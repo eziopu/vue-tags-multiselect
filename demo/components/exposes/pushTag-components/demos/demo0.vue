@@ -73,7 +73,7 @@ const colorPicker = ref(null)
 watch(colorPicker, (value) => {
   elVTagsMultiselect.value.pushTag({
     key: 'color',
-    valueElm: `<span class="color-box" style="background-color: ${value}"></span>`,
+    html: `<span class="color-box" style="background-color: ${value}"></span>`,
     value: value
   })
 })

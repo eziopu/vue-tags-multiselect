@@ -7,7 +7,7 @@
 <span class="function">watch</span><span class="parenthesis">(</span>colorPicker, <span class="bracket">(</span><span class="variable">value</span><span class="bracket">) => &#123;</span>
   elVTagsMultiselect.<span class="variable">value</span>.<span class="function">pushTag(</span><span class="bracket">&#123;</span>
     <span class="variable">key</span>: <span class="string">'color'</span>,
-    <span class="variable">valueElm</span>: <span class="string">`&lt;span class="color-box" style="background-color: <span class="bracket">$&#123;</span><span class="variable">value</span><span class="bracket">&#125;</span>"&gt;&lt;/span&gt;`</span>,
+    <span class="variable">html</span>: <span class="string">`&lt;span class="color-box" style="background-color: <span class="bracket">$&#123;</span><span class="variable">value</span><span class="bracket">&#125;</span>"&gt;&lt;/span&gt;`</span>,
     <span class="variable">value</span>: <span class="variable">value</span>
   <span class="bracket">&#125;</span><span class="function">)</span>
 <span class="bracket">&#125;</span><span class="parenthesis">)</span>

@@ -9,7 +9,7 @@
         --><span v-show="!simple"><!--
           --><span class="rwd"><br/><Space /></span><span class="variable">key</span>: <span class="string">'country'</span>, <!--
           --><span class="rwd"><br/><Space /></span><span class="variable">value</span>: <span class="string">'Eldia'</span>, <!--
-          --><span class="rwd"><br/><Space /></span><span class="variable">titleElm</span>: <span class="string">'&lt;p&gt;Country&lt;/p&gt;'</span>, <!--
+          --><span class="rwd"><br/><Space /></span><span class="variable">titleHtml</span>: <span class="string">'&lt;p&gt;Country&lt;/p&gt;'</span>, <!--
           --><span class="rwd"><br/><Space /></span><span class="variable">custom</span>: <span class="parenthesis">true</span><!--
           --><span class="rwd"><br/></span><!--
         --></span><!--

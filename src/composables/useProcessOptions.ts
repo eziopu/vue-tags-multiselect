@@ -20,13 +20,13 @@ function extractDefaults<T extends Record<string, { default: unknown }>>(propsDe
 
 export default function useProcessOptions(props: Readonly<AppProps>, dep: UseProcessOptionsDeps) {
   const vDropdownTemplate = { ...extractDefaults(vDropdownProps()), values: [] as ProcessedOption[] }
-  const vOptionTemplate: ProcessedOption = { ...extractDefaults(vOptionProps()), element: undefined }
+  const vOptionTemplate: ProcessedOption = { ...extractDefaults(vOptionProps()), html: undefined }
 
   // 每次都讀 props.options：整個換掉（例如從 API 載入後重新指定）也會重新計算
   const processedOptions = computed<ProcessedDropdown[]>(() => convert(props.options ?? {}))
 
-  // 只有 element 以 HTML 渲染（使用者明確要的 HTML）；字串簡寫與 value 是資料（常來自 API），
-  // 沒有 element 時以純文字顯示，避免資料裡的標籤被當成 HTML 執行（XSS）
+  // 只有 html 以 HTML 渲染（使用者明確要的 HTML）；字串簡寫與 value 是資料（常來自 API），
+  // 沒有 html 時以純文字顯示，避免資料裡的標籤被當成 HTML 執行（XSS）
   function convertOption(input: string | OptionInputObject): ProcessedOption {
     if (Array.isArray(input)) {
       dep.log(`props options convert()`, `option ${input} Invalid input format, string or object please`, `error`)

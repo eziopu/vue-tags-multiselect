@@ -10,7 +10,7 @@ import Parameter from './parameter.vue'
 
 const options = { country: ['Māre', 'Eldia'], remark: ['yes'] }
 const options2 = {
-  country: [{ title: true, element: 'country' }, 'Māre', 'Eldia'],
+  country: [{ title: true, html: 'country' }, 'Māre', 'Eldia'],
   remark: ['yes']
 }
 const options3 = [
@@ -22,7 +22,7 @@ const options4 = [
     value: 'country',
     displayAll: true,
     class: ['v-red'],
-    values: [{ title: true, element: '-country-'}, { divided: true, value: 'Māre', class: ['v-green'] }, 'Eldia']
+    values: [{ title: true, html: '-country-'}, { divided: true, value: 'Māre', class: ['v-green'] }, 'Eldia']
   },
   { value: 'remark', values: ['yes'] }
 ]
@@ -31,16 +31,16 @@ const options5 = [
     value: 'age',
     custom: true,
     operators: ['=', '>', '<'],
-    values: [{ title: true, element: 'age' }, '18', '30']
+    values: [{ title: true, html: 'age' }, '18', '30']
   },
   { value: 'remark', values: ['yes'] }
 ]
 
-// element 以 HTML 渲染；字串與 value 是資料，以純文字顯示
+// html 以 HTML 渲染；字串與 value 是資料，以純文字顯示
 const options6 = {
   country: [
-    { title: true, element: `<i class='fa fa-flag'></i> country` },
-    { value: 'Māre', element: '<b>Māre</b>' },
+    { title: true, html: `<i class='fa fa-flag'></i> country` },
+    { value: 'Māre', html: '<b>Māre</b>' },
     '<b>Eldia</b>'
   ],
   remark: ['yes']
@@ -84,7 +84,7 @@ const i18n = 'ui.page.dataMode'
       </template>
     </DemoTemplate>
 
-    <DemoTemplate label="demo6: element (HTML) / strings (text)" :datas="options6">
+    <DemoTemplate label="demo6: html (HTML) / strings (text)" :datas="options6">
       <template #depiction>
         <p v-html="$t(`${i18n}.demo6`)"></p>
       </template>
