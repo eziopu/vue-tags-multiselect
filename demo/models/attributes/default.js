@@ -2,9 +2,9 @@ export const ATTRIBUTES = {
   disabled: false,
   loading: false,
   dropdownLoading: false,
-  search: true,
+  searchable: true,
   transition: true,
-  create: true,
+  creatable: true,
   clearable: false,
   merge: true,
   keyboard: true,
@@ -12,7 +12,7 @@ export const ATTRIBUTES = {
   groupByKey: false,
   options: {},
   conjunction: 'null',
-  tagPosition: 'null',
+  tagPosition: 'inline',
   deleteIcon: 'always',
   placeholder: '',
   placeholders: {
@@ -26,7 +26,7 @@ export const ATTRIBUTES = {
 
 export const ATTRIBUTE_ACCEPTED_VALUES = {
   deleteIcon: ['always', 'edit', 'none'],
-  tagPosition: ['null', 'top', 'bottom'],
+  tagPosition: ['inline', 'top', 'bottom'],
   conjunction: ['null', 'OR', 'AND']
 }
 

@@ -223,8 +223,8 @@ export type Conjunction = 'OR' | 'AND' | null
 /** tag 的刪除鈕：'always' 一律顯示、'edit' 編輯中才顯示、'none' 不顯示 */
 export type DeleteIconMode = 'always' | 'edit' | 'none'
 
-/** tag 的位置：null（預設，和輸入框同一列）、'top'、'bottom'。1.x 的預設值空字串仍視同 null */
-export type TagPosition = 'top' | 'bottom' | null
+/** tag 的位置：'inline'（預設，和輸入框同一列）、'top'、'bottom'。1.x 的預設值空字串仍視同 'inline' */
+export type TagPosition = 'inline' | 'top' | 'bottom'
 
 /** `<v-tags-multiselect>` 的 props */
 export interface VTagsMultiselectProps {
@@ -235,10 +235,11 @@ export interface VTagsMultiselectProps {
   disabled?: boolean
   loading?: boolean
   dropdownLoading?: boolean
-  search?: boolean
+  /** 可以用輸入框的文字搜尋 option */
+  searchable?: boolean
   transition?: boolean
   /** 可以在輸入框直接建立沒有 key 的 tag */
-  create?: boolean
+  creatable?: boolean
   clearable?: boolean
   /** 同 key（＋運算子）的值合併成一個 tag 顯示 */
   merge?: boolean

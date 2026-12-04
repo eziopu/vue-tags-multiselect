@@ -32,12 +32,12 @@ import AriaLabels from './aria-labels.vue'
     </DemoTemplate>
 
     <DemoTemplate label="disabled" valueInversion></DemoTemplate>
-    <DemoTemplate label="search"></DemoTemplate>
+    <DemoTemplate label="searchable"></DemoTemplate>
     <DemoTemplate label="clearable" valueInversion selected></DemoTemplate>
 
-    <DemoTemplate label="create" label2="search">
+    <DemoTemplate label="creatable" label2="searchable">
       <template #depiction>
-        <p>* {{ $t(`attributes.app.create__notice`) }}</p>
+        <p>* {{ $t(`attributes.app.creatable__notice`) }}</p>
       </template>
     </DemoTemplate>
 

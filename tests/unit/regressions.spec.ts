@@ -1429,7 +1429,7 @@ describe('create=false 且選項還沒載入', () => {
          <v-tag-option title>Country</v-tag-option>
          <v-tag-option value="tw">Taiwan</v-tag-option>
        </v-tag-dropdown>`,
-      { create: false, placeholders: { initial: 'Pick one' } },
+      { creatable: false, placeholders: { initial: 'Pick one' } },
       { state }
     )
     await ms.focus()
@@ -1680,7 +1680,7 @@ describe('merge 後值之間的符號', () => {
   })
 })
 
-describe('conjunction／tagPosition 的預設值是 null，1.x 的空字串視同 null', () => {
+describe('conjunction 預設 null、tagPosition 預設 inline，1.x 的空字串視同預設', () => {
   const SLOT = `
     <v-tag-dropdown value="country">
       <v-tag-option title>Country</v-tag-option>
@@ -1693,7 +1693,7 @@ describe('conjunction／tagPosition 的預設值是 null，1.x 的空字串視�
 
   it.each([
     ['不傳', {}],
-    ['null', { conjunction: null, tagPosition: null }],
+    ['明確指定預設值', { conjunction: null, tagPosition: 'inline' }],
     ['空字串（1.x）', { conjunction: '', tagPosition: '' } as unknown as Partial<AppProps>],
   ] as const)('%s：用過的 key 隱藏、出現 OR；tag 在輸入框同一列', async (_, props) => {
     ms = mountMultiselect(SLOT, props)

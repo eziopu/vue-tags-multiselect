@@ -150,6 +150,8 @@ import type {
 
 | Where | 1.x | 2.0 |
 |---|---|---|
+| Prop | `search` | `searchable` |
+| Prop | `create` | `creatable` |
 | Slot | `tag-conjunction` | `tag-separator` |
 | Slot | `option-OR-conjunction` | `option-or` |
 | `status` event value | `delect-down` | `select-done` |
@@ -163,6 +165,7 @@ import type {
 
 Why:
 
+- Boolean props read like `clearable`: `searchable`, `creatable`.
 - The symbol between merged values is a separator (now a comma), not a conjunction.
 - In in-DOM templates (no build step) the browser lowercases attribute names, so an uppercase slot name never matched.
 - "down" was a misspelling of "done".
@@ -174,7 +177,7 @@ Why:
 | | 1.x | 2.0 |
 |---|---|---|
 | `conjunction` | `''` | `null` (an empty string still works) |
-| `tagPosition` | `''` | `null` (an empty string still works) |
+| `tagPosition` | `''` | `'inline'` (an empty string still works) |
 | Symbol between merged values | `'&'` | `','` (change it with the `tag-separator` slot) |
 
 ### v-model and events

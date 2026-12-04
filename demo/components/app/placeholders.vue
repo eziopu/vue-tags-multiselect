@@ -12,7 +12,7 @@ const defaults = ATTRIBUTES.placeholders
 const i18nAppPath = 'attributes.app'
 const attributes = ref({
   loading: false,
-  create: false,
+  creatable: false,
   conjunction: 'AND',
   placeholder: '',
   placeholders: {
@@ -73,7 +73,7 @@ const attributes = ref({
             model="input"
             label="selectDone"
             v-model="attributes.placeholders.selectDone"
-            :disabled="attributes.create == false"
+            :disabled="attributes.creatable == false"
             :placeholder="defaults.selectDone"
           />
           <LabelAndControls
@@ -81,7 +81,7 @@ const attributes = ref({
             model="input"
             label="finish"
             v-model="attributes.placeholders.finish"
-            :disabled="attributes.create == true"
+            :disabled="attributes.creatable == true"
             :placeholder="defaults.finish"
           />
           <LabelAndControls
@@ -103,7 +103,7 @@ const attributes = ref({
           model="radio"
         />
         <LabelAndControls label="loading" v-model="attributes.loading" />
-        <LabelAndControls label="create" v-model="attributes.create" />
+        <LabelAndControls label="creatable" v-model="attributes.creatable" />
 
         <div class="depiction">
           <ul style="margin-left: -12px; margin-top: 20px">

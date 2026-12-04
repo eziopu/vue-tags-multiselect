@@ -82,8 +82,8 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
     }
 
     if (key == null) {
-      if (props.create == false) {
-        warn(`ignored "${value}": a tag without key needs props create to be true`)
+      if (props.creatable == false) {
+        warn(`ignored "${value}": a tag without key needs props creatable to be true`)
         return null
       }
       if (token.operator != null && token.operator !== DEFAULT_OPERATOR) {

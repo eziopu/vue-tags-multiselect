@@ -16,12 +16,12 @@ const ATTRIBUTE_VALIDATIONS = {
     message: 'Attribute loading is false'
   },
   'placeholders.selectDone': {
-    condition: (attrs) => attrs.create.value === false,
-    message: 'Attribute create is false'
+    condition: (attrs) => attrs.creatable.value === false,
+    message: 'Attribute creatable is false'
   },
   'placeholders.finish': {
-    condition: (attrs) => attrs.create.value === true,
-    message: 'Attribute create is true'
+    condition: (attrs) => attrs.creatable.value === true,
+    message: 'Attribute creatable is true'
   }
 }
 

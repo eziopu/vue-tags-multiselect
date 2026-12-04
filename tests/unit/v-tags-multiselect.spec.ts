@@ -127,7 +127,7 @@ describe('選完標題後搜尋值', () => {
   })
 
   it('search 關閉時，不是 custom 的 dropdown 選完標題後不能輸入', async () => {
-    ms = mountMultiselect(COUNTRY, { search: false })
+    ms = mountMultiselect(COUNTRY, { searchable: false })
     await ms.focus()
     await ms.clickOption('Country')
 

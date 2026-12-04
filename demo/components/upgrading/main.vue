@@ -10,6 +10,8 @@ const i18n = 'ui.page.upgrading'
 
 // 名稱本身不分語系，只有「位置」與補充說明要翻譯（補充說明自帶括號；英文的前面帶空格，中文用全形括號不加）
 const renamed = [
+  { where: 'prop', from: 'search', to: 'searchable' },
+  { where: 'prop', from: 'create', to: 'creatable' },
   { where: 'slot', from: 'tag-conjunction', to: 'tag-separator' },
   { where: 'slot', from: 'option-OR-conjunction', to: 'option-or' },
   { where: 'status', from: 'delect-down', to: 'select-done' },
@@ -25,13 +27,14 @@ const renamed = [
 // name：屬性名稱（不翻譯）；label：要翻譯的說明
 const defaults = [
   { name: 'conjunction', from: "''", to: 'null', note: 'emptyString' },
-  { name: 'tagPosition', from: "''", to: 'null', note: 'emptyString' },
+  { name: 'tagPosition', from: "''", to: "'inline'", note: 'emptyString' },
   { label: 'separator', from: "'&'", to: "','", note: 'separatorSlot' }
 ]
 
 // 各段的項目數（locale 以 "1"、"2"… 編號）
 const lists = {
   install: 3,
+  why: 6,
   events: 4,
   behavior: 7,
   new: 6
@@ -70,7 +73,7 @@ const lists = {
     </div>
     <ToolTitle element="h4">{{ $t(`${i18n}.why.title`) }}</ToolTitle>
     <ul class="upgrading__list">
-      <li v-for="n in 5" :key="n" v-html="$t(`${i18n}.why.items.${n}`)"></li>
+      <li v-for="n in lists.why" :key="n" v-html="$t(`${i18n}.why.items.${n}`)"></li>
     </ul>
 
     <ToolTitle>{{ $t(`${i18n}.defaults.title`) }}</ToolTitle>

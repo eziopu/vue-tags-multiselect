@@ -200,7 +200,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
           // 同一個值（含運算子）已經有 tag 時 setTagToTags 不會再建一個，其餘照建立成功處理（清掉輸入）
           if (
-            props.create == true &&
+            props.creatable == true &&
             stashTag.key == null &&
             isEditMode.value == false
           ) {

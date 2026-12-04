@@ -36,7 +36,7 @@ const settingDemoDropdown = (input) => {
 }
 
 const attributes = reactive({
-  create: true,
+  creatable: true,
   clearable: true,
   loading: false,
   conjunction: 'null'
@@ -101,7 +101,7 @@ const attributes = reactive({
         <span class="general-demo__label">attributes : </span>
         <div class="general-demo__attributes-controls grid">
           <LabelAndControls label="clearable" v-model="attributes.clearable" />
-          <LabelAndControls label="create" v-model="attributes.create" />
+          <LabelAndControls label="creatable" v-model="attributes.creatable" />
           <LabelAndControls label="loading" v-model="attributes.loading" />
           <LabelAndControls
             label="conjunction"

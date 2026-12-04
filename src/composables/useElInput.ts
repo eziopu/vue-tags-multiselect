@@ -28,7 +28,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
   const appIsLock = dep.appIsLock
   const appIsFinish = dep.appIsFinish
   const elInputDisabled = computed(() => {
-    return appIsLock.value == true || appIsFinish.value == true || (props.search == false && props.create == false)
+    return appIsLock.value == true || appIsFinish.value == true || (props.searchable == false && props.creatable == false)
   })
 
   const elInputMaxlength = computed(() => {
@@ -37,7 +37,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
     // 運算子還沒選時不能輸入（輸入值要等運算子確定）
     if (stashTag.operator == null) return 0
     // 選完標題後：custom 可輸入自己的值；有開 search 時可搜尋這個 dropdown 的值
-    return stashTag.custom == true || props.search == true ? 99 : 0
+    return stashTag.custom == true || props.searchable == true ? 99 : 0
   })
 
 

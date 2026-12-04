@@ -20,7 +20,7 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
     const result: StatusValue[] = []
     if (props.disabled == true) result.push('disabled')
     if (props.loading == true) result.push('loading')
-    if (elInputValue.value != '' && props.search == true) {
+    if (elInputValue.value != '' && props.searchable == true) {
       result.push('searching')
     }
     if (isEditMode.value == true) {
@@ -31,7 +31,7 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
       result.push('finish')
     }
     // 選項都選完、但仍可建立標籤（create）；不能建立時選完就是 finish
-    if (appIsFinish.value == false && isAllDropdownIsDown.value == true && props.create == true) {
+    if (appIsFinish.value == false && isAllDropdownIsDown.value == true && props.creatable == true) {
       result.push('select-done')
     }
 

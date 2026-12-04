@@ -143,8 +143,8 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
       return done('select the title and merge the value')
     }
 
-    if (props.create == false) {
-      return fail('key not found and props create is false')
+    if (props.creatable == false) {
+      return fail('key not found and props creatable is false')
     }
     setTagToTags({ ...input, ...resolveOperator(input.key, requestedOperator) })
     setStashTag()

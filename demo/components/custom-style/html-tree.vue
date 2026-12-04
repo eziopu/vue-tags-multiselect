@@ -23,7 +23,7 @@ const i18n = 'ui.page.customStyle.html-tree'
           <ul>
             <li>
               <span class="caret"></span>div.v-tags-multiselect__tags.v-overflow-tags (v-if
-              attribute <code class="tag">tag-position</code> not null)
+              attribute <code class="tag">tag-position</code> is top or bottom)
             </li>
             <li>
               <ul>

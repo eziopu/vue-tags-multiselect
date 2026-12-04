@@ -40,7 +40,7 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
 
   // 還沒有任何 dropdown（例如選項還沒從 API 載入）不算選完：否則輸入框會被鎖住、顯示 finish
   const appIsFinish = computed(() => {
-    return isAllDropdownIsDown.value == true && props.create == false && Object.keys(dropdownStatus).length > 0
+    return isAllDropdownIsDown.value == true && props.creatable == false && Object.keys(dropdownStatus).length > 0
   })
 
   // ============== PROVIDE ==============
