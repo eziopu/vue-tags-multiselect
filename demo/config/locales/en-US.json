@@ -181,7 +181,7 @@
       "no_title": "A dropdown without a title always shows all its options, whatever its <code class='tag'>display-all</code> is",
       "display-value": "Show the raw value on the tag instead of the option's HTML",
       "disabled": "Whether to disable this option",
-      "divided": "Whether to show a divider below it",
+      "divided": "Whether to show a divider above it",
       "selected": "Whether to select this option automatically",
       "selected__notice": "Applied once, when the option mounts (initialize() re-renders the options, so it applies again then); setting it to true later, or clearing the tags, does not select it again. The tag can still be deleted. Ignored when v-model already has a value (v-model wins, like a native <select v-model>)",
       "html": "Content to display, rendered as HTML (never put user input or unchecked API data in it) *If not present, value is shown as plain text"

@@ -181,7 +181,7 @@
       "no_title": "沒有標題的 dropdown 一律顯示所有選項，不論 <code class='tag'>display-all</code> 的值",
       "display-value": "tag 上顯示原始的 value，而不是 option 的 HTML",
       "disabled": "是否停用這個選項",
-      "divided": "是否在下方顯示分隔線",
+      "divided": "是否在上方顯示分隔線",
       "selected": "是否自動選取這個選項",
       "selected__notice": "只在 option 掛載時套用一次（initialize() 會重新渲染選項，所以那時會再套用）；之後才改成 true、或清掉 tag，都不會再選取。產生的 tag 還是可以被刪除；v-model 有值時不生效（以 v-model 為準，同原生 <select v-model>）",
       "html": "顯示的內容，以 HTML 渲染（不要放使用者輸入或未經處理的 API 資料）*若沒有則以純文字顯示 value"
