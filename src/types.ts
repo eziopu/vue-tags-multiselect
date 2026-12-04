@@ -368,8 +368,8 @@ export interface VTagsMultiselectExpose {
   initialize: () => void
   focus: () => void
   blur: () => void
-  /** 清空輸入框 */
-  clear: () => void
+  /** 清空輸入框的文字（不動 tag；清掉 tag 用 `clearTags()`） */
+  clearInput: () => void
   /** 清掉所有 tag */
   clearTags: () => void
   pushTag: (tag: PushTagInput) => void

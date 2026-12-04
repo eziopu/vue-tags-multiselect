@@ -14,7 +14,7 @@ const elGeneralDemo = ref(null);
 const ATTRIBUTES = {
   focus: false,
   blur: true,
-  clear: false,
+  clearInput: false,
   clearTags: false,
   initialize: false,
 };

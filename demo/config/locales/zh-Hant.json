@@ -111,7 +111,7 @@
     "exposes": {
       "focus": "讓輸入框取得焦點",
       "blur": "讓輸入框失去焦點，並關閉下拉選單",
-      "clear": "清空輸入框的文字",
+      "clearInput": "清空輸入框的文字",
       "clearTags": "移除所有 tag",
       "initialize": "重設元件：移除所有 tag、清空輸入框，並重新渲染選項",
       "pushTag": "以程式新增 tag",

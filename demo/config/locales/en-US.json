@@ -111,7 +111,7 @@
     "exposes": {
       "focus": "Focuses the input",
       "blur": "Removes focus from the input and closes the dropdown",
-      "clear": "Clears the text in the input",
+      "clearInput": "Clears the text in the input",
       "clearTags": "Removes all tags",
       "initialize": "Resets the component: removes the tags, clears the input and re-renders the options",
       "pushTag": "Adds a tag from code",

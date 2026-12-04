@@ -22,7 +22,7 @@ export default function useExpose(dep: UseExposeDeps) {
   }
 
   const elInputValue = dep.elInputValue
-  const clear = (): void => {
+  const clearInput = (): void => {
     elInputValue.value = ''
   }
 
@@ -44,7 +44,7 @@ export default function useExpose(dep: UseExposeDeps) {
 
   const pushTag = dep.pushTag
 
-  const exposed: VTagsMultiselectExpose = { initialize, focus, blur, clear, clearTags, pushTag }
+  const exposed: VTagsMultiselectExpose = { initialize, focus, blur, clearInput, clearTags, pushTag }
 
   return {
     elAppKeyForRerender,

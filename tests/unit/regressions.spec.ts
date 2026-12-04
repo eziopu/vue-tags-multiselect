@@ -1252,6 +1252,31 @@ describe('輸入法組字中的按鍵交給輸入法', () => {
   })
 })
 
+describe('expose 的 clearInput()', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('只清空輸入框的文字，tag 留著', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+        <v-tag-option value="jp">Japan</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.type('jap')
+
+    ;(ms.app.vm as unknown as { clearInput: () => void }).clearInput()
+    await flushPromises()
+
+    expect(ms.input.element.value).toBe('')
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+})
+
 describe('expose 的 focus()／blur() 移動焦點', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
