@@ -147,6 +147,6 @@ import type {
 - With `conjunction` null, clicking the OR option lists only the keys already used (with Undo to go back), not every key; after one value is added, the list returns to the unused keys.
 - Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With `merge`, it deletes one value, not the whole group.
 - Slots renamed: `tag-conjunction` → `tag-separator`, `option-OR-conjunction` → `option-or` (an uppercase slot name does not work in in-DOM templates, where the browser lowercases attribute names).
-- The `status` value `delect-down` is renamed `select-down`.
+- The `status` value `delect-down` is renamed `select-done`, and `placeholders.selectDown` is renamed `selectDone` ("down" was a misspelling of "done").
 - Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
 - Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are `<button>`s with an accessible name.

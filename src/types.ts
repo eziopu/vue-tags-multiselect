@@ -49,7 +49,7 @@ export interface OperatorOption {
 export interface PlaceholdersModel {
   initial: string
   loading: string
-  selectDown: string
+  selectDone: string
   finish: string
   /** 就地編輯 tag 時輸入了重複值的提示 */
   tagValueRepeat: string
@@ -309,7 +309,7 @@ export interface TagValueComponentProp {
 // ====== Emits ======
 
 /** `status` 事件陣列裡的值 */
-export type StatusValue = 'disabled' | 'loading' | 'searching' | 'editing' | 'selecting' | 'finish' | 'select-down'
+export type StatusValue = 'disabled' | 'loading' | 'searching' | 'editing' | 'selecting' | 'finish' | 'select-done'
 
 /**
  * `remove-tag` 事件的值：被刪掉的 tag，格式與 v-model 陣列的元素相同（含運算子）。

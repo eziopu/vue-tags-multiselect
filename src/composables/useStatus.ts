@@ -32,7 +32,7 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
     }
     // 選項都選完、但仍可建立標籤（create）；不能建立時選完就是 finish
     if (appIsFinish.value == false && isAllDropdownIsDown.value == true && props.create == true) {
-      result.push('select-down')
+      result.push('select-done')
     }
 
     return result
@@ -44,7 +44,7 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
     searching: 'searching',
     editing: 'edit the tag',
     finish: 'app is done',
-    'select-down': 'the options have been selected',
+    'select-done': 'the options have been selected',
   }
 
   // 掛載期間 dropdown／option 陸續註冊，status 會一直變；掛載完才開始 emit，

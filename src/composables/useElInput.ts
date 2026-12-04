@@ -47,7 +47,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
       return props.placeholder
     }
 
-    const { initial, loading, selectDown, finish } = placeholders.value
+    const { initial, loading, selectDone, finish } = placeholders.value
 
     if (props.loading == true) return loading
     if (appIsFinish.value == true) return finish
@@ -57,7 +57,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
     }
 
     if (isAllDropdownIsDown.value == true) {
-      return selectDown
+      return selectDone
     }
     return ''
   })

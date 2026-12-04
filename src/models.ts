@@ -30,7 +30,7 @@ export function getPlaceholdersModel(item: Partial<PlaceholdersModel> = {}): Pla
   return {
     initial: item.initial || '',
     loading: item.loading || 'Wait a moment, please.',
-    selectDown: item.selectDown || 'Selected End.',
+    selectDone: item.selectDone || 'Selected End.',
     finish: item.finish || 'Finish.',
     tagValueRepeat: item.tagValueRepeat || 'repeat !',
   }

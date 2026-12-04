@@ -18,7 +18,7 @@ export const ATTRIBUTES = {
   placeholders: {
     initial: '',
     loading: 'Wait a moment, please.',
-    selectDown: 'Selected End.',
+    selectDone: 'Selected End.',
     finish: 'Finish.',
     tagValueRepeat: 'repeat !'
   }
@@ -46,7 +46,7 @@ export const EVENTS = {
 }
 
 export const EVENTS_RETURN_VALUES = {
-  status: ['disabled', 'loading', 'searching', 'editing', 'selecting', 'finish', 'select-down']
+  status: ['disabled', 'loading', 'searching', 'editing', 'selecting', 'finish', 'select-done']
 }
 
 //------------------------------------------------------------------------------

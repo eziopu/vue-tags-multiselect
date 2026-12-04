@@ -1421,7 +1421,7 @@ describe('create=false 且選項還沒載入', () => {
     expect(ms.input.attributes('maxlength')).toBe('0')
     const statuses = (ms.app.emitted('status') ?? []) as StatusValue[][][]
     expect(statuses[statuses.length - 1][0]).toContain('finish')
-    expect(statuses.flat(2)).not.toContain('select-down')
+    expect(statuses.flat(2)).not.toContain('select-done')
   })
 })
 

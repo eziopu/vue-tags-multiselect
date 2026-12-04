@@ -56,8 +56,8 @@
         "initial": "Shown when there are no tags",
         "loading": "Shown while loading",
         "loading__notice": "Only used when the <code class='tag'>loading</code> attribute is true",
-        "selectDown": "Shown when every option is selected but tags can still be created from the input",
-        "selectDown__notice": "Only used when the <code class='tag'>create</code> attribute is true",
+        "selectDone": "Shown when every option is selected but tags can still be created from the input",
+        "selectDone__notice": "Only used when the <code class='tag'>create</code> attribute is true",
         "finish": "Shown when every option is selected and no more tags can be added",
         "finish__notice": "Only used when the <code class='tag'>create</code> attribute is false",
         "tagValueRepeat": "Shown when an edited tag value duplicates another tag",
@@ -100,7 +100,7 @@
         "searching": "The input has text and <code class='tag'>search</code> is true",
         "editing": "A tag is being edited",
         "finish": "Every option is selected and <code class='tag'>create</code> is false",
-        "select-down": "Every option is selected but <code class='tag'>create</code> is true"
+        "select-done": "Every option is selected but <code class='tag'>create</code> is true"
       },
       "clear": "Triggered when the user clicks the clear button",
       "inputValue": "Triggered on every change of the input; the value is its text",

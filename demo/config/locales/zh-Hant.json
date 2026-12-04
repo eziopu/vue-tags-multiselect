@@ -56,8 +56,8 @@
         "initial": "沒有任何 tag 時顯示",
         "loading": "載入中顯示",
         "loading__notice": "僅在參數 <code class='tag'>loading</code> 為 true 時使用",
-        "selectDown": "選項都選完、但仍可從輸入框建立 tag 時顯示",
-        "selectDown__notice": "僅在參數 <code class='tag'>create</code> 為 true 時使用",
+        "selectDone": "選項都選完、但仍可從輸入框建立 tag 時顯示",
+        "selectDone__notice": "僅在參數 <code class='tag'>create</code> 為 true 時使用",
         "finish": "選項都選完、不能再新增 tag 時顯示",
         "finish__notice": "僅在參數 <code class='tag'>create</code> 為 false 時使用",
         "tagValueRepeat": "編輯 tag 的值與其他 tag 重複時顯示",
@@ -100,7 +100,7 @@
         "searching": "輸入框有文字，且 <code class='tag'>search</code> 為 true",
         "editing": "正在編輯 tag",
         "finish": "選項都選完，且 <code class='tag'>create</code> 為 false",
-        "select-down": "選項都選完，但 <code class='tag'>create</code> 為 true"
+        "select-done": "選項都選完，但 <code class='tag'>create</code> 為 true"
       },
       "clear": "使用者點擊清除鈕時觸發",
       "inputValue": "輸入框內容每次改變時觸發，值為目前的文字",

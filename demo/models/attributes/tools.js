@@ -15,7 +15,7 @@ const ATTRIBUTE_VALIDATIONS = {
     condition: (attrs) => attrs.loading.value === false,
     message: 'Attribute loading is false'
   },
-  'placeholders.selectDown': {
+  'placeholders.selectDone': {
     condition: (attrs) => attrs.create.value === false,
     message: 'Attribute create is false'
   },
