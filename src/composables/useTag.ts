@@ -1,5 +1,5 @@
 import { ref, reactive, provide, computed, watch, readonly } from 'vue'
-import type { TagModel, TagsGroupByKeyModel, AppEmit } from '../types'
+import type { TagModel, TagsGroupByKeyModel, AppEmit, SelectingTag } from '../types'
 import type { UseTagDeps } from './types'
 import createDict from '../utils/createDict'
 import toTagToken from '../utils/toTagToken'
@@ -206,11 +206,14 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
   // ============== EMIT ==============
 
+  // 只送純值（同 v-model 的元素）：custom 的意思也和 v-model 相同（值是使用者自行輸入的）
   watch(stashTag, (value) => {
     if (value.key) {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { id, ...rest } = value
-      emit('selecting-tag', rest)
+      const tag: SelectingTag = { key: value.key, operator: value.operator, value: value.value }
+      if (value.value != null && value.valueElm == null) {
+        tag.custom = true
+      }
+      emit('selecting-tag', tag)
     } else {
       emit('selecting-tag', {})
     }

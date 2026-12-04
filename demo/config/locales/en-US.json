@@ -106,7 +106,7 @@
       "inputValue": "Triggered on every change of the input; the value is its text",
       "visibleChange": "Triggered when the dropdown opens or closes; the value is whether it is open",
       "removeTag": "Triggered when the user removes a tag (delete button, Backspace, or emptying the tag's value); the value is that tag in the v-model format ({'{'} key, operator, value, custom? {'}'}). Not triggered by the clear button (which sends clear), clearTags(), initialize() or changes made through v-model; watch v-model to see every change",
-      "selectingTag": "Triggered when the tag being selected changes (a title or an operator is chosen, or a tag is being edited); sends {'{'}{'}'} when it ends"
+      "selectingTag": "Triggered when the tag being selected changes (a title or an operator is chosen, or a tag is being edited); the value is {'{'} key, operator, value, custom? {'}'} (operator is null while the operator is not chosen yet, value is null before a value is chosen), and {'{'}{'}'} when it ends"
     },
     "exposes": {
       "focus": "Focuses the input",

@@ -324,18 +324,18 @@ export type StatusValue = 'disabled' | 'loading' | 'searching' | 'editing' | 'se
  */
 export type RemovedTag = TagToken
 
-/** `selecting-tag` 事件的值：正在選取中（已選標題、還沒完成）的 tag；結束選取時送 `{}` */
+/**
+ * `selecting-tag` 事件的值：正在選取（已選標題、還沒完成）或正在編輯的 tag，格式接近 v-model 的元素；
+ * 結束時送 `{}`。和其他事件一樣只送純值，不含 HTML
+ */
 export interface SelectingTag {
-  key: string | null
-  value: string | null
+  key: string
   /** null = 還在選運算子 */
   operator: string | null
-  titleElm: string | null
-  valueElm: string | null
-  operatorElm: string | null
-  classList: string[]
-  custom: boolean
-  displayValue: boolean
+  /** null = 還沒選值；編輯 tag 時是原本的值 */
+  value: string | null
+  /** 值是使用者自行輸入的（同 v-model 的 `custom`） */
+  custom?: boolean
 }
 
 export type VTagsMultiselectEmits = {

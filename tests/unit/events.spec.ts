@@ -119,3 +119,35 @@ describe('remove-tag 事件', () => {
     expect(ms.app.emitted('remove-tag')).toBeUndefined()
   })
 })
+
+describe('selecting-tag 事件', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const last = () => {
+    const emitted = ms.app.emitted('selecting-tag') ?? []
+    return emitted[emitted.length - 1]?.[0]
+  }
+
+  it('只送純值：選了標題送 { key, operator, value: null }，完成後送 {}', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    expect(last()).toEqual({ key: 'country', operator: '=', value: null })
+
+    await ms.clickOption('Taiwan')
+    expect(last()).toEqual({})
+  })
+
+  it('有多個運算子時，還沒選運算子送 operator: null', async () => {
+    ms = mountMultiselect(`
+      <v-tag-dropdown value="age" :operators="['>', '<']" custom>
+        <v-tag-option title>Age</v-tag-option>
+      </v-tag-dropdown>
+    `)
+    await ms.focus()
+    await ms.clickOption('Age')
+
+    expect(last()).toEqual({ key: 'age', operator: null, value: null })
+  })
+})

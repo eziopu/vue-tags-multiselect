@@ -106,7 +106,7 @@
       "inputValue": "輸入框內容每次改變時觸發，值為目前的文字",
       "visibleChange": "下拉選單開啟或關閉時觸發，值為是否開啟",
       "removeTag": "使用者刪除 tag 時觸發（刪除鈕、Backspace、清空 tag 的值）；值是被移除的 tag，格式與 v-model 陣列的元素相同（{'{'} key, operator, value, custom? {'}'}）。清除鈕（改送 clear）、clearTags()、initialize() 與外部設 v-model 都不會觸發；要掌握每次變動請看 v-model",
-      "selectingTag": "選取中的 tag 改變時觸發（選了標題、運算子，或正在編輯 tag）；結束時送出 {'{'}{'}'}"
+      "selectingTag": "選取中的 tag 改變時觸發（選了標題、運算子，或正在編輯 tag）；值為 {'{'} key, operator, value, custom? {'}'}（operator 為 null 代表還在選運算子，value 為 null 代表還沒選值），結束時送出 {'{'}{'}'}"
     },
     "exposes": {
       "focus": "讓輸入框取得焦點",

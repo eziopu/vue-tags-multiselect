@@ -140,6 +140,7 @@ import type {
 - Tag values are rendered as plain text, never as HTML (they may come from user input or v-model). Use the option's content or the `tag-value` slot for HTML.
 - In the `options` data, plain strings and `value` are shown as plain text; 1.x rendered them as HTML. Put HTML in `html` (`{ value: 'kr', html: '<b>Korea</b>' }`; 1.x called it `element`).
 - `input-value` and `visible-change` send the plain value on every change.
+- `selecting-tag` sends plain values, `{ key, operator, value, custom? }` (`operator` is null while it is not chosen yet, `value` is null before a value is chosen); 1.x sent internal fields such as `titleElm`, `valueElm` and `classList`.
 - `remove-tag` sends the removed tag in the `v-model` format (`{ key, operator, value, custom? }`; 1.x sent `{ key, value }`).
 - An option's `selected` only applies while `v-model` is empty (or not bound); when `v-model` has a value it wins, like a native `<select v-model>`.
 - Editing a custom value inside a tag writes it back (and updates `v-model`) on Enter or blur, not on every keystroke. A value that duplicates another tag is not applied: Enter keeps editing, blur restores the original value.
