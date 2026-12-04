@@ -80,7 +80,7 @@ const demo__loading = '<div class="demo__loading"><i class="demo__loading--icon"
 export const SLOTS = {
   'v-tag-dropdown': '',
   'v-tag-option': '',
-  tagConjunction: '&',
+  tagConjunction: ',',
   loading: demo__loading,
   dropdownLoading: demo__loading,
   optionUndo: '<i class="demo__arrow-left"></i> Undo',

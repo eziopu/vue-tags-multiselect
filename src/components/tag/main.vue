@@ -34,9 +34,10 @@
         <div
           v-if="childIndex + 1 != tag.values.length"
           class="v-tag__values--conjunction"
+          :class="{ 'v-tag__values--comma': $slots['tag-conjunction'] == undefined }"
           :key="`conjunction-${value.id}`"
         >
-          <slot name="tag-conjunction">&</slot>
+          <slot name="tag-conjunction">,</slot>
         </div>
       </template>
     </div>
@@ -162,6 +163,12 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
 
     .v-tag__values--conjunction {
       padding: 0px 2px;
+
+      // 預設的逗號貼著前一個值（抵掉值的右 padding），後面留一個空格左右的距離；slot 自訂的內容維持左右對稱
+      &.v-tag__values--comma {
+        padding: 0px;
+        margin-left: -6px;
+      }
     }
   }
 

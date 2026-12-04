@@ -143,6 +143,7 @@ import type {
 - `remove-tag` sends the removed tag in the `v-model` format (`{ key, operator, value, custom? }`; 1.x sent `{ key, value }`).
 - An option's `selected` only applies while `v-model` is empty (or not bound); when `v-model` has a value it wins, like a native `<select v-model>`.
 - Editing a custom value inside a tag writes it back (and updates `v-model`) on Enter or blur, not on every keystroke. A value that duplicates another tag is not applied: Enter keeps editing, blur restores the original value.
+- With `merge`, the values of a tag are separated by a comma by default (was `&`). Pass the `tag-conjunction` slot to use another symbol.
 - With `conjunction` null, clicking the OR option lists only the keys already used (with Undo to go back), not every key; after one value is added, the list returns to the unused keys.
 - Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With `merge`, it deletes one value, not the whole group.
 - The `status` value `delect-down` is renamed `select-down`.

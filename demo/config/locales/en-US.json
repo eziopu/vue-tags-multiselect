@@ -79,7 +79,7 @@
       "loading__notice": "Only used when the <code class='tag'>loading</code> attribute is true",
       "dropdown-loading": "Content shown in the dropdown while it is loading",
       "dropdown-loading__notice": "Shown inside the dropdown; without it, the loading slot's content is used",
-      "tag-conjunction": "Symbol between the merged values of a tag",
+      "tag-conjunction": "Symbol between the merged values of a tag; a comma by default",
       "tag-conjunction__notice": "Only used when the <code class='tag'>merge</code> attribute is true",
       "tag-value": "Custom display of a tag value. Receives <code class='tag'>{'{'} tag {'}'}</code> (the same shape as a v-model item: key, operator, value, custom)",
       "tag-value__notice": "When the slot renders nothing for a tag, the default content is shown",

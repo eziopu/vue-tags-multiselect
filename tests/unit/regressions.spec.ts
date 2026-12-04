@@ -1619,3 +1619,38 @@ describe('conjunction 為 null：用過的 key 都不能再選時不出現 OR', 
     expect(hasOR()).toBe(true)
   })
 })
+
+describe('merge 後值之間的符號', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+  `
+  const MODEL = [
+    { key: 'country', operator: '=', value: 'tw' },
+    { key: 'country', operator: '=', value: 'jp' },
+  ]
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  // tag 在輸入框內（預設）與在輸入框外（tagPosition）是兩處渲染，兩處都要測
+  it.each([{}, { tagPosition: 'top' }] as const)('預設是逗號 %o', async (position) => {
+    ms = mountMultiselect(SLOT, { merge: true, ...position }, { model: MODEL })
+    await flushPromises()
+
+    const separator = ms.wrapper.find('.v-tag__values--conjunction')
+    expect(separator.text()).toBe(',')
+    expect(separator.classes()).toContain('v-tag__values--comma')
+  })
+
+  it.each([{}, { tagPosition: 'top' }] as const)('tag-conjunction slot 可以換掉，換掉後不套逗號的間距 %o', async (position) => {
+    ms = mountMultiselect(`${SLOT}<template #tag-conjunction>&amp;</template>`, { merge: true, ...position }, { model: MODEL })
+    await flushPromises()
+
+    const separator = ms.wrapper.find('.v-tag__values--conjunction')
+    expect(separator.text()).toBe('&')
+    expect(separator.classes()).not.toContain('v-tag__values--comma')
+  })
+})

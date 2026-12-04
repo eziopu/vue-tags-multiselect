@@ -20,7 +20,8 @@
         :key="tagKey(tag)"
         :tag="tag"
       >
-        <template v-slot:tag-conjunction>
+        <!-- 只在使用者有給時才往下傳：VTag 依此決定用預設的逗號（與它的間距）還是自訂內容 -->
+        <template v-if="$slots['tag-conjunction']" v-slot:tag-conjunction>
           <slot name="tag-conjunction"></slot>
         </template>
         <template #tag-value="slotProps">
@@ -47,7 +48,7 @@
           :key="tagKey(tag)"
           :tag="tag"
         >
-          <template v-slot:tag-conjunction>
+          <template v-if="$slots['tag-conjunction']" v-slot:tag-conjunction>
             <slot name="tag-conjunction"></slot>
           </template>
           <template #tag-value="slotProps">

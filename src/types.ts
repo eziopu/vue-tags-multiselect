@@ -352,7 +352,7 @@ export interface VTagsMultiselectSlots {
   default?: () => unknown
   /** 自訂 tag 值的顯示；對某個 tag 沒渲染任何東西時退回預設內容 */
   'tag-value'?: (props: { tag: TagToken }) => unknown
-  /** merge 時值之間的連接符號（預設 `&`） */
+  /** merge 時值之間的符號（預設是逗號）；有給這個 slot 就換成它的內容 */
   'tag-conjunction'?: () => unknown
   loading?: () => unknown
   'dropdown-loading'?: () => unknown

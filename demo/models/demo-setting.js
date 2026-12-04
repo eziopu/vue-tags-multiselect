@@ -9,7 +9,8 @@ import {
 
 export const DEMO_SETTING = {
   attributes: ATTRIBUTES,
-  slots: SLOTS,
+  // tag-conjunction 留空：demo 不傳 slot，顯示元件預設的逗號（傳了 slot 就不套逗號的間距）
+  slots: { ...SLOTS, tagConjunction: '' },
   events: EVENTS,
   exposes: EXPOSES,
   option: {
