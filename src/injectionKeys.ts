@@ -36,6 +36,8 @@ export const appEditTagIdKey: InjectionKey<Readonly<Ref<number>>> = Symbol('appE
 // === useApp ===
 export const appPropsKey: InjectionKey<Readonly<AppProps>> = Symbol('appProps')
 export const appConjunctionKey: InjectionKey<Readonly<Ref<string>>> = Symbol('appConjunction')
+/** 使用者在系統選單點了 OR（conjunction 為 null 時）；props 固定的 OR 不算 */
+export const appIsORChosenKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsORChosen')
 export const appKeydownKey: InjectionKey<DeepReadonly<KeydownModel>> = Symbol('appKeydown')
 export const appElInputValueKey: InjectionKey<Readonly<Ref<string>>> = Symbol('appElInputValue')
 export const appIsEnableKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsEnable')

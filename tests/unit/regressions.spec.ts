@@ -1424,3 +1424,140 @@ describe('create=false 且選項還沒載入', () => {
     expect(statuses.flat(2)).not.toContain('select-down')
   })
 })
+
+describe('conjunction 為 null 時點 OR：只列出用過的 key', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+      <v-tag-option value="kr">Korea</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="name">
+      <v-tag-option title>Name</v-tag-option>
+      <v-tag-option value="amy">Amy</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  /** 畫面上看得到的 option（自己沒隱藏、所屬 dropdown 也沒隱藏） */
+  const visible = () =>
+    ms.wrapper
+      .findAll('.v-option')
+      .filter((o) => !o.classes().includes('hidden') && (o.element as HTMLElement).closest('.v-dropdown.hidden') == null)
+      .map((o) => o.text().trim())
+
+  const pickTaiwanThenOR = async () => {
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    expect(visible()).toEqual(['OR', 'Name'])
+    await ms.clickSystemOption('conjunction')
+  }
+
+  it('點 OR 後只列出用過的 key 與返回；選完一個值就回到一般清單', async () => {
+    ms = mountMultiselect(SLOT)
+    await pickTaiwanThenOR()
+    expect(visible()).toEqual(['Undo', 'Country'])
+
+    await ms.clickOption('Country')
+    await ms.clickOption('Japan')
+
+    expect(ms.tags()).toEqual(['Country Taiwan Japan'])
+    expect(visible()).toEqual(['OR', 'Name'])
+  })
+
+  it('返回一次退一步：先退回選標題前的 OR 清單，再退出 OR', async () => {
+    ms = mountMultiselect(SLOT)
+    await pickTaiwanThenOR()
+    await ms.clickOption('Country')
+
+    await ms.clickSystemOption('undo')
+    expect(visible()).toEqual(['Undo', 'Country'])
+
+    await ms.clickSystemOption('undo')
+    expect(visible()).toEqual(['OR', 'Name'])
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+
+  it('Backspace 同返回：標題 → OR 清單 → 一般清單，tag 都留著', async () => {
+    ms = mountMultiselect(SLOT)
+    await pickTaiwanThenOR()
+    await ms.clickOption('Country')
+
+    await ms.press('Backspace')
+    expect(visible()).toEqual(['Undo', 'Country'])
+
+    await ms.press('Backspace')
+    expect(visible()).toEqual(['OR', 'Name'])
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+  })
+
+  it('OR 清單裡搜尋：只比對用過的 key', async () => {
+    ms = mountMultiselect(SLOT)
+    await pickTaiwanThenOR()
+
+    await ms.type('a')
+
+    expect(visible()).not.toContain('Name')
+    expect(visible()).not.toContain('Amy')
+    expect(visible()).toContain('Country')
+  })
+
+  it('只有從輸入框直接建立的 tag（沒有 key）時不出現 OR', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.type('hello')
+    await ms.press('Enter')
+
+    expect(ms.tags()).toEqual(['hello'])
+    expect(visible()).not.toContain('OR')
+  })
+
+  it('全用鍵盤：選 OR、標題、值之後回到一般清單', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    await ms.press('ArrowDown')
+    await ms.press('Enter')
+    expect(visible()).toEqual(['Undo', 'Country'])
+
+    await ms.press('ArrowDown')
+    await ms.press('ArrowDown')
+    await ms.press('Enter')
+    expect(ms.stash()).toContain('Country')
+
+    await ms.press('ArrowDown')
+    await ms.press('ArrowDown')
+    await ms.press('Enter')
+
+    expect(ms.tags()).toEqual(['Country Taiwan Japan'])
+    expect(visible()).toEqual(['OR', 'Name'])
+  })
+
+  it('鍵盤 Enter 選返回：只退回一步，不會接著點下 OR', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.clickOption('Name')
+
+    await ms.press('ArrowDown')
+    await ms.press('Enter')
+
+    expect(ms.stash()).toBeNull()
+    expect(visible()).toEqual(['OR', 'Name'])
+  })
+
+  it('props.conjunction 固定為 OR：一律列出所有 key，沒有返回', async () => {
+    ms = mountMultiselect(SLOT, { conjunction: 'OR' })
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    expect(visible()).toEqual(['Country', 'Name'])
+  })
+})

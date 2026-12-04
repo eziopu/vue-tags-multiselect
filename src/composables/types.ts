@@ -40,9 +40,9 @@ export type UseAppDeps = Pick<ElInputApi, 'elInput' | 'elInputValue'> &
 
 export type UseSystemOptionDeps = Pick<
   TagApi,
-  'tagsGroupByTitle' | 'stashTag' | 'isEditMode' | 'tagsGroupByKey' | 'setStashTag'
+  'tags' | 'tagsGroupByTitle' | 'stashTag' | 'isEditMode' | 'tagsGroupByKey' | 'setStashTag'
 > &
-  Pick<AppApi, 'focusReInit' | 'conjunction' | 'elAppFocus'> &
+  Pick<AppApi, 'focusReInit' | 'conjunction' | 'isORChosen' | 'elAppFocus'> &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown'> &
   Pick<LogApi, 'log'>
@@ -60,7 +60,7 @@ export type UseStatusDeps = Pick<ElInputApi, 'elInputValue'> &
 
 export type UseKeyboardDeps = Pick<
   AppApi,
-  'focusApp' | 'conjunction' | 'keydown' | 'elTags' | 'init' | 'isActiveElementContainApp' | 'focusReInit'
+  'focusApp' | 'conjunction' | 'isORChosen' | 'keydown' | 'elTags' | 'init' | 'isActiveElementContainApp' | 'focusReInit'
 > &
   Pick<
     TagApi,

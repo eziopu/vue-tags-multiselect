@@ -242,15 +242,15 @@ useSyncTagHtml({ tags, stashTag, dropdownStatus })
 
 const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, { tags, stashTag, appIsLock, appIsFinish, isAllDropdownIsDown })
 
-const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, keydown, tabindex, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagId, elInputValue, log, log2, log3, setStashTag })
+const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, isORChosen, keydown, tabindex, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagId, elInputValue, log, log2, log3, setStashTag })
 
-const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, pendingOperators, selectOperator } = useSystemOption({ tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
+const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, pendingOperators, selectOperator } = useSystemOption({ tags, tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, isORChosen, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
 const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props, emit, { isActive, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
 
 useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 
-const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, conjunction: appConjunction, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag })
+const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, conjunction: appConjunction, isORChosen, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag })
 
 const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardActiveOption })
 

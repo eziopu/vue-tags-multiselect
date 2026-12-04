@@ -5,6 +5,7 @@ import {
   appEditTagIdKey,
   appStashTagKey,
   appConjunctionKey,
+  appIsORChosenKey,
   appKeyboardActiveOptionKey,
   appHasModelValueKey,
   dropdownPropsKey,
@@ -27,6 +28,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
   const appEditTagId = inject(appEditTagIdKey)!;
   const appStashTag = inject(appStashTagKey)!;
   const appConjunction = inject(appConjunctionKey)!;
+  const appIsORChosen = inject(appIsORChosenKey, computed(() => false));
   const appKeyboardActiveOption = inject(appKeyboardActiveOptionKey, null);
 
   const dropdownProps = inject(dropdownPropsKey, defaultDropdownProps);
@@ -109,6 +111,11 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
       if (isSelectedByKey.value == true) {
         return true;
       }
+    }
+
+    // 使用者點了 OR：只列出已用過的 key（為同一個 key 再加一個值），還沒用過的 key 不列
+    if (appIsORChosen.value == true && isSelectedByKey.value == false) {
+      return true;
     }
 
     // dropdown 已全部選擇過 且未啟用custom

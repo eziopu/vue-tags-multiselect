@@ -311,11 +311,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     }
 
     // 只清掉使用者透過系統 option 選的 OR；props 固定的 OR／AND 不受 Backspace 影響
-    if (
-      conjunction.value == 'OR' &&
-      props.conjunction != 'OR' &&
-      props.conjunction != 'AND'
-    ) {
+    if (dep.isORChosen.value == true) {
       log(`clear conjunction`)
       conjunction.value = ''
       return
@@ -342,12 +338,12 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     )
   }
 
+  // 只執行一個：Undo 退回後 OR 可能剛好變成可見，不能接著被點下去
   const handleSystemOption = (): void => {
     if (isUndoOptionVisible.value) {
       log(`click undo option`)
       elOptionUndo()
-    }
-    if (isORConjunctionOptionVisible.value) {
+    } else if (isORConjunctionOptionVisible.value) {
       log(`click OR conjunction option`)
       elOptionORConjunction()
     }

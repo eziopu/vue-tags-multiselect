@@ -7,6 +7,7 @@ import useSafeTimeout from './useSafeTimeout'
 import {
   appPropsKey,
   appConjunctionKey,
+  appIsORChosenKey,
   appKeydownKey,
   appElInputValueKey,
   appIsEnableKey,
@@ -171,8 +172,12 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
   // ============== PROVIDE ==============
 
+  // 使用者在系統選單點了 OR：只列出已用過的 key，讓同一個 key 再加一個值。props 固定的 OR 不算（一律全部列出）
+  const isORChosen = computed(() => conjunction.value == 'OR' && props.conjunction != 'OR')
+
   provide(appPropsKey, props)
   provide(appConjunctionKey, readonly(conjunction))
+  provide(appIsORChosenKey, isORChosen)
 
   provide(appKeydownKey, readonly(keydown))
   provide(appElInputValueKey, readonly(elInputValue))
@@ -201,6 +206,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
     focusReInit,
 
     conjunction,
+    isORChosen,
     keydown,
     tabindex,
 

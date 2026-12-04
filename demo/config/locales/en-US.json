@@ -34,7 +34,7 @@
       "tagPosition__notice": "Placing the tags above or below does not change <code class='tag'>keyboard</code> operation",
       "conjunction": "Option display mode: whether a key that is already used can be selected again",
       "conjunction__parameters": {
-        "null": "- : A used key is hidden; once a tag is completed, an 'OR' option appears at the top of the dropdown, and clicking it lets you select the same key again (default)",
+        "null": "- : A used key is hidden; once a tag is completed, an 'OR' option appears at the top of the dropdown. Clicking it lists only the keys already used (with Undo to go back), so you can add another value to one of them; after that value, the list returns to the unused keys (default)",
         "OR": "OR: A used key can always be selected again",
         "AND": "AND: A used key cannot be selected again (its dropdown is hidden)"
       },
@@ -85,9 +85,9 @@
       "tag-value__notice": "When the slot renders nothing for a tag, the default content is shown",
       "tag-value__plain": "Values are always shown as plain text (they may come from user input or v-model); to show HTML, put it in the option's content or use this slot",
       "option-undo": "Content of the Undo option in the dropdown",
-      "option-undo__notice": "Only shown after a <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> is selected; goes back one step (to choosing the operator if one is chosen), like Backspace",
+      "option-undo__notice": "Shown after a <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> is selected, or after OR is clicked; goes back one step (to choosing the operator if one is chosen, then out of OR), like Backspace",
       "option-OR-conjunction": "Content of the OR option in the dropdown",
-      "option-OR-conjunction__notice": "Only shown when the <code class='tag'>conjunction</code> attribute is null"
+      "option-OR-conjunction__notice": "Only shown when the <code class='tag'>conjunction</code> attribute is null; clicking it lists only the keys already used"
     },
     "events": {
       "focus": "Triggered when the component gains focus",

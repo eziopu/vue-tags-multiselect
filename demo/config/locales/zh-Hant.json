@@ -34,7 +34,7 @@
       "tagPosition__notice": "放在上方或下方都不影響 <code class='tag'>keyboard</code> 的操作",
       "conjunction": "選項顯示模式：用過的 key 能不能再選",
       "conjunction__parameters": {
-        "null": "- : 用過的 key 會隱藏；完成 tag 後，下拉選單最上方會出現「OR」選項，點了才能再選同一個 key（預設值）",
+        "null": "- : 用過的 key 會隱藏；完成 tag 後，下拉選單最上方會出現「OR」選項，點了之後只列出用過的 key（附「返回」可退出），可以替其中一個 key 再加一個值；加完後回到未用過的 key（預設值）",
         "OR": "OR：用過的 key 一律可以再選",
         "AND": "AND：用過的 key 不能再選（該 dropdown 會隱藏）"
       },
@@ -85,9 +85,9 @@
       "tag-value__notice": "slot 對某個 tag 沒有渲染任何東西時，顯示預設內容",
       "tag-value__plain": "value 一律以純文字顯示（可能來自使用者輸入或 v-model）；要顯示 HTML 請寫在 option 的內容，或用這個 slot",
       "option-undo": "下拉選單中「返回」選項的內容",
-      "option-undo__notice": "選了 <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> 後才顯示；一次退一步（已選運算子時先退回選運算子），同 Backspace",
+      "option-undo__notice": "選了 <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code>、或點了 OR 後顯示；一次退一步（已選運算子時先退回選運算子，再退出 OR），同 Backspace",
       "option-OR-conjunction": "下拉選單中「OR」選項的內容",
-      "option-OR-conjunction__notice": "僅在參數 <code class='tag'>conjunction</code> 為 null 時顯示"
+      "option-OR-conjunction__notice": "僅在參數 <code class='tag'>conjunction</code> 為 null 時顯示；點了之後只列出用過的 key"
     },
     "events": {
       "focus": "元件取得焦點時觸發",
