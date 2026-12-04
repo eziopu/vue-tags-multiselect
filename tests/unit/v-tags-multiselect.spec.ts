@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
+import * as lib from '@/index'
 
 const COUNTRY = `
   <v-tag-dropdown value="country">
@@ -10,6 +11,15 @@ const COUNTRY = `
     <v-tag-option value="jp">Japan</v-tag-option>
   </v-tag-dropdown>
 `
+
+describe('匯出', () => {
+  it('PascalCase 與 1.x 的 camelCase 名稱指向同一個元件', () => {
+    expect(lib.VTagsMultiselect).toBe(lib.vTagsMultiselect)
+    expect(lib.VTagDropdown).toBe(lib.vTagDropdown)
+    expect(lib.VTagOption).toBe(lib.vTagOption)
+    expect(lib.default).toBe(lib.vTagsMultiselect)
+  })
+})
 
 describe('v-tags-multiselect 基本行為', () => {
   let ms: MultiselectDriver

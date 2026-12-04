@@ -54,8 +54,10 @@ or
 
 ```js
 import 'vue-tags-multiselect/dist/style.css'
-import { vTagsMultiselect, vTagDropdown, vTagOption } from 'vue-tags-multiselect'
+import { VTagsMultiselect, VTagDropdown, VTagOption } from 'vue-tags-multiselect'
 ```
+
+The 1.x camelCase names (`vTagsMultiselect`, `vTagDropdown`, `vTagOption`) still work and point to the same components.
 
 ### Usage
 

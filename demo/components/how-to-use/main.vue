@@ -42,7 +42,7 @@ import ShowHtmlCode from '@tools/show-html-code/main.vue'
     </h4>
     <pre><code class="prettyprint lang-js"><!--
       -->import 'vue-tags-multiselect/dist/style.css'
-      import { vTagsMultiselect, vTagDropdown, vTagOption } from 'vue-tags-multiselect'
+      import { VTagsMultiselect, VTagDropdown, VTagOption } from 'vue-tags-multiselect'
     </code></pre>
 
     <h3>Usage</h3>
