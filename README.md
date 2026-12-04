@@ -151,6 +151,7 @@ import type {
 - Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With `merge`, it deletes one value, not the whole group.
 - Slots renamed: `tag-conjunction` → `tag-separator`, `option-OR-conjunction` → `option-or` (an uppercase slot name does not work in in-DOM templates, where the browser lowercases attribute names).
 - `pushTag()` takes `html`, `titleHtml` and `class` (a string or an array) instead of `valueElm`, `titleElm` and `classList`, matching the `options` data.
+- `conjunction` and `tagPosition` default to `null` (1.x: an empty string, which is still treated as `null`).
 - The exposed `clear()` is renamed `clearInput()`: it only clears the input text, while the `clear` event means the clear button removed all tags.
 - The `status` value `delect-down` is renamed `select-done`, and `placeholders.selectDown` is renamed `selectDone` ("down" was a misspelling of "done").
 - Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.

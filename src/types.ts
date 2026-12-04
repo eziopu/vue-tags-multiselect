@@ -217,14 +217,14 @@ export interface DropdownInputObject {
 
 // ====== Component Props ======
 
-/** 同一個 key 能不能重複選：''（預設，選 OR 後才能）、'OR'（一律可以）、'AND'（一律不行） */
-export type Conjunction = '' | 'OR' | 'AND'
+/** 同一個 key 能不能重複選：null（預設，點 OR 後才能）、'OR'（一律可以）、'AND'（一律不行）。1.x 的預設值空字串仍視同 null */
+export type Conjunction = 'OR' | 'AND' | null
 
 /** tag 的刪除鈕：'always' 一律顯示、'edit' 編輯中才顯示、'none' 不顯示 */
 export type DeleteIconMode = 'always' | 'edit' | 'none'
 
-/** tag 的位置：''（預設，和輸入框同一列）、'top'、'bottom' */
-export type TagPosition = '' | 'top' | 'bottom'
+/** tag 的位置：null（預設，和輸入框同一列）、'top'、'bottom'。1.x 的預設值空字串仍視同 null */
+export type TagPosition = 'top' | 'bottom' | null
 
 /** `<v-tags-multiselect>` 的 props */
 export interface VTagsMultiselectProps {

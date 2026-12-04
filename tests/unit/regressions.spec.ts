@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { vTagsMultiselect, vTagDropdown, vTagOption } from '@/index'
-import type { OptionsInput, StatusValue } from '@/types'
+import type { AppProps, OptionsInput, StatusValue } from '@/types'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 
 describe('conjunction 與 Backspace', () => {
@@ -1677,5 +1677,32 @@ describe('merge 後值之間的符號', () => {
     const separator = ms.wrapper.find('.v-tag__separator')
     expect(separator.text()).toBe('&')
     expect(separator.classes()).not.toContain('v-tag__separator--comma')
+  })
+})
+
+describe('conjunction／tagPosition 的預設值是 null，1.x 的空字串視同 null', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it.each([
+    ['不傳', {}],
+    ['null', { conjunction: null, tagPosition: null }],
+    ['空字串（1.x）', { conjunction: '', tagPosition: '' } as unknown as Partial<AppProps>],
+  ] as const)('%s：用過的 key 隱藏、出現 OR；tag 在輸入框同一列', async (_, props) => {
+    ms = mountMultiselect(SLOT, props)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    expect(ms.wrapper.find('.v-option.conjunction').exists()).toBe(true)
+    expect(ms.isHidden('Country')).toBe(true)
+    expect(ms.wrapper.find('.v-tags-multiselect__main--tags .v-tag').exists()).toBe(true)
   })
 })

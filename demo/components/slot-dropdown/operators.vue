@@ -54,7 +54,7 @@ const format = (value) => JSON.stringify(value, null, 2)
             v-if="reloadByI18n"
             :key="conjunction"
             v-model="ageResult"
-            :conjunction="conjunction"
+            :conjunction="conjunction == 'null' ? null : conjunction"
           >
             <v-tag-dropdown value="age" custom :operators="ageOperators">
               <v-tag-option title><i class="fa fa-user"></i> Age (custom)</v-tag-option>
@@ -82,7 +82,7 @@ const format = (value) => JSON.stringify(value, null, 2)
             v-if="reloadByI18n"
             :key="conjunction"
             v-model="statusResult"
-            :conjunction="conjunction"
+            :conjunction="conjunction == 'null' ? null : conjunction"
           >
             <v-tag-dropdown value="status" :operators="statusOperators">
               <v-tag-option title>Status</v-tag-option>
