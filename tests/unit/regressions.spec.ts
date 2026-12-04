@@ -1640,17 +1640,17 @@ describe('merge 後值之間的符號', () => {
     ms = mountMultiselect(SLOT, { merge: true, ...position }, { model: MODEL })
     await flushPromises()
 
-    const separator = ms.wrapper.find('.v-tag__values--conjunction')
+    const separator = ms.wrapper.find('.v-tag__separator')
     expect(separator.text()).toBe(',')
-    expect(separator.classes()).toContain('v-tag__values--comma')
+    expect(separator.classes()).toContain('v-tag__separator--comma')
   })
 
-  it.each([{}, { tagPosition: 'top' }] as const)('tag-conjunction slot 可以換掉，換掉後不套逗號的間距 %o', async (position) => {
-    ms = mountMultiselect(`${SLOT}<template #tag-conjunction>&amp;</template>`, { merge: true, ...position }, { model: MODEL })
+  it.each([{}, { tagPosition: 'top' }] as const)('tag-separator slot 可以換掉，換掉後不套逗號的間距 %o', async (position) => {
+    ms = mountMultiselect(`${SLOT}<template #tag-separator>&amp;</template>`, { merge: true, ...position }, { model: MODEL })
     await flushPromises()
 
-    const separator = ms.wrapper.find('.v-tag__values--conjunction')
+    const separator = ms.wrapper.find('.v-tag__separator')
     expect(separator.text()).toBe('&')
-    expect(separator.classes()).not.toContain('v-tag__values--comma')
+    expect(separator.classes()).not.toContain('v-tag__separator--comma')
   })
 })

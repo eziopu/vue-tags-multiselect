@@ -3,8 +3,7 @@
   --><span
     ><!--
     --><Space /><span class="pln"></span><span class="tag">&lt;template </span
-    ><span class="atn">slot</span><span class="pun">=</span
-    ><span class="atv">"{{ $toKebabCase(keyName) }}"</span><span class="tag">&gt;</span><br /><!--
+    ><span class="atn">#{{ $toKebabCase(keyName) }}</span><span class="tag">&gt;</span><br /><!--
       --><Space :n="2" /><span class="tag">&lt;span&gt;</span>{{ value
     }}<span class="tag">&lt;/span&gt;</span
     ><span class="pln"

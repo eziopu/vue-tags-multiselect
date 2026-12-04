@@ -79,15 +79,15 @@
       "loading__notice": "Only used when the <code class='tag'>loading</code> attribute is true",
       "dropdown-loading": "Content shown in the dropdown while it is loading",
       "dropdown-loading__notice": "Shown inside the dropdown; without it, the loading slot's content is used",
-      "tag-conjunction": "Symbol between the merged values of a tag; a comma by default",
-      "tag-conjunction__notice": "Only used when the <code class='tag'>merge</code> attribute is true",
+      "tag-separator": "Symbol between the merged values of a tag; a comma by default",
+      "tag-separator__notice": "Only used when the <code class='tag'>merge</code> attribute is true",
       "tag-value": "Custom display of a tag value. Receives <code class='tag'>{'{'} tag {'}'}</code> (the same shape as a v-model item: key, operator, value, custom)",
       "tag-value__notice": "When the slot renders nothing for a tag, the default content is shown",
       "tag-value__plain": "Values are always shown as plain text (they may come from user input or v-model); to show HTML, put it in the option's content or use this slot",
       "option-undo": "Content of the Undo option in the dropdown",
       "option-undo__notice": "Shown after a <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> is selected, or after OR is clicked; goes back one step (to choosing the operator if one is chosen, then out of OR), like Backspace",
-      "option-OR-conjunction": "Content of the OR option in the dropdown",
-      "option-OR-conjunction__notice": "Only shown when the <code class='tag'>conjunction</code> attribute is null; clicking it lists only the keys already used"
+      "option-or": "Content of the OR option in the dropdown",
+      "option-or__notice": "Only shown when the <code class='tag'>conjunction</code> attribute is null; clicking it lists only the keys already used"
     },
     "events": {
       "focus": "Triggered when the component gains focus",

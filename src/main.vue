@@ -21,8 +21,8 @@
         :tag="tag"
       >
         <!-- 只在使用者有給時才往下傳：VTag 依此決定用預設的逗號（與它的間距）還是自訂內容 -->
-        <template v-if="$slots['tag-conjunction']" v-slot:tag-conjunction>
-          <slot name="tag-conjunction"></slot>
+        <template v-if="$slots['tag-separator']" v-slot:tag-separator>
+          <slot name="tag-separator"></slot>
         </template>
         <template #tag-value="slotProps">
           <slot name="tag-value" v-bind="slotProps"></slot>
@@ -48,8 +48,8 @@
           :key="tagKey(tag)"
           :tag="tag"
         >
-          <template v-if="$slots['tag-conjunction']" v-slot:tag-conjunction>
-            <slot name="tag-conjunction"></slot>
+          <template v-if="$slots['tag-separator']" v-slot:tag-separator>
+            <slot name="tag-separator"></slot>
           </template>
           <template #tag-value="slotProps">
             <slot name="tag-value" v-bind="slotProps"></slot>
@@ -113,7 +113,7 @@
               </VTagOption>
               <VTagOption v-if="isORConjunctionOptionVisible" class="conjunction">
                 <div @click="elOptionORConjunction()">
-                  <slot name="option-OR-conjunction">OR</slot>
+                  <slot name="option-or">OR</slot>
                 </div>
               </VTagOption>
             </VTagDropdown>

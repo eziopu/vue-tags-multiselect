@@ -36,8 +36,8 @@
         :placeholder="appAttributes.placeholder"
         :placeholders="appAttributes.placeholders"
       >
-        <template v-slot:tag-conjunction v-if="appSlots.tagConjunction != ''">
-          <span v-html="appSlots.tagConjunction"></span>
+        <template v-slot:tag-separator v-if="appSlots.tagSeparator != ''">
+          <span v-html="appSlots.tagSeparator"></span>
         </template>
         <template v-slot:loading v-if="appSlots.loading != ''">
           <span v-html="appSlots.loading"></span>
@@ -45,8 +45,8 @@
         <template v-slot:option-undo v-if="appSlots.optionUndo != ''">
           <span v-html="appSlots.optionUndo"></span>
         </template>
-        <template v-slot:option-OR-conjunction v-if="appSlots.optionORConjunction != ''">
-          <span v-html="appSlots.optionORConjunction"></span>
+        <template v-slot:option-or v-if="appSlots.optionOr != ''">
+          <span v-html="appSlots.optionOr"></span>
         </template>
         <template v-slot:dropdown-loading v-if="appSlots.dropdownLoading != ''">
           <span v-html="appSlots.dropdownLoading"></span>

@@ -1,6 +1,6 @@
 <script>
 export default {
-  name: 'tag-conjunction'
+  name: 'option-or'
 }
 </script>
 
@@ -10,42 +10,35 @@ import { SLOTS } from '@models/attributes/default.js'
 import ShowHtmlCode from '@tools/show-html-code/main.vue'
 
 const demoStatus = ref([])
-const tagConjunctionContent = ref('')
-const merge = ref(true)
+const optionOr = ref('')
 </script>
 
 <template>
-  <div id="tag-conjunction" class="demo" :class="demoStatus">
-    <ToolTitle>Tag conjunction</ToolTitle>
+  <div id="option-or" class="demo" :class="demoStatus">
+    <ToolTitle>Option OR conjunction</ToolTitle>
 
     <div class="depiction">
-      {{ $t(`attributes.slots.tag-conjunction`) }}
-      <div class="sub-depiction">
-        <p v-html="$t(`attributes.slots.tag-conjunction__notice`)"></p>
-      </div>
+      {{ $t(`attributes.slots.option-or`) }}
     </div>
 
-    <div class="attributes flex-between input-select">
+    <div class="attributes flex-between to5-5">
       <LabelAndControls
         model="input"
-        label="tag-conjunction"
-        v-model="tagConjunctionContent"
-        :placeholder="`default : ${SLOTS.tagConjunction}`"
+        label="option-or"
+        v-model="optionOr"
+        :placeholder="`default : ${SLOTS.optionOr}`"
       />
-      <LabelAndControls calss="merge" label="merge" v-model="merge" />
     </div>
 
     <div class="flex-between to5-5">
       <div>
         <ShowHtmlCode
           class="tag prettyprint lang-html customize"
-          :app="{
-            merge: merge
-          }"
           :slots="{
-            tagConjunction: tagConjunctionContent || '...'
+            optionOr: optionOr || '...'
           }"
           :dropdown="{
+            country: { isDisplayForDemo: false },
             name: { isDisplayForDemo: false },
             remark: { isDisplayForDemo: false }
           }"
@@ -55,18 +48,16 @@ const merge = ref(true)
       <GeneralDemo
         class="demo-app"
         v-model="demoStatus"
+        :autoFocus="true"
         :displayShowCodeBtn="false"
-        :app="{
-          merge: merge
-        }"
         :slots="{
-          tagConjunction: tagConjunctionContent
+          optionOr: optionOr
         }"
         :dropdown="{
           name: { isDisplayForDemo: false }
         }"
         :option="{
-          country: [{}, { selected: true }, { selected: true }]
+          country: [{}, { selected: true }]
         }"
       />
     </div>

@@ -1,6 +1,6 @@
 <script>
 export default {
-  name: 'option-OR-conjunction'
+  name: 'tag-separator'
 }
 </script>
 
@@ -10,35 +10,42 @@ import { SLOTS } from '@models/attributes/default.js'
 import ShowHtmlCode from '@tools/show-html-code/main.vue'
 
 const demoStatus = ref([])
-const optionORConjunction = ref('')
+const tagSeparatorContent = ref('')
+const merge = ref(true)
 </script>
 
 <template>
-  <div id="option-OR-conjunction" class="demo" :class="demoStatus">
-    <ToolTitle>Option OR conjunction</ToolTitle>
+  <div id="tag-separator" class="demo" :class="demoStatus">
+    <ToolTitle>Tag conjunction</ToolTitle>
 
     <div class="depiction">
-      {{ $t(`attributes.slots.option-OR-conjunction`) }}
+      {{ $t(`attributes.slots.tag-separator`) }}
+      <div class="sub-depiction">
+        <p v-html="$t(`attributes.slots.tag-separator__notice`)"></p>
+      </div>
     </div>
 
-    <div class="attributes flex-between to5-5">
+    <div class="attributes flex-between input-select">
       <LabelAndControls
         model="input"
-        label="option-OR-conjunction"
-        v-model="optionORConjunction"
-        :placeholder="`default : ${SLOTS.optionORConjunction}`"
+        label="tag-separator"
+        v-model="tagSeparatorContent"
+        :placeholder="`default : ${SLOTS.tagSeparator}`"
       />
+      <LabelAndControls calss="merge" label="merge" v-model="merge" />
     </div>
 
     <div class="flex-between to5-5">
       <div>
         <ShowHtmlCode
           class="tag prettyprint lang-html customize"
+          :app="{
+            merge: merge
+          }"
           :slots="{
-            optionORConjunction: optionORConjunction || '...'
+            tagSeparator: tagSeparatorContent || '...'
           }"
           :dropdown="{
-            country: { isDisplayForDemo: false },
             name: { isDisplayForDemo: false },
             remark: { isDisplayForDemo: false }
           }"
@@ -48,16 +55,18 @@ const optionORConjunction = ref('')
       <GeneralDemo
         class="demo-app"
         v-model="demoStatus"
-        :autoFocus="true"
         :displayShowCodeBtn="false"
+        :app="{
+          merge: merge
+        }"
         :slots="{
-          optionORConjunction: optionORConjunction
+          tagSeparator: tagSeparatorContent
         }"
         :dropdown="{
           name: { isDisplayForDemo: false }
         }"
         :option="{
-          country: [{}, { selected: true }]
+          country: [{}, { selected: true }, { selected: true }]
         }"
       />
     </div>

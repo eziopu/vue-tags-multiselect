@@ -13,7 +13,7 @@ const appSlots = inject('slots')
 const appAttributes = inject('attributes')
 
 const labelToKebabCase = (input) => {
-  return input != 'optionORConjunction' ? $toKebabCase(input) : 'option-OR-conjunction'
+  return $toKebabCase(input)
 }
 </script>
 

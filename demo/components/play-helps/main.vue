@@ -63,8 +63,8 @@
           )
         "
       >
-        <template v-slot:tag-conjunction v-if="slots.tagConjunction.value != ''">
-          <span v-html="slots.tagConjunction.value"></span>
+        <template v-slot:tag-separator v-if="slots.tagSeparator.value != ''">
+          <span v-html="slots.tagSeparator.value"></span>
         </template>
         <template v-slot:loading v-if="slots.loading.value != ''">
           <span v-html="slots.loading.value"></span>
@@ -75,8 +75,8 @@
         <template v-slot:option-undo v-if="slots.optionUndo.value != ''">
           <span v-html="slots.optionUndo.value"></span>
         </template>
-        <template v-slot:option-OR-conjunction v-if="slots.optionORConjunction.value != ''">
-          <span v-html="slots.optionORConjunction.value"></span>
+        <template v-slot:option-or v-if="slots.optionOr.value != ''">
+          <span v-html="slots.optionOr.value"></span>
         </template>
 
         <v-tag-dropdown value="country" display-all custom>

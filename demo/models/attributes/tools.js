@@ -7,7 +7,7 @@ const ATTRIBUTE_VALIDATIONS = {
     condition: (attrs) => attrs.conjunction.value === 'AND',
     message: 'Attribute conjunction is "AND"'
   },
-  tagConjunction: {
+  tagSeparator: {
     condition: (attrs) => attrs.merge.value === false,
     message: 'Attribute merge is false'
   },

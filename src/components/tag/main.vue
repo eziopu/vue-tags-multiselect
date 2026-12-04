@@ -33,11 +33,11 @@
         </ValueRender>
         <div
           v-if="childIndex + 1 != tag.values.length"
-          class="v-tag__values--conjunction"
-          :class="{ 'v-tag__values--comma': $slots['tag-conjunction'] == undefined }"
+          class="v-tag__separator"
+          :class="{ 'v-tag__separator--comma': $slots['tag-separator'] == undefined }"
           :key="`conjunction-${value.id}`"
         >
-          <slot name="tag-conjunction">,</slot>
+          <slot name="tag-separator">,</slot>
         </div>
       </template>
     </div>
@@ -161,11 +161,11 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
   .v-tag__values {
     display: inline-flex;
 
-    .v-tag__values--conjunction {
+    .v-tag__separator {
       padding: 0px 2px;
 
       // 預設的逗號貼著前一個值（抵掉值的右 padding），後面留一個空格左右的距離；slot 自訂的內容維持左右對稱
-      &.v-tag__values--comma {
+      &.v-tag__separator--comma {
         padding: 0px;
         margin-left: -6px;
       }

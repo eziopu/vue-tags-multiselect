@@ -4,9 +4,9 @@ export default {
 }
 </script>
 <script setup>
-import OptionORconjunction from './option-OR-conjunction.vue'
+import OptionOr from './option-or.vue'
 import OptionUndo from './option-undo.vue'
-import TagConjunction from './tag-conjunction.vue'
+import TagSeparator from './tag-separator.vue'
 import TagValue from './tag-value.vue'
 import Loading from './loading.vue'
 import DropdownLoading from './dropdown-loading.vue'
@@ -14,9 +14,9 @@ import DropdownLoading from './dropdown-loading.vue'
 
 <template>
   <div id="other-slots">
-    <OptionORconjunction />
+    <OptionOr />
     <OptionUndo />
-    <TagConjunction />
+    <TagSeparator />
     <TagValue />
     <Loading />
     <DropdownLoading />

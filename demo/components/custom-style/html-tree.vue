@@ -87,7 +87,7 @@ const i18n = 'ui.page.customStyle.html-tree'
             </li>
             <ul>
               <li>div.v-tag__value</li>
-              <li>slot.v-tag__values--conjunction</li>
+              <li>slot.v-tag__separator</li>
             </ul>
           </ul>
         </li>
