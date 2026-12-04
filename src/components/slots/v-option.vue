@@ -39,7 +39,7 @@ const { elOption, innerHTML, isDisabled, handleClick, selectOption, currentOpera
 const { isCanSearch, isSearchable } = useSearch(props, { innerHTML })
 const optionId = useUniqueId('v-tag-option')
 const { isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator, elOption })
-const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, isHidden, isSearchable })
+const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, isHidden, isSearchable, isDisabled })
 </script>
 
 <style scoped lang="scss">

@@ -201,17 +201,37 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
   // 依 tag 判斷（與 option 的 isSelected 同一個條件），不讀各 option 寫回的狀態：
   // 每個 option 的 isHidden 都會讀 isDown，若它依賴 option 逐一寫回的狀態，大量 option 時會變成 O(N²)
+  const selectedValuesOf = (operator: string): Set<string | null> =>
+    new Set(
+      appTags
+        .filter((tag) => tag.key == props.value && (tag.operator ?? DEFAULT_OPERATOR) == operator)
+        .map((tag) => tag.value)
+    );
+
   const isAllOptionSelected = computed(() => {
     const operator =
       appStashTag.key == props.value && appStashTag.operator != null
         ? appStashTag.operator
         : operators.value[0].value;
-    const selected = new Set(
-      appTags
-        .filter((tag) => tag.key == props.value && (tag.operator ?? DEFAULT_OPERATOR) == operator)
-        .map((tag) => tag.value)
-    );
+    const selected = selectedValuesOf(operator);
     return valueOptions.value.every((option) => selected.has(option.value));
+  });
+
+  // 使用者還能從這個 dropdown 再加一個值（系統選單的 OR 依此判斷要不要出現）：沒設 hidden／disabled、標題沒停用，
+  // 而且還有沒選過、沒停用的值。custom 可自行輸入，一律算；多個運算子時同一個值還能配別的運算子，只看有沒有沒停用的值
+  const isSelectable = computed(() => {
+    if (props.hidden == true || props.disabled == true) {
+      return false;
+    }
+    const options = Object.values(optionStatus);
+    if (options.some((option) => option.isTitle && option.isDisabled)) {
+      return false;
+    }
+    if (props.custom == true) {
+      return true;
+    }
+    const selected = operators.value.length > 1 ? new Set<string | null>() : selectedValuesOf(operators.value[0].value);
+    return options.some((option) => !option.isTitle && !option.isDisabled && !selected.has(option.value));
   });
 
   // 以下兩個只有 dropdown 自己（與標題 option）讀，分開算，互不觸發
@@ -265,6 +285,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     appDropdownStatus[key] = {
       isAllOptionSelected: false,
       isDown: false,
+      isSelectable: false,
       values: [],
       titleElm: null,
       classList: [],
@@ -310,6 +331,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     status.isAllOptionSelected = isAllOptionSelected.value;
     status.isHidden = isHidden.value;
     status.isDown = isDown.value;
+    status.isSelectable = isSelectable.value;
   });
 
   watchEffect(() => {

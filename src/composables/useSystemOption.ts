@@ -131,12 +131,13 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
     elAppFocus()
   }
 
-  // 點 OR 後只列出用過的 key，所以至少要有一個用過的 key 還能再選值，OR 才有意義。
-  // 從輸入框直接建立的 tag（沒有 key）或對不到 dropdown 的 key 不算
+  // 點 OR 後只列出用過的 key，所以至少要有一個用過的 key 還看得到、而且能再選值，OR 才有意義
+  // （dropdown 設了 hidden／disabled、或剩下的值都停用都不算）。
+  // 從輸入框直接建立的 tag（沒有 key）或對不到 dropdown 的 key 也不算
   const isStillOptionsCanSelected = (): boolean => {
     return Object.keys(tagsGroupByKey.value).some((key) => {
       const status = dropdownStatus[key]
-      return status != undefined && status.isDown == false
+      return status != undefined && status.isDown == false && status.isSelectable == true
     })
   }
   // ============== PROVIDE ==============

@@ -78,6 +78,8 @@ export interface DropdownStatusEntry {
   isAllOptionSelected: boolean
   isDown: boolean
   isHidden?: boolean
+  /** 使用者還能從這個 dropdown 再加一個值：沒設 hidden／disabled、標題沒停用，而且還有沒選過、沒停用的值（custom 一律算） */
+  isSelectable: boolean
   /** 這個 dropdown 底下（非標題）option 的 value */
   values: string[]
   /** 以下供外部設定 v-model 時組出與點選相同的 tag */
@@ -100,6 +102,8 @@ export interface OptionStatusEntry {
   isTitle: boolean
   isHidden: boolean
   isBeSearched: boolean
+  /** option 自己、所屬 dropdown 或主元件設了 disabled */
+  isDisabled: boolean
 }
 
 export type OptionStatusMap = Record<string, OptionStatusEntry>

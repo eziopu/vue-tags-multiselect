@@ -1561,3 +1561,61 @@ describe('conjunction 為 null 時點 OR：只列出用過的 key', () => {
     expect(visible()).toEqual(['Country', 'Name'])
   })
 })
+
+describe('conjunction 為 null：用過的 key 都不能再選時不出現 OR', () => {
+  // 先選 Country → Taiwan，之後才把 Country 設成 hidden／disabled（例如依權限），或讓剩下的值停用
+  const SLOT = `
+    <v-tag-dropdown value="country" :hidden="state.hidden" :disabled="state.disabled">
+      <v-tag-option title :disabled="state.titleDisabled">Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp" :disabled="state.restDisabled">Japan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="name">
+      <v-tag-option title>Name</v-tag-option>
+      <v-tag-option value="amy">Amy</v-tag-option>
+      <v-tag-option value="bob">Bob</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const hasOR = () => ms.wrapper.find('.v-option.conjunction').exists()
+
+  const mountAndPickTaiwan = async () => {
+    const state = reactive({ hidden: false, disabled: false, titleDisabled: false, restDisabled: false })
+    ms = mountMultiselect(SLOT, {}, { state })
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    expect(hasOR()).toBe(true)
+    return state
+  }
+
+  it.each([
+    ['dropdown 設了 hidden', 'hidden'],
+    ['dropdown 設了 disabled', 'disabled'],
+    ['標題 option 停用', 'titleDisabled'],
+    ['剩下的值都停用', 'restDisabled'],
+  ] as const)('%s', async (_, field) => {
+    const state = await mountAndPickTaiwan()
+
+    state[field] = true
+    await flushPromises()
+    expect(hasOR()).toBe(false)
+
+    state[field] = false
+    await flushPromises()
+    expect(hasOR()).toBe(true)
+  })
+
+  it('另一個用過的 key 還能選：照樣出現 OR', async () => {
+    const state = await mountAndPickTaiwan()
+    await ms.clickOption('Name')
+    await ms.clickOption('Amy')
+
+    state.disabled = true
+    await flushPromises()
+
+    expect(hasOR()).toBe(true)
+  })
+})

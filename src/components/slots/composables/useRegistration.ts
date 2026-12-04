@@ -77,6 +77,7 @@ export default function useRegistration(props: Readonly<VOptionPropsType>, dep: 
       isTitle: props.title,
       isHidden: false,
       isBeSearched: false,
+      isDisabled: dep.isDisabled.value,
     };
     ownedName.value = name;
   };
@@ -93,6 +94,7 @@ export default function useRegistration(props: Readonly<VOptionPropsType>, dep: 
     status.displayValue = props.displayValue;
     status.isHidden = dep.isHidden.value;
     status.isBeSearched = dep.isSearchable.value;
+    status.isDisabled = dep.isDisabled.value;
   });
 
   onBeforeUnmount(unregister);

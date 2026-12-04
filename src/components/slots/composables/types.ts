@@ -18,4 +18,5 @@ export interface UseRegistrationDeps {
   selectOption: (event?: Event, operator?: string | null) => void
   isHidden: ComputedRef<boolean>
   isSearchable: ComputedRef<boolean>
+  isDisabled: ComputedRef<boolean>
 }
