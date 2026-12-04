@@ -94,7 +94,7 @@ or
 </v-tags-multiselect>
 ```
 
-In `options`, only `element` is rendered as HTML. Plain strings and `value` are data (often from an API), so they are always shown as plain text. `element` is used as HTML as is: never put user input or unchecked API data in it.
+In `options`, only `html` is rendered as HTML. Plain strings and `value` are data (often from an API), so they are always shown as plain text. `html` is used as HTML as is: never put user input or unchecked API data in it.
 
 ### Custom tag values (`tag-value` slot)
 
@@ -138,21 +138,67 @@ import type {
 
 ## Upgrading from 1.x
 
+2.0 is a major release. This section lists every change that can affect a 1.x app. The demo site has the same list in English and Chinese: [Upgrading from 1.x](https://eziopu.github.io/vue-tags-multiselect/#/upgrading).
+
+### Install
+
+- `vue` is now a peer dependency (Vue 3.4 or later); 1.x listed it under `dependencies`.
+- The components are also exported as `VTagsMultiselect`, `VTagDropdown` and `VTagOption`. The 1.x camelCase names still work.
+- Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
+
+### Renamed
+
+| Where | 1.x | 2.0 |
+|---|---|---|
+| Slot | `tag-conjunction` | `tag-separator` |
+| Slot | `option-OR-conjunction` | `option-or` |
+| `status` event value | `delect-down` | `select-done` |
+| `placeholders` | `selectDown` | `selectDone` |
+| Exposed method | `clear()` | `clearInput()` |
+| Option in the `options` data | `element` | `html` |
+| `pushTag()` argument | `valueElm` | `html` |
+| `pushTag()` argument | `titleElm` | `titleHtml` |
+| `pushTag()` argument | `classList` (an array) | `class` (a string or an array) |
+| CSS class | `v-tag__values--conjunction` | `v-tag__separator` |
+
+Why:
+
+- The symbol between merged values is a separator (now a comma), not a conjunction.
+- In in-DOM templates (no build step) the browser lowercases attribute names, so an uppercase slot name never matched.
+- "down" was a misspelling of "done".
+- `clear()` only cleared the input text, while the `clear` event means the clear button removed every tag.
+- The HTML and class of a tag now have the same names in the `options` data and in `pushTag()`.
+
+### Defaults
+
+| | 1.x | 2.0 |
+|---|---|---|
+| `conjunction` | `''` | `null` (an empty string still works) |
+| `tagPosition` | `''` | `null` (an empty string still works) |
+| Symbol between merged values | `'&'` | `','` (change it with the `tag-separator` slot) |
+
+### v-model and events
+
 - `v-model` is an ordered array of `{ key, operator, value, custom? }`. Set `group-by-key` to keep the 1.x `{ key: values[] }` format (it cannot tell the order of the tags and loses operators).
-- Tag values are rendered as plain text, never as HTML (they may come from user input or v-model). Use the option's content or the `tag-value` slot for HTML.
-- In the `options` data, plain strings and `value` are shown as plain text; 1.x rendered them as HTML. Put HTML in `html` (`{ value: 'kr', html: '<b>Korea</b>' }`; 1.x called it `element`).
 - `input-value` and `visible-change` send the plain value on every change.
 - `selecting-tag` sends plain values, `{ key, operator, value, custom? }` (`operator` is null while it is not chosen yet, `value` is null before a value is chosen); 1.x sent internal fields such as `titleElm`, `valueElm` and `classList`.
 - `remove-tag` sends the removed tag in the `v-model` format (`{ key, operator, value, custom? }`; 1.x sent `{ key, value }`).
+
+### Behavior
+
+- Tag values are rendered as plain text, never as HTML (they may come from user input or v-model). Use the option's content or the `tag-value` slot for HTML.
+- In the `options` data, plain strings and `value` are shown as plain text; 1.x rendered them as HTML. Put HTML in `html` (`{ value: 'kr', html: '<b>Korea</b>' }`).
 - An option's `selected` only applies while `v-model` is empty (or not bound); when `v-model` has a value it wins, like a native `<select v-model>`.
 - Editing a custom value inside a tag writes it back (and updates `v-model`) on Enter or blur, not on every keystroke. A value that duplicates another tag is not applied: Enter keeps editing, blur restores the original value.
-- With `merge`, the values of a tag are separated by a comma by default (was `&`). Pass the `tag-separator` slot to use another symbol.
-- With `conjunction` null, clicking the OR option lists only the keys already used (with Undo to go back), not every key; after one value is added, the list returns to the unused keys.
+- With `conjunction` null, clicking the OR option lists only the keys already used (with Undo to go back), not every key; after one value is added, the list returns to the unused keys. OR only appears when a used key can still take a value.
 - Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With `merge`, it deletes one value, not the whole group.
-- Slots renamed: `tag-conjunction` → `tag-separator`, `option-OR-conjunction` → `option-or` (an uppercase slot name does not work in in-DOM templates, where the browser lowercases attribute names).
-- `pushTag()` takes `html`, `titleHtml` and `class` (a string or an array) instead of `valueElm`, `titleElm` and `classList`, matching the `options` data.
-- `conjunction` and `tagPosition` default to `null` (1.x: an empty string, which is still treated as `null`).
-- The exposed `clear()` is renamed `clearInput()`: it only clears the input text, while the `clear` event means the clear button removed all tags.
-- The `status` value `delect-down` is renamed `select-done`, and `placeholders.selectDown` is renamed `selectDone` ("down" was a misspelling of "done").
-- Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
 - Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are `<button>`s with an accessible name.
+
+### New in 2.0
+
+- Operators: `operators` on `<v-tag-dropdown>` (or on a dropdown object in `options`) adds a step to choose an operator such as `>` or `<` between the key and the value.
+- `v-model` is two-way: setting it from outside updates the tags, and values whose options load later are applied when they arrive.
+- The `tag-value` slot lets you render tag values yourself.
+- The `aria-labels` prop, and WAI-ARIA combobox/listbox roles for screen readers.
+- After choosing a title, typing searches that dropdown's values.
+- Faster with large option lists.

@@ -11,6 +11,7 @@ import Events from '../components/events/main.vue'
 import Play from '../components/play-helps/main.vue'
 import CustomStyle from '../components/custom-style/main.vue'
 import DataMode from '../components/data-mode/main.vue'
+import Upgrading from '../components/upgrading/main.vue'
 
 const routes = [
   { path: '/', name: 'Install', component: HowToUse },
@@ -24,6 +25,7 @@ const routes = [
   { path: '/play', name: 'Play', component: Play },
   { path: '/data-mode', name: 'Data Mode', component: DataMode },
   { path: '/custom-style', name: 'Custom Style', component: CustomStyle },
+  { path: '/upgrading', name: 'Upgrading from 1.x', component: Upgrading },
 ]
 
 const router = createRouter({

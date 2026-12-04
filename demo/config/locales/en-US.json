@@ -340,6 +340,88 @@
           "string": "String shorthand: the value is also the label",
           "object": "Object form: label can be HTML, v-model outputs the value"
         }
+      },
+      "upgrading": {
+        "intro": "2.0 is a major release. Below is every change that can affect a 1.x app; the README on GitHub and npm has the same list.",
+        "install": {
+          "title": "Install",
+          "items": {
+            "1": "<code class='tag'>vue</code> is now a peer dependency (Vue 3.4 or later); 1.x listed it under <code class='tag'>dependencies</code>",
+            "2": "The components are also exported as <code class='tag'>VTagsMultiselect</code>, <code class='tag'>VTagDropdown</code> and <code class='tag'>VTagOption</code>; the 1.x camelCase names still work",
+            "3": "Internal types (<code class='tag'>TagModel</code>, <code class='tag'>DropdownStatusMap</code>, …) are no longer exported; only the types for using the component are"
+          }
+        },
+        "renamed": {
+          "title": "Renamed",
+          "columns": {
+            "where": "Where",
+            "from": "1.x",
+            "to": "2.0"
+          },
+          "where": {
+            "slot": "Slot",
+            "status": "status event value",
+            "placeholders": "placeholders",
+            "expose": "Exposed method",
+            "options": "Option in the options data",
+            "pushTag": "pushTag() argument",
+            "css": "CSS class"
+          },
+          "notes": {
+            "classFrom": " (an array)",
+            "classTo": " (a string or an array)"
+          }
+        },
+        "why": {
+          "title": "Why",
+          "items": {
+            "1": "The symbol between merged values is a separator (now a comma), not a conjunction",
+            "2": "In in-DOM templates (no build step) the browser lowercases attribute names, so an uppercase slot name never matched",
+            "3": "\"down\" was a misspelling of \"done\"",
+            "4": "<code class='tag'>clear()</code> only cleared the input text, while the <code class='tag'>clear</code> event means the clear button removed every tag",
+            "5": "The HTML and class of a tag now have the same names in the <code class='tag'>options</code> data and in <code class='tag'>pushTag()</code>"
+          }
+        },
+        "defaults": {
+          "title": "Defaults",
+          "separator": "Symbol between merged values",
+          "notes": {
+            "emptyString": " (an empty string still works)",
+            "separatorSlot": " (change it with the <code class='tag'>tag-separator</code> slot)"
+          }
+        },
+        "events": {
+          "title": "v-model and events",
+          "items": {
+            "1": "<code class='tag'>v-model</code> is an ordered array of <code class='tag'>{'{'} key, operator, value, custom? {'}'}</code>. Set <code class='tag'>group-by-key</code> to keep the 1.x <code class='tag'>{'{'} key: values[] {'}'}</code> format (it cannot tell the order of the tags and loses operators)",
+            "2": "<code class='tag'>input-value</code> and <code class='tag'>visible-change</code> send the plain value on every change",
+            "3": "<code class='tag'>selecting-tag</code> sends plain values, <code class='tag'>{'{'} key, operator, value, custom? {'}'}</code> (operator is null while it is not chosen yet, value is null before a value is chosen); 1.x sent internal fields such as titleElm, valueElm and classList",
+            "4": "<code class='tag'>remove-tag</code> sends the removed tag in the v-model format; 1.x sent <code class='tag'>{'{'} key, value {'}'}</code>"
+          }
+        },
+        "behavior": {
+          "title": "Behavior",
+          "items": {
+            "1": "Tag values are rendered as plain text, never as HTML (they may come from user input or v-model). Use the option's content or the <code class='tag'>tag-value</code> slot for HTML",
+            "2": "In the <code class='tag'>options</code> data, plain strings and <code class='tag'>value</code> are shown as plain text; 1.x rendered them as HTML. Put HTML in <code class='tag'>html</code>",
+            "3": "An option's <code class='tag'>selected</code> only applies while v-model is empty (or not bound); when v-model has a value it wins, like a native <code class='tag'>&lt;select v-model&gt;</code>",
+            "4": "Editing a custom value inside a tag writes it back (and updates v-model) on Enter or blur, not on every keystroke. A value that duplicates another tag is not applied: Enter keeps editing, blur restores the original value",
+            "5": "With <code class='tag'>conjunction</code> null, clicking the OR option lists only the keys already used (with Undo to go back); after one value is added, the list returns to the unused keys. OR only appears when a used key can still take a value",
+            "6": "Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With <code class='tag'>merge</code>, it deletes one value, not the whole group",
+            "7": "Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are <code class='tag'>&lt;button&gt;</code>s with an accessible name"
+          }
+        },
+        "new": {
+          "title": "New in 2.0",
+          "items": {
+            "1": "Operators: <code class='tag'>operators</code> on <code class='tag'>&lt;v-tag-dropdown&gt;</code> (or on a dropdown object in <code class='tag'>options</code>) adds a step to choose an operator such as &gt; or &lt; between the key and the value",
+            "2": "<code class='tag'>v-model</code> is two-way: setting it from outside updates the tags, and values whose options load later are applied when they arrive",
+            "3": "The <code class='tag'>tag-value</code> slot lets you render tag values yourself",
+            "4": "The <code class='tag'>aria-labels</code> prop, and WAI-ARIA combobox / listbox roles for screen readers",
+            "5": "After choosing a title, typing searches that dropdown's values",
+            "6": "Faster with large option lists"
+          }
+        }
       }
     },
     "data": {
