@@ -142,7 +142,7 @@ import type {
 
 ### Install
 
-- `vue` is now a peer dependency (Vue 3.4 or later); 1.x listed it under `dependencies`.
+- `vue` is now a peer dependency (Vue 3.5 or later); 1.x listed it under `dependencies`.
 - The components are also exported as `VTagsMultiselect`, `VTagDropdown` and `VTagOption`. The 1.x camelCase names still work.
 - Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
 

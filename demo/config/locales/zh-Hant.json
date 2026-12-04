@@ -346,7 +346,7 @@
         "install": {
           "title": "安裝",
           "items": {
-            "1": "<code class='tag'>vue</code> 改為 peer dependency（Vue 3.4 以上）；1.x 列在 <code class='tag'>dependencies</code>",
+            "1": "<code class='tag'>vue</code> 改為 peer dependency（Vue 3.5 以上）；1.x 列在 <code class='tag'>dependencies</code>",
             "2": "元件另外以 <code class='tag'>VTagsMultiselect</code>、<code class='tag'>VTagDropdown</code>、<code class='tag'>VTagOption</code> 匯出；1.x 的 camelCase 名稱照樣可用",
             "3": "內部型別（<code class='tag'>TagModel</code>、<code class='tag'>DropdownStatusMap</code>⋯）不再匯出，只匯出使用元件時需要的型別"
           }

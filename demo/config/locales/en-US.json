@@ -346,7 +346,7 @@
         "install": {
           "title": "Install",
           "items": {
-            "1": "<code class='tag'>vue</code> is now a peer dependency (Vue 3.4 or later); 1.x listed it under <code class='tag'>dependencies</code>",
+            "1": "<code class='tag'>vue</code> is now a peer dependency (Vue 3.5 or later); 1.x listed it under <code class='tag'>dependencies</code>",
             "2": "The components are also exported as <code class='tag'>VTagsMultiselect</code>, <code class='tag'>VTagDropdown</code> and <code class='tag'>VTagOption</code>; the 1.x camelCase names still work",
             "3": "Internal types (<code class='tag'>TagModel</code>, <code class='tag'>DropdownStatusMap</code>, …) are no longer exported; only the types for using the component are"
           }
