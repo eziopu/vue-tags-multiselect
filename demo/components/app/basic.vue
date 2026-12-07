@@ -28,11 +28,11 @@
 
     <transition name="slide">
       <pre v-show="show_code" class="prettyprint lang-html customize"><code><!--
-        -->&lt;vue-tags-multiselect <br><!--
+        -->&lt;v-tags-multiselect <br><!--
         -->  v-model="result"<br><!--
         -->  placeholder="Click and input enter me !"<br><!--
         -->&gt;<br><!--
-        -->&lt;/vue-tags-multiselect&gt;<!--
+        -->&lt;/v-tags-multiselect&gt;<!--
       --></code></pre>
     </transition>
   </div>

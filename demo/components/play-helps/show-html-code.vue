@@ -22,7 +22,7 @@ const renderData = (value) => {
 
 <template>
   <pre><code><!--
--->&lt;vue-tags-multiselect<br><!--
+-->&lt;v-tags-multiselect<br><!--
 --><Space />ref="VTagsMultiselect"<br><!--
 --><Space />v-model="result"<br><!--
 
@@ -93,6 +93,6 @@ const renderData = (value) => {
       &lt;i class="fa fa-close"&gt;&lt;/i&gt;
     &lt;/v-tag-option&gt;
   &lt;/v-tag-dropdown&gt;
-&lt;/vue-tags-multiselect&gt;<!--
+&lt;/v-tags-multiselect&gt;<!--
 --></code></pre>
 </template>

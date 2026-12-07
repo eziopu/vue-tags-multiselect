@@ -73,25 +73,23 @@ export const GET_EVENTS_DETAIL = () => {
   let result = to_detail_attributes(EVENTS, EVENTS_RETURN_VALUES)
 
   Object.keys(result).forEach((key) => {
-    result[key].value = event_value_convert(result[key].default)
+    result[key].value = EVENT_INITIAL_VALUES[key] ?? null
   })
 
   return result
 }
 
-const event_value_convert = (input) => {
-  switch (input) {
-    case '() => void':
-      return 0
-    case '(String) => String':
-      return ''
-    case '(Boolean) => Boolean':
-      return undefined
-    case '(Object) => Object':
-      return {}
-    default:
-      return null
-  }
+// /play 顯示的初始值。依事件名稱指定，不從 EVENTS 的說明文字推：說明一改，初始值就跟著變
+// （selectingTag 變成 null，/play 讀 `.key` 時就丟 TypeError）
+const EVENT_INITIAL_VALUES = {
+  // 只計次數
+  focus: 0,
+  blur: 0,
+  clear: 0,
+  inputValue: '',
+  // 事件送的是物件：/play 的 watcher 會讀 selectingTag.value.key
+  removeTag: {},
+  selectingTag: {}
 }
 
 //------------------------------------------------------------------------------
