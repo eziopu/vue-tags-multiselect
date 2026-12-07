@@ -5,7 +5,7 @@
     ref="elApp"
     @focus="elAppFocus"
     @keydown="handleKeydown"
-    @click="isEnable = true; reopenDropdown()"
+    @click="handleAppClick"
     :key="elAppKeyForRerender"
     :style="appStyle"
     :class="{
@@ -264,6 +264,13 @@ const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction:
 const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, pendingOperators, selectOperator } = useSystemOption({ tags, tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, isORChosen, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
 const { elDropdown, elDropdownLayer, dropdownLayerStyle, dropdownLayerClass, dropdownLayerPopover, controlsStyle, appStyle, closeDropdownLayer, isElDropdownVisible, dismissDropdown, reopenDropdown } = useElDropdown(props, emit, { isActive, elInputValue, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
+
+// 點元件任何地方：恢復可操作，並重新打開 Esc 關掉的選單。寫成函式：多個陳述式寫在 template 裡，
+// prettier（semi: false）會拆成沒有分號的多行，Vue 的 template 編譯器解析不了
+const handleAppClick = (): void => {
+  isEnable.value = true
+  reopenDropdown()
+}
 
 useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 

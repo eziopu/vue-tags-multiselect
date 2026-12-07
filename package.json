@@ -53,6 +53,8 @@
     "type-check": "vue-tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.{ts,vue}\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,vue}\" \"tests/**/*.ts\"",
     "deploy": "gh-pages -d docs",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",

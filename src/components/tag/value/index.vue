@@ -45,7 +45,7 @@
       @keydown="handleKeydown"
       @keyup="handleKeyup"
       @focus="elInputFocus"
-      @blur="handleBlur(); elInputBlur()"
+      @blur="handleInputBlur"
     />
   </div>
 </template>
@@ -81,6 +81,12 @@ const { deleteTag } = useDelete(props)
 const { elInput, inputValue, inputWidth, isInputValueRepeat, nextWillDelete, valueRepeatFlashing, isDuplicateValue, commitInput, revertInput, elInputFocus, elInputBlur, blur } = useInput(props, { deleteTag })
 const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByInput, editMyself, handleClick } = useValue(props, { elInput, inputValue })
 const { handleKeydown, handleKeyup, handleBlur } = useKeyboard(props, { elInput, inputValue, nextWillDelete, editByInput, deleteTag, valueRepeatFlashing, isDuplicateValue, commitInput, revertInput })
+
+// 寫成函式：兩個呼叫寫在 template 裡，prettier（semi: false）會拆成沒有分號的多行，Vue 的 template 編譯器解析不了
+const handleInputBlur = (): void => {
+  handleBlur()
+  elInputBlur()
+}
 
 // option 的 HTML；displayValue 或沒有 option HTML（使用者輸入的值）時為 null，改顯示純文字的 value
 const valueHtml = computed(() => {
