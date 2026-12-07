@@ -33,8 +33,8 @@ defineProps<{
   color: inherit;
   cursor: pointer;
 
-  border-top-right-radius: inherit;
-  border-bottom-right-radius: inherit;
+  border-start-end-radius: inherit;
+  border-end-end-radius: inherit;
 
   .v-partial__close-icon--left,
   .v-partial__close-icon--right {
@@ -42,7 +42,7 @@ defineProps<{
     position: relative;
     width: 2px;
     height: 18px;
-    background-color: #a2a2a2;
+    background-color: var(--v-tags-multiselect__icon-color, #a2a2a2);
     transition: background-color 0.5s ease;
   }
 
@@ -51,7 +51,7 @@ defineProps<{
   }
 
   .v-partial__close-icon--right {
-    margin-left: -2px;
+    margin-inline-start: -2px;
     transform: rotate(45deg);
   }
 }

@@ -154,7 +154,8 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
 .v-tag {
   & {
     display: flex;
-    background-color:#ebebeb;
+    background-color: var(--v-tags-multiselect__tag-background, #ebebeb);
+    color: var(--v-tags-multiselect__tag-color, inherit);
     transition: background-color 0.3s ease;
   }
 
@@ -167,7 +168,7 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
       // 預設的逗號貼著前一個值（抵掉值的右 padding），後面留一個空格左右的距離；slot 自訂的內容維持左右對稱
       &.v-tag__separator--comma {
         padding: 0px;
-        margin-left: -6px;
+        margin-inline-start: -6px;
       }
     }
   }
@@ -183,14 +184,15 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
     transition: background-color 0.5s ease;
   }
 
+  // CanvasText 就是原本的 color: initial
   .v-tag__title {
-    color: initial;
-    background-color: #d8d8d8;
+    color: var(--v-tags-multiselect__tag-title-color, CanvasText);
+    background-color: var(--v-tags-multiselect__tag-title-background, #d8d8d8);
 
     border-radius: 0;
 
-    border-top-left-radius: inherit;
-    border-bottom-left-radius: inherit;
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
   }
   .v-tag__title.no-value {
     border-radius: inherit;
@@ -198,8 +200,8 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
 
   // 文字色跟著 tag（用 initial 會在深色 color-scheme 下變成白字配淺底）
   .v-tag__operator {
-    color: inherit;
-    background-color: #e4e4e4;
+    color: var(--v-tags-multiselect__tag-operator-color, inherit);
+    background-color: var(--v-tags-multiselect__tag-operator-background, #e4e4e4);
     font-weight: bold;
   }
 }

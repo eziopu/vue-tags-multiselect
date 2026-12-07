@@ -257,7 +257,7 @@
           "title": "Class name tree",
           "mains": {
             "1": "To restyle the component, use the class names of the structure below",
-            "2": "*To change the spacing between tags (CSS gap), see the next section",
+            "2": "*To change the spacing between tags or the colors, see the CSS variables section",
             "3": "*Classes after a double slash ( // ) are added depending on the current state or attributes"
           }
         },
@@ -267,11 +267,41 @@
             "1": "Class names set on <code class='tag'>&lt;v-tag-dropdown&gt;</code> are applied to its tags"
           }
         },
-        "v-tag-spacing": {
-          "title": "&lt;v-tag&gt; spacing",
+        "css-variables": {
+          "title": "CSS variables",
           "mains": {
-            "1": "Because of the layout, tags inside div.v-tags-multiselect__main are not spaced with CSS gap",
-            "2": "Override the default (3px) on :root, as in the example below"
+            "1": "Colors, spacing and the dropdown height are CSS variables. Each has a default, so set only the ones you need",
+            "2": "Set them on <code class='tag'>.v-tags-multiselect</code> or on any ancestor (for example :root); the package does not declare them on :root",
+            "3": "Animations are turned off and the loading icon slows down when the user prefers reduced motion; the layout follows <code class='tag'>dir=\"rtl\"</code>"
+          },
+          "columns": {
+            "name": "Variable",
+            "default": "Default",
+            "description": "What it changes"
+          },
+          "example": "This demo's dark theme only sets variables, for example:",
+          "items": {
+            "tag-spacing": "Space between tags and around them (tags inside div.v-tags-multiselect__main are not spaced with CSS gap)",
+            "border-color": "Border of the input box and of the dropdown",
+            "divider-color": "Lines drawn by <code class='tag'>divided</code> inside the dropdown (defaults to border-color)",
+            "background": "Background of the input box",
+            "color": "Text of the input box and of what is typed",
+            "dropdown-background": "Background of the dropdown",
+            "dropdown-color": "Text of the dropdown (the Undo arrow follows it)",
+            "dropdown-max-height": "Height at which the dropdown starts scrolling",
+            "dropdown-loading-background": "Overlay shown while <code class='tag'>dropdown-loading</code> is true",
+            "option-hover-background": "Background of the option under the mouse or chosen with the arrow keys",
+            "option-hover-color": "Text of that option",
+            "tag-background": "Background of a tag (its values)",
+            "tag-color": "Text of a tag's values",
+            "tag-title-background": "Background of a tag's title",
+            "tag-title-color": "Text of a tag's title",
+            "tag-operator-background": "Background of a tag's operator",
+            "tag-operator-color": "Text of a tag's operator",
+            "icon-color": "The × of the delete and clear buttons",
+            "loading-color": "Moving part of the loading icon",
+            "loading-track-color": "Ring behind it",
+            "error-color": "Border and glow when an edited value duplicates another tag"
           }
         }
       },
@@ -428,7 +458,9 @@
             "4": "The <code class='tag'>aria-labels</code> prop, and WAI-ARIA combobox / listbox roles for screen readers",
             "5": "After choosing a title, typing searches that dropdown's values",
             "6": "Faster with large option lists",
-            "7": "Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc)"
+            "7": "Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc)",
+            "8": "Colors are CSS variables (<code class='tag'>--v-tags-multiselect__tag-background</code>, <code class='tag'>--v-tags-multiselect__dropdown-background</code>…), so a theme no longer has to override internal selectors. <code class='tag'>--v-tags-multiselect__tag-spacing</code> is no longer declared on :root; set it on the component or any ancestor",
+            "9": "Right-to-left layouts (<code class='tag'>dir=\"rtl\"</code>) and the reduced-motion preference are supported"
           }
         }
       }

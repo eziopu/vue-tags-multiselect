@@ -46,7 +46,7 @@ const slotHost = useSlotHost()
     display: none;
   }
   &.divided {
-    border-top: 1px solid #22242626;
+    border-top: 1px solid var(--v-tags-multiselect__divider-color, var(--v-tags-multiselect__border-color, #22242626));
   }
   &.disabled {
     cursor: not-allowed;

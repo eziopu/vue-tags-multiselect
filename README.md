@@ -218,3 +218,5 @@ Why:
 - After choosing a title, typing searches that dropdown's values.
 - Faster with large option lists.
 - Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc).
+- Colors are CSS variables (`--v-tags-multiselect__tag-background`, `--v-tags-multiselect__dropdown-background`…), so a theme no longer has to override internal selectors. `--v-tags-multiselect__tag-spacing` is no longer declared on `:root`; set it on the component or any ancestor.
+- Right-to-left layouts (`dir="rtl"`) and the reduced-motion preference are supported.

@@ -257,7 +257,7 @@
           "title": "元件的 class 結構",
           "mains": {
             "1": "要自訂樣式時，請參考以下結構的 class 名稱",
-            "2": "*要修改 tag 之間的間距（CSS gap），請看下一段",
+            "2": "*要修改 tag 之間的間距或顏色，請看「CSS 變數」一段",
             "3": "*雙斜線（ // ）後面的 class 會依目前的操作狀態或參數自動加上"
           }
         },
@@ -267,11 +267,41 @@
             "1": "設定在 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 的 class 會套用到它的 tag 上"
           }
         },
-        "v-tag-spacing": {
-          "title": "&lt;v-tag&gt; 間距",
+        "css-variables": {
+          "title": "CSS 變數",
           "mains": {
-            "1": "因為排版的關係，div.v-tags-multiselect__main 內的 tag 不是用 CSS gap 排間距",
-            "2": "請在 :root 覆寫預設值（3px），如下方範例"
+            "1": "顏色、間距與下拉選單高度都是 CSS 變數，各有預設值，只需設定要改的",
+            "2": "設定在 <code class='tag'>.v-tags-multiselect</code> 或任何祖先元素上（例如 :root）；套件本身不在 :root 宣告",
+            "3": "使用者設定減少動態時，動畫會關閉、loading 圖示放慢；版面跟著 <code class='tag'>dir=\"rtl\"</code> 左右對調"
+          },
+          "columns": {
+            "name": "變數",
+            "default": "預設值",
+            "description": "改的是什麼"
+          },
+          "example": "這個展示站的深色主題只設定變數，例如：",
+          "items": {
+            "tag-spacing": "tag 之間與周圍的間距（div.v-tags-multiselect__main 內的 tag 不是用 CSS gap 排間距）",
+            "border-color": "輸入框與下拉選單的外框",
+            "divider-color": "下拉選單裡 <code class='tag'>divided</code> 畫的分隔線（預設同 border-color）",
+            "background": "輸入框的背景",
+            "color": "輸入框與輸入文字的顏色",
+            "dropdown-background": "下拉選單的背景",
+            "dropdown-color": "下拉選單的文字（Undo 箭頭跟著它）",
+            "dropdown-max-height": "下拉選單超過這個高度就捲動",
+            "dropdown-loading-background": "<code class='tag'>dropdown-loading</code> 為 true 時的遮罩",
+            "option-hover-background": "滑鼠移到、或用上下鍵選到的 option 背景",
+            "option-hover-color": "該 option 的文字",
+            "tag-background": "tag 的背景（值的部分）",
+            "tag-color": "tag 值的文字",
+            "tag-title-background": "tag 標題的背景",
+            "tag-title-color": "tag 標題的文字",
+            "tag-operator-background": "tag 運算子的背景",
+            "tag-operator-color": "tag 運算子的文字",
+            "icon-color": "刪除鈕與清除鈕的 ×",
+            "loading-color": "loading 圖示轉動的部分",
+            "loading-track-color": "loading 圖示的底圈",
+            "error-color": "編輯 tag 的值與其他 tag 重複時的外框與光暈"
           }
         }
       },
@@ -428,7 +458,9 @@
             "4": "<code class='tag'>aria-labels</code> prop，以及給螢幕閱讀器的 WAI-ARIA combobox／listbox 角色",
             "5": "選完標題後，輸入文字可搜尋該 dropdown 的值",
             "6": "選項很多時速度更快",
-            "7": "Esc 關閉選單，再按一次清掉輸入的字與還沒完成的 tag；編輯 tag 時按 Esc 取消編輯（1.x 不處理 Esc）"
+            "7": "Esc 關閉選單，再按一次清掉輸入的字與還沒完成的 tag；編輯 tag 時按 Esc 取消編輯（1.x 不處理 Esc）",
+            "8": "顏色改成 CSS 變數（<code class='tag'>--v-tags-multiselect__tag-background</code>、<code class='tag'>--v-tags-multiselect__dropdown-background</code>…），做主題不必再覆寫內部選擇器。<code class='tag'>--v-tags-multiselect__tag-spacing</code> 不再宣告在 :root，設定在元件或任何祖先元素上即可",
+            "9": "支援由右到左的版面（<code class='tag'>dir=\"rtl\"</code>）與減少動態的設定"
           }
         }
       }

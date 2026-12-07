@@ -272,12 +272,6 @@ const { elAppKeyForRerender, exposed } = useExpose({ init, isActive, elAppFocus,
 defineExpose(exposed)
 </script>
 
-<style>
-:root {
-  --v-tags-multiselect__tag-spacing: 3px;
-}
-</style>
-
 <style lang="scss">
 .v-tags-multiselect {
   .v-tags-multiselect__main--dropdowns .v-hidden-in-dropdown {
@@ -292,23 +286,47 @@ defineExpose(exposed)
 </style>
 
 <style scoped lang="scss">
+/*
+  樣式變數（都有預設值，不放 :root；在元件或任何祖先元素上設定即可覆寫）：
+  --v-tags-multiselect__tag-spacing              tag 之間與外框的間距（3px）
+  --v-tags-multiselect__border-color             外框、選單框（#22242626）
+  --v-tags-multiselect__divider-color            選單裡 divided 的分隔線（預設同 border-color）
+  --v-tags-multiselect__background               輸入框外框的背景（transparent）
+  --v-tags-multiselect__color                    輸入框外框與輸入文字的顏色（inherit）
+  --v-tags-multiselect__dropdown-background      下拉選單背景（white）
+  --v-tags-multiselect__dropdown-color           下拉選單文字（inherit）
+  --v-tags-multiselect__dropdown-max-height      下拉選單最高高度，超過就捲動（300px）
+  --v-tags-multiselect__dropdown-loading-background  選單 loading 遮罩（#f2f2f2a1）
+  --v-tags-multiselect__option-hover-background  滑鼠或鍵盤選到的 option 背景（#f2f2f2）
+  --v-tags-multiselect__option-hover-color       滑鼠或鍵盤選到的 option 文字（inherit）
+  --v-tags-multiselect__tag-background           tag 背景（值的部分，#ebebeb）
+  --v-tags-multiselect__tag-color                tag 文字（inherit）
+  --v-tags-multiselect__tag-title-background     tag 標題背景（#d8d8d8）
+  --v-tags-multiselect__tag-title-color          tag 標題文字（CanvasText）
+  --v-tags-multiselect__tag-operator-background  tag 運算子背景（#e4e4e4）
+  --v-tags-multiselect__tag-operator-color       tag 運算子文字（inherit）
+  --v-tags-multiselect__icon-color               刪除與清除鈕的叉叉（#a2a2a2）
+  --v-tags-multiselect__loading-color            loading 圖示轉動的部分（#c8c8c8）
+  --v-tags-multiselect__loading-track-color      loading 圖示的底圈（#ebebeb）
+  --v-tags-multiselect__error-color              編輯 tag 的值重複時的提示（red）
+*/
 .v-tags-multiselect {
   // tag spacing
   .v-tags-multiselect__main {
-    padding-left: var(--v-tags-multiselect__tag-spacing);
-    padding-bottom: var(--v-tags-multiselect__tag-spacing);
+    padding-inline-start: var(--v-tags-multiselect__tag-spacing, 3px);
+    padding-bottom: var(--v-tags-multiselect__tag-spacing, 3px);
     &.emptyTag {
-      padding-top: var(--v-tags-multiselect__tag-spacing);
+      padding-top: var(--v-tags-multiselect__tag-spacing, 3px);
     }
     &:not(.emptyTag) .v-tags-multiselect__main--controls {
-      margin-top: var(--v-tags-multiselect__tag-spacing);
+      margin-top: var(--v-tags-multiselect__tag-spacing, 3px);
     }
   }
 
   .v-tags-multiselect__tags:not(.v-overflow-tags) .v-tag,
   .v-tags-multiselect__main--stashTag .v-tag {
-    margin-top: var(--v-tags-multiselect__tag-spacing);
-    margin-right: var(--v-tags-multiselect__tag-spacing);
+    margin-top: var(--v-tags-multiselect__tag-spacing, 3px);
+    margin-inline-end: var(--v-tags-multiselect__tag-spacing, 3px);
   }
 
   .v-tags-multiselect__tags:not(.v-overflow-tags):not(:empty) {
@@ -318,15 +336,17 @@ defineExpose(exposed)
   .v-tags-multiselect__tags.v-overflow-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--v-tags-multiselect__tag-spacing);
+    gap: var(--v-tags-multiselect__tag-spacing, 3px);
   }
 
   .v-tags-multiselect__main {
     display: flex;
     flex-wrap: wrap;
     position: relative;
-    border: 1px solid #22242626;
-    text-align: left;
+    border: 1px solid var(--v-tags-multiselect__border-color, #22242626);
+    background-color: var(--v-tags-multiselect__background, transparent);
+    color: var(--v-tags-multiselect__color, inherit);
+    text-align: start;
     cursor: text;
     min-width: 0;
     min-height: 24px;
@@ -376,7 +396,8 @@ defineExpose(exposed)
   input {
     position: static;
     padding: 0;
-    margin-left: 4.8px !important;
+    margin-inline-start: 4.8px !important;
+    color: inherit;
     cursor: text;
     background: none transparent !important;
     border: none !important;
@@ -393,8 +414,9 @@ defineExpose(exposed)
 
   .v-tags-multiselect__main--dropdowns {
     position: absolute;
-    border: 1px solid #22242626;
-    background-color: white;
+    border: 1px solid var(--v-tags-multiselect__border-color, #22242626);
+    background-color: var(--v-tags-multiselect__dropdown-background, white);
+    color: var(--v-tags-multiselect__dropdown-color, inherit);
     overflow: hidden;
     z-index: 11;
     top: 90%;
@@ -409,8 +431,10 @@ defineExpose(exposed)
     }
 
     &.transition {
-      transition: all 0.3s ease-in-out;
       transform-origin: top;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: all 0.3s ease-in-out;
+      }
     }
 
     // 選項多時在這一層捲動，不把整個選單拉長；overscroll-behavior 讓捲到底時不帶動頁面
@@ -428,22 +452,26 @@ defineExpose(exposed)
       position: absolute;
       width: 100%;
       height: 100%;
-      background: #f2f2f2a1;
+      background: var(--v-tags-multiselect__dropdown-loading-background, #f2f2f2a1);
       z-index: 1;
     }
   }
 
   .v-option__undo--arrow-left {
-    border: solid black;
+    border: solid currentColor;
     border-width: 0 3px 3px 0;
     display: inline-block;
     padding: 4px;
     transform: rotate(135deg);
+
+    &:dir(rtl) {
+      transform: rotate(-45deg);
+    }
   }
 
   .v-tags-clear {
     cursor: pointer;
-    padding-right: 3px;
+    padding-inline-end: 3px;
     transform: scale(0.8);
   }
 

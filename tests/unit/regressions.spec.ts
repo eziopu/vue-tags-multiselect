@@ -1414,7 +1414,9 @@ describe('下拉選單位置不在掛載時寫死', () => {
     await ms.clickOption('Japan')
     expect(ms.tags()).toEqual(['Country Japan'])
     expect(dropdownStyle().top).toBe('100%')
-    expect(dropdownStyle().left).toBe('0px')
+    // 用邏輯屬性接在輸入框的起點（RTL 時靠右），不留編輯時量到的 left
+    expect(dropdownStyle().insetInlineStart).toBe('0px')
+    expect(dropdownStyle().left).toBe('')
   })
 })
 

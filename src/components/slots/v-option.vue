@@ -46,13 +46,13 @@ const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, 
 .v-option {
   padding: 8px 18px;
   height: auto;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   visibility: visible;
   opacity: 1;
 
   &.title {
-    padding-left: 9px;
+    padding-inline-start: 9px;
   }
 
   &.disabled {
@@ -62,11 +62,12 @@ const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, 
   }
 
   &.divided {
-    border-top: 1px solid #22242626;
+    border-top: 1px solid var(--v-tags-multiselect__divider-color, var(--v-tags-multiselect__border-color, #22242626));
   }
 
   &.hover {
-    background: #f2f2f2;
+    background: var(--v-tags-multiselect__option-hover-background, #f2f2f2);
+    color: var(--v-tags-multiselect__option-hover-color, inherit);
   }
 
   &.hidden {

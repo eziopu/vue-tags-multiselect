@@ -29,6 +29,9 @@ export default defineConfig({
     },
   },
   build: {
+    // Vite 預設的 baseline-widely-available 是 Chrome 111，會把 :dir(rtl) 轉成只認 lang 的 :lang(ar…)，
+    // dir="rtl" 就失效；:dir() 從 Chrome／Edge 120 起支援（Firefox、Safari 更早），CSS 目標拉到這裡
+    cssTarget: ['chrome120', 'edge120', 'firefox114', 'safari16.4', 'ios16.4'],
     lib: {
       entry: 'src/index.ts',
       // UMD 的全域變數名稱（CDN 用 <script> 載入時是 window.VueTagsMultiselect）

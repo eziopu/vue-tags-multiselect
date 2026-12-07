@@ -97,9 +97,12 @@ const slotTag = computed(() => toTagToken(props.tag))
 
     &.error,
     &.error:focus {
-      border: 1px solid red;
-      animation: shake 0.2s;
-      color: #00000080;
+      border: 1px solid var(--v-tags-multiselect__error-color, red);
+      // 文字變淡（跟著目前的文字色，深色主題也看得到）
+      color: color-mix(in srgb, currentColor 50%, transparent);
+      @media (prefers-reduced-motion: no-preference) {
+        animation: shake 0.2s;
+      }
     }
   }
 
@@ -108,9 +111,15 @@ const slotTag = computed(() => toTagToken(props.tag))
     .v-tag__value--html {
       display: contents;
     }
+    // 底線從文字的起點長出來（RTL 時從右邊）
     &.transition:after {
       transform-origin: 0% 50%;
-      transition: transform 250ms ease-in-out;
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform 250ms ease-in-out;
+      }
+    }
+    &.transition:dir(rtl):after {
+      transform-origin: 100% 50%;
     }
     &:after {
       display: block;
@@ -127,7 +136,7 @@ const slotTag = computed(() => toTagToken(props.tag))
     position: absolute;
     // left: 10px;
     z-index: 1;
-    text-shadow: 0px 0px 4px red;
+    text-shadow: 0px 0px 4px var(--v-tags-multiselect__error-color, red);
   }
 
   @keyframes shake {

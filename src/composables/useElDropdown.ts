@@ -95,15 +95,18 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
 
   // ============== DATA ================
 
+  // 接在輸入框下方時用 inset-inline-start（RTL 時靠右）；接在編輯中的 tag 下方時用量到的實際位置（left）
   const elDropdownStyle = reactive({
     top: '100%',
-    left: '0px'
+    insetInlineStart: '0px',
+    left: ''
   })
 
   // 平常接在輸入框正下方：用百分比，不在掛載時量高度（放在一開始隱藏的 modal／分頁裡會量到 0，
   // 選單就蓋住輸入框）。編輯 tag 時才量位置，讓選單出現在該 tag 下方
   const placeUnderInput = (): void => {
-    elDropdownStyle.left = '0px'
+    elDropdownStyle.insetInlineStart = '0px'
+    elDropdownStyle.left = ''
     elDropdownStyle.top = '100%'
   }
 
@@ -129,6 +132,7 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
 
     const elControlsRect = elControls.value.getBoundingClientRect()
     const elTagRect = editTag.getBoundingClientRect()
+    elDropdownStyle.insetInlineStart = ''
     elDropdownStyle.left = `${elTagRect.left - elControlsRect.left || 0}px`
     elDropdownStyle.top = `${elTagRect.bottom - elControlsRect.top || 0}px`
   }, { immediate: true })
