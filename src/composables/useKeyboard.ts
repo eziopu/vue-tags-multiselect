@@ -11,7 +11,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const tags = dep.tags
 
-
   const conjunction = dep.conjunction
 
   const keydown = dep.keydown
@@ -47,7 +46,8 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         keyboardActiveOption.value = null
         return
       }
-      keyboardActiveOption.value = (getDisplayOptionElms()[value] as HTMLElement | undefined) ?? null
+      keyboardActiveOption.value =
+        (getDisplayOptionElms()[value] as HTMLElement | undefined) ?? null
       // 選項多到選單在捲動時，把鍵盤選到的 option 捲進看得到的範圍（jsdom 沒有 scrollIntoView）
       keyboardActiveOption.value?.scrollIntoView?.({ block: 'nearest' })
     }
@@ -66,7 +66,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       await nextTick()
       const tagValues = getTagValueElms()
       if (value != -1) {
-        (tagValues[tagValues.length - 1 - value] as HTMLElement | undefined)?.click()
+        ;(tagValues[tagValues.length - 1 - value] as HTMLElement | undefined)?.click()
       } else {
         if (isActiveElementContainApp() == true) {
           focusReInit.value = true
@@ -102,7 +102,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   const setStashTag = dep.setStashTag
 
   const deleteTags = dep.deleteTags
-
 
   // 這兩個常在 await nextTick() 之後呼叫，元件可能已卸載：沒有元素就當成空的
   const getDisplayOptionElms = (): Element[] => {
@@ -140,7 +139,10 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   /**
    * @param options.fromTagInput tag 輸入框的游標已到頭，把左右鍵轉過來切換 tag
    */
-  const handleKeydown = async (event: KeyboardEvent, options: { fromTagInput?: boolean } = {}): Promise<void> => {
+  const handleKeydown = async (
+    event: KeyboardEvent,
+    options: { fromTagInput?: boolean } = {}
+  ): Promise<void> => {
     if (isFromOptionContent(event)) {
       return
     }
@@ -152,10 +154,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     }
 
     if (props.keyboard == false) {
-      log(
-        'method is not yet enabled because the props keyboard value is false.',
-        'warning'
-      )
+      log('method is not yet enabled because the props keyboard value is false.', 'warning')
       return
     }
 
@@ -197,15 +196,11 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         if (elInputValue.value != '') {
           const newTag = {
             displayValue: true,
-            value: elInputValue.value,
+            value: elInputValue.value
           }
 
           // 同一個值（含運算子）已經有 tag 時 setTagToTags 不會再建一個，其餘照建立成功處理（清掉輸入）
-          if (
-            props.creatable == true &&
-            stashTag.key == null &&
-            isEditMode.value == false
-          ) {
+          if (props.creatable == true && stashTag.key == null && isEditMode.value == false) {
             setTagToTags(newTag)
             log(`initialize`)
             init()
@@ -219,7 +214,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
           ) {
             setTagToTags({
               ...stashTag,
-              ...newTag,
+              ...newTag
             })
             setStashTag()
             log(`initialize`)
@@ -255,9 +250,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
         const numElements = getDisplayOptionElms().length
         let newIndex =
-          event.key == 'ArrowUp'
-            ? keydown.verticalIndex - 1
-            : keydown.verticalIndex + 1
+          event.key == 'ArrowUp' ? keydown.verticalIndex - 1 : keydown.verticalIndex + 1
 
         // 編輯 tag 時多一個「-1」停在輸入框（不選任何 option）
         const navigationMaxNumber = editTagId.value == -1 ? -1 : -2
@@ -288,9 +281,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         const tagValues = getTagValueElms()
         const numElements = tagValues.length || 0
         let newIndex =
-          event.key == 'ArrowRight'
-            ? keydown.horizontalIndex - 1
-            : keydown.horizontalIndex + 1
+          event.key == 'ArrowRight' ? keydown.horizontalIndex - 1 : keydown.horizontalIndex + 1
 
         if (newIndex == -2 && keydown.horizontalIndex == -1) {
           newIndex = numElements - 1
@@ -398,10 +389,13 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   // ============== PROVIDE ==============
   provide(appHandleKeydownKey, handleKeydown)
-  provide(appKeyboardActiveOptionKey, computed(() => keyboardActiveOption.value))
+  provide(
+    appKeyboardActiveOptionKey,
+    computed(() => keyboardActiveOption.value)
+  )
 
   return {
     handleKeydown,
-    keyboardActiveOption,
+    keyboardActiveOption
   }
 }

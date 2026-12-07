@@ -25,7 +25,6 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
 
   const setTagToTags = dep.setTagToTags
 
-
   const selectOption = dep.selectOption
 
   const findTitleOption = dep.findTitleOption
@@ -35,7 +34,10 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
    * key 對不到 dropdown（例如沒有 key 的 tag）時直接用指定值或預設「等於」；
    * 這時沒有 label，operatorElm 留 null，tag 會以純文字顯示運算子（指定值可能來自外部資料，不能當 HTML）
    */
-  const resolveOperator = (key: string | null, requested: string | null | undefined): Pick<TagModel, 'operator' | 'operatorElm'> => {
+  const resolveOperator = (
+    key: string | null,
+    requested: string | null | undefined
+  ): Pick<TagModel, 'operator' | 'operatorElm'> => {
     const operators = key != null ? dropdownStatus[key]?.operators : undefined
     if (operators == undefined) {
       return { operator: requested ?? DEFAULT_OPERATOR, operatorElm: null }
@@ -45,7 +47,10 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
   }
 
   /** key 對不對得到 dropdown、value 對不對得到該 dropdown 的 option */
-  const getMatch = (inputKey: string | null, inputValue: string): { key: boolean; value: boolean } => {
+  const getMatch = (
+    inputKey: string | null,
+    inputValue: string
+  ): { key: boolean; value: boolean } => {
     const targetDropdown = inputKey != null && inputKey != '' ? dropdownStatus[inputKey] : undefined
     if (targetDropdown == undefined) {
       return { key: false, value: false }
@@ -61,14 +66,14 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
       // 沒指定 class 時沿用暫存 tag 的（dropdown 給的 class），不要蓋成空陣列
       classList: input.classList?.length ? input.classList : stashTag.classList,
       // 暫存 tag 可能還在「選運算子」階段（operator 為 null），這裡一定要決定出運算子
-      ...resolveOperator(stashTag.key, input.operator ?? stashTag.operator),
+      ...resolveOperator(stashTag.key, input.operator ?? stashTag.operator)
     }
     if (input.titleElm) {
       newTag.titleElm = input.titleElm
     }
     setTagToTags({
       ...stashTag,
-      ...newTag,
+      ...newTag
     })
     setStashTag()
     focusApp()
@@ -81,9 +86,10 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     operator: item.operator,
     valueElm: item.html ?? null,
     titleElm: item.titleHtml ?? null,
-    classList: typeof item.class === 'string' ? item.class.split(/\s+/).filter(Boolean) : item.class ?? [],
+    classList:
+      typeof item.class === 'string' ? item.class.split(/\s+/).filter(Boolean) : (item.class ?? []),
     custom: item.custom,
-    displayValue: item.displayValue,
+    displayValue: item.displayValue
   })
 
   type PushTagResult = { ok: boolean; message: string }
@@ -104,7 +110,10 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     const requestedOperator = item.operator ?? (isOnStashDropdown ? stashTag.operator : null)
 
     // 重複由 setTagToTags／updateTag 擋（編輯時排除自己）；不是編輯時先在這裡擋，免得選了標題才發現重複
-    if (isEditMode.value == false && isDuplicateTag(targetKey, input.value, resolveOperator(targetKey, requestedOperator).operator)) {
+    if (
+      isEditMode.value == false &&
+      isDuplicateTag(targetKey, input.value, resolveOperator(targetKey, requestedOperator).operator)
+    ) {
       return fail('tag value is repeat')
     }
 
@@ -117,7 +126,11 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     // 正在這個 dropdown 選值或編輯
     if (stashTag.key != null && (input.key == stashTag.key || input.key == null)) {
       if (isEditMode.value == true) {
-        const isUpdated = updateTag({ value: input.value, valueElm: input.valueElm, classList: input.classList })
+        const isUpdated = updateTag({
+          value: input.value,
+          valueElm: input.valueElm,
+          classList: input.classList
+        })
         focusApp()
         return isUpdated ? done('update tag') : fail('tag value is repeat')
       }
@@ -138,7 +151,7 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
         valueElm: input.valueElm,
         titleElm: input.titleElm,
         classList: input.classList,
-        operator: requestedOperator,
+        operator: requestedOperator
       })
       return done('select the title and merge the value')
     }
@@ -164,6 +177,6 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
   }
 
   return {
-    pushTag,
+    pushTag
   }
 }

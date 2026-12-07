@@ -3,7 +3,7 @@
     class="v-tag__value"
     :class="{
       editing: editMyself,
-      pointer: isEditVisible,
+      pointer: isEditVisible
     }"
     :data-tag-id="tag.id"
     tabindex="-1"
@@ -18,7 +18,7 @@
       class="v-tag__value--content"
       :class="{
         transition: appProps.transition,
-        outline: editMyself,
+        outline: editMyself
       }"
       tabindex="-1"
       ref="elTagValueContent"
@@ -65,22 +65,53 @@ defineOptions({ name: 'VTagValue' })
 const props = defineProps({
   tag: {
     type: Object as PropType<TagValueComponentProp>,
-    default: () => ({}),
+    default: () => ({})
   },
   /** 就地編輯輸入框的名稱（螢幕閱讀器），由 tag 組好傳進來，例如「Edit Age」 */
   inputLabel: {
     type: String,
-    default: '',
-  },
+    default: ''
+  }
 })
 
 // 重複提示的 id：提示顯示時由輸入框的 aria-describedby 指過來
 const warningId = useUniqueId('v-tag-value-warning')
 
 const { deleteTag } = useDelete(props)
-const { elInput, inputValue, inputWidth, isInputValueRepeat, nextWillDelete, valueRepeatFlashing, isDuplicateValue, commitInput, revertInput, elInputFocus, elInputBlur, blur } = useInput(props, { deleteTag })
-const { appProps, appPlaceholders, isEditVisible, elTagValueContent, editByInput, editMyself, handleClick } = useValue(props, { elInput, inputValue })
-const { handleKeydown, handleKeyup, handleBlur } = useKeyboard(props, { elInput, inputValue, nextWillDelete, editByInput, deleteTag, valueRepeatFlashing, isDuplicateValue, commitInput, revertInput })
+const {
+  elInput,
+  inputValue,
+  inputWidth,
+  isInputValueRepeat,
+  nextWillDelete,
+  valueRepeatFlashing,
+  isDuplicateValue,
+  commitInput,
+  revertInput,
+  elInputFocus,
+  elInputBlur,
+  blur
+} = useInput(props, { deleteTag })
+const {
+  appProps,
+  appPlaceholders,
+  isEditVisible,
+  elTagValueContent,
+  editByInput,
+  editMyself,
+  handleClick
+} = useValue(props, { elInput, inputValue })
+const { handleKeydown, handleKeyup, handleBlur } = useKeyboard(props, {
+  elInput,
+  inputValue,
+  nextWillDelete,
+  editByInput,
+  deleteTag,
+  valueRepeatFlashing,
+  isDuplicateValue,
+  commitInput,
+  revertInput
+})
 
 // 寫成函式：兩個呼叫寫在 template 裡，prettier（semi: false）會拆成沒有分號的多行，Vue 的 template 編譯器解析不了
 const handleInputBlur = (): void => {
@@ -141,7 +172,7 @@ const slotTag = computed(() => toTagToken(props.tag))
     }
     &:after {
       display: block;
-      content: "";
+      content: '';
       outline: solid 1px;
       transform: scaleX(0);
     }

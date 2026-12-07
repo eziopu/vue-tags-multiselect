@@ -9,12 +9,12 @@ import type { SlotHostSource } from '../composables/useSlotHost'
 export default defineComponent({
   name: 'VTagsSlotHost',
   props: {
-    host: { type: Object as PropType<SlotHostSource>, required: true },
+    host: { type: Object as PropType<SlotHostSource>, required: true }
   },
   setup(props) {
     return () => {
       void props.host.version.value
       return renderSlot(props.host.slots, 'default')
     }
-  },
+  }
 })

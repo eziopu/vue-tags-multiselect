@@ -23,14 +23,22 @@ export default function useSyncTagHtml(dep: UseSyncTagHtmlDeps) {
         key,
         {
           title: status.titleElm,
-          options: createDict(Object.entries(status.options).map(([value, option]) => [value, option.valueElm])),
-          operators: createDict(status.operators.map((operator) => [operator.value, operator.label])),
-        },
+          options: createDict(
+            Object.entries(status.options).map(([value, option]) => [value, option.valueElm])
+          ),
+          operators: createDict(
+            status.operators.map((operator) => [operator.value, operator.label])
+          )
+        }
       ])
     )
 
   // 舊 HTML 和 tag 上的一樣、而且有新的 HTML，才換掉
-  const replaced = (current: string | null, before: string | null | undefined, after: string | null | undefined) =>
+  const replaced = (
+    current: string | null,
+    before: string | null | undefined,
+    after: string | null | undefined
+  ) =>
     current != null && current === before && after != null && after !== before ? after : current
 
   const sync = (tag: TagModel, before: DropdownHtml, after: DropdownHtml): void => {
@@ -39,7 +47,11 @@ export default function useSyncTagHtml(dep: UseSyncTagHtmlDeps) {
       tag.valueElm = replaced(tag.valueElm, before.options[tag.value], after.options[tag.value])
     }
     if (tag.operator != null) {
-      tag.operatorElm = replaced(tag.operatorElm, before.operators[tag.operator], after.operators[tag.operator])
+      tag.operatorElm = replaced(
+        tag.operatorElm,
+        before.operators[tag.operator],
+        after.operators[tag.operator]
+      )
     }
   }
 

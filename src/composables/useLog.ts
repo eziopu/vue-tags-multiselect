@@ -8,7 +8,7 @@ export default function useLog(props: Readonly<AppProps>) {
     warning: 'background: #ffc107; color: #212529',
     success: 'background: #28a745; color: #fff',
     error: 'background: #dc3545; color: #fff',
-    method: 'background: #333; color: #007bff',
+    method: 'background: #333; color: #007bff'
   }
 
   // ============== METHODS ==============
@@ -26,20 +26,12 @@ export default function useLog(props: Readonly<AppProps>) {
     const [method, context, type] = getParameter(strings)
 
     if (method == '') {
-      console.log(
-        `${title}: ` + `%c ${type} ` + `%c ${context}`,
-        types[type as LogType],
-        ''
-      )
+      console.log(`${title}: ` + `%c ${type} ` + `%c ${context}`, types[type as LogType], '')
       return
     }
 
     console.log(
-      `${title}: ` +
-        `%c ${method}() ` +
-        `%c ` +
-        `%c ${type} ` +
-        `%c ${context}`,
+      `${title}: ` + `%c ${method}() ` + `%c ` + `%c ${type} ` + `%c ${context}`,
       types['method'],
       '',
       types[type as LogType],
@@ -97,6 +89,6 @@ export default function useLog(props: Readonly<AppProps>) {
   return {
     log,
     log2,
-    log3,
+    log3
   }
 }

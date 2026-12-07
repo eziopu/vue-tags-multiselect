@@ -30,7 +30,7 @@ describe('v-model 輸出', () => {
 
     expect(ms.model).toEqual([
       { key: 'country', operator: '=', value: 'tw' },
-      { key: 'name', operator: '=', value: 'eren' },
+      { key: 'name', operator: '=', value: 'eren' }
     ])
   })
 
@@ -91,7 +91,7 @@ describe('從外部設定 v-model', () => {
   it('對不到 option、dropdown 沒開 custom：先不顯示，父層的值不被改掉', async () => {
     const model = [
       { key: 'country', operator: '=', value: 'kr' },
-      { key: 'country', operator: '=', value: 'tw' },
+      { key: 'country', operator: '=', value: 'tw' }
     ]
     ms = mountMultiselect(SLOT, {}, { model })
     await ms.focus()
@@ -310,7 +310,10 @@ describe('從外部設定 v-model：選項之後才載入', () => {
     state.countries.push({ value: 'tw', label: 'Taiwan' }, { value: 'jp', label: 'Japan' })
 
   it('option 載入後補上 tag，父層的值全程不變', async () => {
-    const state = reactive({ countries: [] as { value: string; label: string }[], cityReady: false })
+    const state = reactive({
+      countries: [] as { value: string; label: string }[],
+      cityReady: false
+    })
     const model = [{ key: 'country', operator: '=', value: 'tw' }]
     ms = mountMultiselect(ASYNC_SLOT, {}, { model, state })
     await ms.focus()
@@ -327,10 +330,13 @@ describe('從外部設定 v-model：選項之後才載入', () => {
   })
 
   it('dropdown 之後才掛載也會補上，且保留原本的順序', async () => {
-    const state = reactive({ countries: [] as { value: string; label: string }[], cityReady: false })
+    const state = reactive({
+      countries: [] as { value: string; label: string }[],
+      cityReady: false
+    })
     const model = [
       { key: 'city', operator: '=', value: 'tpe' },
-      { key: 'name', operator: '=', value: 'eren' },
+      { key: 'name', operator: '=', value: 'eren' }
     ]
     ms = mountMultiselect(ASYNC_SLOT, { merge: false }, { model, state })
     await ms.focus()
@@ -346,8 +352,15 @@ describe('從外部設定 v-model：選項之後才載入', () => {
   })
 
   it('使用者改過 tag 之後以畫面為準，之後載入的選項不再補上', async () => {
-    const state = reactive({ countries: [] as { value: string; label: string }[], cityReady: false })
-    ms = mountMultiselect(ASYNC_SLOT, {}, { model: [{ key: 'country', operator: '=', value: 'tw' }], state })
+    const state = reactive({
+      countries: [] as { value: string; label: string }[],
+      cityReady: false
+    })
+    ms = mountMultiselect(
+      ASYNC_SLOT,
+      {},
+      { model: [{ key: 'country', operator: '=', value: 'tw' }], state }
+    )
     await ms.focus()
     await ms.clickOption('Name')
     await ms.clickOption('Eren')
@@ -370,7 +383,7 @@ describe('key／value 與 Object 原型屬性同名', () => {
     const errors: unknown[] = []
     const model = [
       { key: 'constructor', operator: '=', value: 'x' },
-      { key: 'country', operator: '=', value: 'tw' },
+      { key: 'country', operator: '=', value: 'tw' }
     ]
     ms = mountMultiselect(SLOT, {}, { model, errors })
     await flushPromises()
@@ -382,7 +395,11 @@ describe('key／value 與 Object 原型屬性同名', () => {
 
   it('外部 v-model 的 value 是 toString（沒有這個 option、沒開 custom）：先不顯示', async () => {
     const errors: unknown[] = []
-    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'country', operator: '=', value: 'toString' }], errors })
+    ms = mountMultiselect(
+      SLOT,
+      {},
+      { model: [{ key: 'country', operator: '=', value: 'toString' }], errors }
+    )
     await flushPromises()
 
     expect(errors).toEqual([])
@@ -454,6 +471,8 @@ describe('兩個同 value 的 dropdown', () => {
     ms = mountMultiselect(TWO, { debugLog: true }, { state: { first: true, second: true } })
     await flushPromises()
 
-    expect(spy.mock.calls.some((call) => String(call[0]).includes('Duplicate dropdown value'))).toBe(true)
+    expect(
+      spy.mock.calls.some((call) => String(call[0]).includes('Duplicate dropdown value'))
+    ).toBe(true)
   })
 })

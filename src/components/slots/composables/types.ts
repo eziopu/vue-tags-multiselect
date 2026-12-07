@@ -1,5 +1,5 @@
-import type { ComputedRef, Ref } from "vue";
-import type { OperatorOption } from "../../../types";
+import type { ComputedRef, Ref } from 'vue'
+import type { OperatorOption } from '../../../types'
 
 export interface UseSearchDeps {
   innerHTML: ComputedRef<string | null>

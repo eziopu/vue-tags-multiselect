@@ -7,7 +7,7 @@ import {
   DEFAULT_OPERATOR,
   getTagModel,
   getTagsGroupByKeyModel,
-  getTagsGroupByKeyValueModel,
+  getTagsGroupByKeyValueModel
 } from '../models'
 import {
   appTagsKey,
@@ -18,7 +18,7 @@ import {
   appDeleteTagsKey,
   appIsDuplicateTagKey,
   appIsDuplicateTagByKeyKey,
-  appEditTagIdKey,
+  appEditTagIdKey
 } from '../injectionKeys'
 
 export default function useTag(emit: AppEmit, dep: UseTagDeps) {
@@ -40,27 +40,30 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   })
 
   const tagsGroupByTitle = computed<TagsGroupByKeyModel[]>(() => {
-    const group: TagsGroupByKeyModel[] = tags.reduce((result: TagsGroupByKeyModel[], item: TagModel) => {
-      // merge 時同 key、同運算子的值合併成一個 tag；不同運算子各自一個 tag
-      const existing = result.find(
-        (i) => i.key === item.key && i.operator === item.operator && i.titleElm != null
-      )
-      if (existing) {
-        existing.values.push(getTagsGroupByKeyValueModel(item))
-      } else {
-        result.push(
-          getTagsGroupByKeyModel({
-            key: item.key,
-            operator: item.operator,
-            operatorElm: item.operatorElm,
-            classList: item.classList,
-            values: [getTagsGroupByKeyValueModel(item)],
-            titleElm: item.titleElm,
-          } as Partial<TagsGroupByKeyModel>)
+    const group: TagsGroupByKeyModel[] = tags.reduce(
+      (result: TagsGroupByKeyModel[], item: TagModel) => {
+        // merge 時同 key、同運算子的值合併成一個 tag；不同運算子各自一個 tag
+        const existing = result.find(
+          (i) => i.key === item.key && i.operator === item.operator && i.titleElm != null
         )
-      }
-      return result
-    }, [])
+        if (existing) {
+          existing.values.push(getTagsGroupByKeyValueModel(item))
+        } else {
+          result.push(
+            getTagsGroupByKeyModel({
+              key: item.key,
+              operator: item.operator,
+              operatorElm: item.operatorElm,
+              classList: item.classList,
+              values: [getTagsGroupByKeyValueModel(item)],
+              titleElm: item.titleElm
+            } as Partial<TagsGroupByKeyModel>)
+          )
+        }
+        return result
+      },
+      []
+    )
 
     const lastTag = tags[tags.length - 1]
     if (tags.length <= 1 || lastTag == undefined) {
@@ -70,7 +73,9 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     const lastGroup = group[group.length - 1]
     if (lastTag.key != lastGroup.key || lastTag.operator != lastGroup.operator) {
       // 找到包含指定鍵（與運算子）的物件
-      const index = group.findIndex(obj => obj.key === lastTag.key && obj.operator === lastTag.operator)
+      const index = group.findIndex(
+        (obj) => obj.key === lastTag.key && obj.operator === lastTag.operator
+      )
 
       if (index !== -1) {
         // 將該物件從原始位置移除並放到陣列的最後
@@ -141,7 +146,15 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
     // 改成和別的 tag 一樣（同 key、值、運算子）就不改；改成自己原本的值不算重複
     const value = item.value || null
-    if (tags.some((other) => other.id !== tag.id && other.key == tag.key && other.value == value && other.operator == tag.operator)) {
+    if (
+      tags.some(
+        (other) =>
+          other.id !== tag.id &&
+          other.key == tag.key &&
+          other.value == value &&
+          other.operator == tag.operator
+      )
+    ) {
       log(`${tag.key} tag update`, `the tag already exists, not updated`, `warning`)
       return false
     }
@@ -180,7 +193,11 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     }
   }
 
-  const isDuplicateTag = (keyName: string | null, value: string | null, operator: string | null = DEFAULT_OPERATOR): boolean => {
+  const isDuplicateTag = (
+    keyName: string | null,
+    value: string | null,
+    operator: string | null = DEFAULT_OPERATOR
+  ): boolean => {
     // 沒有 key 的 tag（從輸入框直接建立）也要比對
     return tags.some((tag) => tag.key == keyName && tag.value == value && tag.operator == operator)
   }
@@ -233,6 +250,6 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     deleteTags,
     setStashTag,
     setTagToTags,
-    isDuplicateTag,
+    isDuplicateTag
   }
 }

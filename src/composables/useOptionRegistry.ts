@@ -28,7 +28,8 @@ export default function useOptionRegistry() {
   const findOption = (key: string, value: string) =>
     find((handle) => !handle.isTitle() && handle.key() === key && handle.value() === value)
 
-  const findTitleOption = (key: string) => find((handle) => handle.isTitle() && handle.key() === key)
+  const findTitleOption = (key: string) =>
+    find((handle) => handle.isTitle() && handle.key() === key)
 
   /** 請指定的 option 選取；找不到回傳 false */
   const selectOption = (key: string, value: string, operator: string | null = null): boolean => {
@@ -45,6 +46,6 @@ export default function useOptionRegistry() {
 
   return {
     findTitleOption,
-    selectOption,
+    selectOption
   }
 }

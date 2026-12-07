@@ -2,7 +2,11 @@ import { computed } from 'vue'
 import type { AppEmit, AppProps } from '../types'
 import type { UseClearableDeps } from './types'
 
-export default function useClearable(props: Readonly<AppProps>, emit: AppEmit, dep: UseClearableDeps) {
+export default function useClearable(
+  props: Readonly<AppProps>,
+  emit: AppEmit,
+  dep: UseClearableDeps
+) {
   // ============== DATA ================
 
   const tags = dep.tags
@@ -30,11 +34,7 @@ export default function useClearable(props: Readonly<AppProps>, emit: AppEmit, d
 
   const clear = (): void => {
     if (props.disabled) {
-      dep.log(
-        `clear`,
-        `method is not available while the props.disabled is 'true'`,
-        `warning`
-      )
+      dep.log(`clear`, `method is not available while the props.disabled is 'true'`, `warning`)
       return
     }
     clearTags()

@@ -24,7 +24,12 @@ async function pressEscape(el: Element, init: KeyboardEventInit = {}) {
   let reachedDocument = false
   const listener = () => (reachedDocument = true)
   document.addEventListener('keydown', listener)
-  const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...init })
+  const event = new KeyboardEvent('keydown', {
+    key: 'Escape',
+    bubbles: true,
+    cancelable: true,
+    ...init
+  })
   el.dispatchEvent(event)
   await flushPromises()
   document.removeEventListener('keydown', listener)
@@ -170,12 +175,16 @@ describe('Esc：編輯 tag 時取消編輯', () => {
   })
 
   it('custom 值的輸入框：值重複時按 Esc，也是退回原值、收起重複提示', async () => {
-    ms = mountMultiselect(SLOT, { merge: false }, {
-      model: [
-        { key: 'age', operator: '=', value: '20' },
-        { key: 'age', operator: '=', value: '30' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      { merge: false },
+      {
+        model: [
+          { key: 'age', operator: '=', value: '20' },
+          { key: 'age', operator: '=', value: '30' }
+        ]
+      }
+    )
     await ms.focus()
     await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
     await sleep(50)
@@ -193,7 +202,7 @@ describe('Esc：編輯 tag 時取消編輯', () => {
     expect(ms.wrapper.find('.v-tag__value--warning').exists()).toBe(false)
     expect(ms.model).toEqual([
       { key: 'age', operator: '=', value: '20' },
-      { key: 'age', operator: '=', value: '30' },
+      { key: 'age', operator: '=', value: '30' }
     ])
   })
 

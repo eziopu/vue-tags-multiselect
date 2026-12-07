@@ -17,7 +17,7 @@ import {
   appReFocusKey,
   appBlurKey,
   appNextReFocusDontInitKey,
-  isActiveElementContainAppKey,
+  isActiveElementContainAppKey
 } from '../injectionKeys'
 
 export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: UseAppDeps) {
@@ -63,10 +63,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   const setStashTag = dep.setStashTag
 
   const init = (where = ''): void => {
-    dep.log(
-      `init`,
-      `app initialize${where != '' ? ', called by ' + where : ''}`
-    )
+    dep.log(`init`, `app initialize${where != '' ? ', called by ' + where : ''}`)
     dep.log2(`reset stashTag`)
     dep.log2(`reset edit tag id`)
     dep.log2(`reset keydown index`)
@@ -85,9 +82,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
   const initConjunction = (): void => {
     conjunction.value =
-      props.conjunction == 'OR' || props.conjunction == 'AND'
-        ? props.conjunction
-        : ''
+      props.conjunction == 'OR' || props.conjunction == 'AND' ? props.conjunction : ''
   }
 
   const appEnable = (): void => {
@@ -126,11 +121,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
   const elInputFocus = (): void => {
     if (props.disabled) {
-      dep.log(
-        `InputFocus`,
-        `method is not available while the app is locked`,
-        `warning`
-      )
+      dep.log(`InputFocus`, `method is not available while the app is locked`, `warning`)
       return
     }
     dep.log(`InputFocus`, `available`)
@@ -159,16 +150,13 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
   // ============== WATCH TO EMIT ==============
 
-  watch(
-    isActive,
-    (value) => {
-      if (value) {
-        emit('focus')
-      } else {
-        emit('blur')
-      }
+  watch(isActive, (value) => {
+    if (value) {
+      emit('focus')
+    } else {
+      emit('blur')
     }
-  )
+  })
 
   // ============== PROVIDE ==============
 
@@ -220,6 +208,6 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
     focusApp,
     elAppFocus,
-    isActiveElementContainApp,
+    isActiveElementContainApp
   }
 }

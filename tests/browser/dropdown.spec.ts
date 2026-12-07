@@ -25,7 +25,8 @@ describe('選單的高度與捲動（真瀏覽器）', () => {
     document.body.style.removeProperty('--v-tags-multiselect__dropdown-max-height')
   })
 
-  const list = () => ms.wrapper.find<HTMLElement>('.v-tags-multiselect__main--dropdowns__list').element
+  const list = () =>
+    ms.wrapper.find<HTMLElement>('.v-tags-multiselect__main--dropdowns__list').element
 
   /** 打開選單並選標題，列出 30 個值；關掉動畫，量到的才是最終大小 */
   const openValues = async () => {
@@ -126,7 +127,11 @@ describe.each(['anchor', 'fixed'] as const)('選單在 top layer（%s）', (mode
     mountIn(SHORT, 'width: 400px')
     await open()
 
-    await expect.poll(() => Math.abs(layer().getBoundingClientRect().top - controls().getBoundingClientRect().bottom)).toBeLessThanOrEqual(1)
+    await expect
+      .poll(() =>
+        Math.abs(layer().getBoundingClientRect().top - controls().getBoundingClientRect().bottom)
+      )
+      .toBeLessThanOrEqual(1)
     const box = layer().getBoundingClientRect()
     const anchor = controls().getBoundingClientRect()
     // 選單比外框窄，靠左或靠右才分得出來
@@ -140,7 +145,11 @@ describe.each(['anchor', 'fixed'] as const)('選單在 top layer（%s）', (mode
     mountIn(SHORT, 'width: 400px')
     await open()
 
-    await expect.poll(() => Math.abs(layer().getBoundingClientRect().right - controls().getBoundingClientRect().right)).toBeLessThanOrEqual(1)
+    await expect
+      .poll(() =>
+        Math.abs(layer().getBoundingClientRect().right - controls().getBoundingClientRect().right)
+      )
+      .toBeLessThanOrEqual(1)
   })
 
   it('瀏覽器 [popover] 的 padding 歸零，使用端替選單設的 padding 仍然生效', async () => {
@@ -158,7 +167,10 @@ describe.each(['anchor', 'fixed'] as const)('選單在 top layer（%s）', (mode
 
   it('祖先是 overflow: hidden 也不會被裁切', async () => {
     const titles = ['A', 'B', 'C', 'D', 'E']
-      .map((t) => `<v-tag-dropdown value="${t}"><v-tag-option title>Title ${t}</v-tag-option><v-tag-option value="1">1</v-tag-option></v-tag-dropdown>`)
+      .map(
+        (t) =>
+          `<v-tag-dropdown value="${t}"><v-tag-option title>Title ${t}</v-tag-option><v-tag-option value="1">1</v-tag-option></v-tag-dropdown>`
+      )
       .join('')
     const host = mountIn(titles, 'width: 400px; height: 40px; overflow: hidden')
     await open()
@@ -167,7 +179,10 @@ describe.each(['anchor', 'fixed'] as const)('選單在 top layer（%s）', (mode
     const last = ms.option('Title E').element
     const option = last.getBoundingClientRect()
     expect(option.top).toBeGreaterThan(host.getBoundingClientRect().bottom)
-    const hit = document.elementFromPoint(option.left + option.width / 2, option.top + option.height / 2)
+    const hit = document.elementFromPoint(
+      option.left + option.width / 2,
+      option.top + option.height / 2
+    )
     expect(last.contains(hit)).toBe(true)
   })
 
@@ -175,7 +190,9 @@ describe.each(['anchor', 'fixed'] as const)('選單在 top layer（%s）', (mode
     mountIn(MANY, 'position: fixed; bottom: 4px; left: 4px; width: 400px')
     await open()
 
-    await expect.poll(() => layer().getBoundingClientRect().bottom - controls().getBoundingClientRect().top).toBeLessThanOrEqual(1)
+    await expect
+      .poll(() => layer().getBoundingClientRect().bottom - controls().getBoundingClientRect().top)
+      .toBeLessThanOrEqual(1)
     expect(layer().getBoundingClientRect().top).toBeGreaterThanOrEqual(0)
   })
 
@@ -187,8 +204,11 @@ describe.each(['anchor', 'fixed'] as const)('選單在 top layer（%s）', (mode
     await userEvent.click(ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').element)
     await flushPromises()
 
-    const value = () => ms.wrapper.find<HTMLElement>('.v-tag__value.editing').element.getBoundingClientRect()
-    await expect.poll(() => Math.abs(layer().getBoundingClientRect().top - value().bottom)).toBeLessThanOrEqual(1)
+    const value = () =>
+      ms.wrapper.find<HTMLElement>('.v-tag__value.editing').element.getBoundingClientRect()
+    await expect
+      .poll(() => Math.abs(layer().getBoundingClientRect().top - value().bottom))
+      .toBeLessThanOrEqual(1)
     expect(Math.abs(layer().getBoundingClientRect().left - value().left)).toBeLessThanOrEqual(1)
   })
 
@@ -204,7 +224,11 @@ describe.each(['anchor', 'fixed'] as const)('選單在 top layer（%s）', (mode
     await open()
 
     host.scrollTop = 40
-    await expect.poll(() => Math.abs(layer().getBoundingClientRect().top - controls().getBoundingClientRect().bottom)).toBeLessThanOrEqual(1)
+    await expect
+      .poll(() =>
+        Math.abs(layer().getBoundingClientRect().top - controls().getBoundingClientRect().bottom)
+      )
+      .toBeLessThanOrEqual(1)
     expect(controls().getBoundingClientRect().top).toBeLessThan(60)
   })
 })

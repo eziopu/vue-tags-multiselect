@@ -21,6 +21,6 @@ export default function useAria(props: Readonly<AppProps>, dep: UseAriaDeps) {
   return {
     listboxId,
     ariaLabels,
-    activeDescendant,
+    activeDescendant
   }
 }

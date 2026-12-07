@@ -41,6 +41,6 @@ import VTagOption from './slots/v-option.vue'
 defineOptions({ name: 'VTagsDataDropdowns' })
 
 defineProps({
-  dropdowns: { type: Array as PropType<ProcessedDropdown[]>, required: true },
+  dropdowns: { type: Array as PropType<ProcessedDropdown[]>, required: true }
 })
 </script>

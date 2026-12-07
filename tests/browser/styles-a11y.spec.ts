@@ -26,7 +26,7 @@ describe('CSS 變數與減少動態（真瀏覽器）', () => {
   /** 用 Chrome DevTools Protocol 模擬「減少動態」偏好；null 是還原 */
   const setReducedMotion = (value: 'reduce' | null) =>
     cdp().send('Emulation.setEmulatedMedia', {
-      features: value ? [{ name: 'prefers-reduced-motion', value }] : [],
+      features: value ? [{ name: 'prefers-reduced-motion', value }] : []
     })
 
   const style = (selector: string) => getComputedStyle(ms.wrapper.find(selector).element)

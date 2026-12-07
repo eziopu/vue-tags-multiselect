@@ -16,11 +16,7 @@
     }"
   >
     <div class="v-tags-multiselect__tags v-overflow-tags" ref="elTags" v-if="isTagPositionVisible">
-      <VTag
-        v-for="tag in displayTags"
-        :key="tagKey(tag)"
-        :tag="tag"
-      >
+      <VTag v-for="tag in displayTags" :key="tagKey(tag)" :tag="tag">
         <!-- 只在使用者有給時才往下傳：VTag 依此決定用預設的逗號（與它的間距）還是自訂內容 -->
         <template v-if="$slots['tag-separator']" v-slot:tag-separator>
           <slot name="tag-separator"></slot>
@@ -44,11 +40,7 @@
         ref="elTags"
         v-if="!isTagPositionVisible"
       >
-        <VTag
-          v-for="tag in displayTags"
-          :key="tagKey(tag)"
-          :tag="tag"
-        >
+        <VTag v-for="tag in displayTags" :key="tagKey(tag)" :tag="tag">
           <template v-if="$slots['tag-separator']" v-slot:tag-separator>
             <slot name="tag-separator"></slot>
           </template>
@@ -136,10 +128,7 @@
         </Transition>
 
         <div class="v-tags-multiselect__main--fill">
-          <div
-            v-show="loading == true"
-            class="v-tags-multiselect__main--fill__loading"
-          >
+          <div v-show="loading == true" class="v-tags-multiselect__main--fill__loading">
             <slot name="loading">
               <PartialLoading></PartialLoading>
             </slot>
@@ -165,13 +154,20 @@
             :placeholder="elInputPlaceholder"
           />
 
-          <PartialClose v-show="isClearableVisible" :label="ariaLabels.clear" @click="clear" class="v-tags-clear" />
+          <PartialClose
+            v-show="isClearableVisible"
+            :label="ariaLabels.clear"
+            @click="clear"
+            class="v-tags-clear"
+          />
         </div>
       </div>
     </div>
 
     <!-- 螢幕閱讀器公告（tag 新增／刪除、值重複）；畫面上看不到。元件只有這一個 live region -->
-    <div class="v-tags-multiselect__live" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</div>
+    <div class="v-tags-multiselect__live" role="status" aria-live="polite" aria-atomic="true">
+      {{ announcement }}
+    </div>
   </div>
 </template>
 
@@ -188,7 +184,13 @@ import useSlotHost from './composables/useSlotHost'
 
 // composables
 import { computed } from 'vue'
-import type { VTagsMultiselectProps, VTagsMultiselectEmits, VTagsMultiselectSlots, TagModel, TagsGroupByKeyModel } from './types'
+import type {
+  VTagsMultiselectProps,
+  VTagsMultiselectEmits,
+  VTagsMultiselectSlots,
+  TagModel,
+  TagsGroupByKeyModel
+} from './types'
 import useLog from './composables/useLog'
 import useProcessOptions from './composables/useProcessOptions'
 import usePreprocessedData from './composables/usePreprocessedData'
@@ -230,7 +232,7 @@ const props = withDefaults(defineProps<VTagsMultiselectProps>(), {
   placeholders: () => ({}),
   placeholder: '',
   ariaLabels: () => ({}),
-  options: () => ({}),
+  options: () => ({})
 })
 
 const emit = defineEmits<VTagsMultiselectEmits>()
@@ -240,30 +242,123 @@ defineSlots<VTagsMultiselectSlots>()
 
 const { log, log2, log3 } = useLog(props)
 
-const { dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isPassTagInputBlur, appIsLock, appIsFinish } = usePreprocessedData(props)
+const {
+  dropdownStatus,
+  isAllDropdownIsDown,
+  isAllDropdownIsHidden,
+  isPassTagInputBlur,
+  appIsLock,
+  appIsFinish
+} = usePreprocessedData(props)
 
 const { processedOptions } = useProcessOptions(props, { log })
 // default slot（使用端的 dropdown）由 SlotHost 渲染：主元件因自己的狀態重繪時不重跑它
 const defaultSlotHost = useSlotHost()
 
-const { tags, stashTag, isEditMode, editTagId, tagsGroupByKey, tagsGroupByTitle, updateTag, deleteTags, setStashTag, setTagToTags, isDuplicateTag } = useTag(emit, { log, log2, log3 })
+const {
+  tags,
+  stashTag,
+  isEditMode,
+  editTagId,
+  tagsGroupByKey,
+  tagsGroupByTitle,
+  updateTag,
+  deleteTags,
+  setStashTag,
+  setTagToTags,
+  isDuplicateTag
+} = useTag(emit, { log, log2, log3 })
 
 // merge 時同 key＋運算子的值合併成一個 tag
-const displayTags = computed<(TagModel | TagsGroupByKeyModel)[]>(() => (props.merge ? tagsGroupByTitle.value : tags))
+const displayTags = computed<(TagModel | TagsGroupByKeyModel)[]>(() =>
+  props.merge ? tagsGroupByTitle.value : tags
+)
 // 用 tag 的 id 當 key（合併後用第一個值的 id）：刪除或重排時，元件不會被拿去顯示別的 tag
-const tagKey = (tag: TagModel | TagsGroupByKeyModel): number => ('values' in tag ? tag.values[0].id : tag.id)
+const tagKey = (tag: TagModel | TagsGroupByKeyModel): number =>
+  'values' in tag ? tag.values[0].id : tag.id
 
 useModelValue(props, emit, { tags, tagsGroupByKey, setTagToTags, editTagId, dropdownStatus, log })
 
 useSyncTagHtml({ tags, stashTag, dropdownStatus })
 
-const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, { tags, stashTag, appIsLock, appIsFinish, isAllDropdownIsDown })
+const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, {
+  tags,
+  stashTag,
+  appIsLock,
+  appIsFinish,
+  isAllDropdownIsDown
+})
 
-const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction: appConjunction, isORChosen, keydown, tabindex, isTagPositionVisible, init, elInputFocus, elInputBlur, focusApp, elAppFocus, isActiveElementContainApp } = useApp(props, emit, { elInput, editTagId, elInputValue, log, log2, log3, setStashTag })
+const {
+  elApp,
+  elControls,
+  elTags,
+  isActive,
+  isEnable,
+  focusReInit,
+  conjunction: appConjunction,
+  isORChosen,
+  keydown,
+  tabindex,
+  isTagPositionVisible,
+  init,
+  elInputFocus,
+  elInputBlur,
+  focusApp,
+  elAppFocus,
+  isActiveElementContainApp
+} = useApp(props, emit, { elInput, editTagId, elInputValue, log, log2, log3, setStashTag })
 
-const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, pendingOperators, selectOperator } = useSystemOption({ tags, tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, isORChosen, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
+const {
+  isUndoOptionVisible,
+  isORConjunctionOptionVisible,
+  elOptionUndo,
+  elOptionORConjunction,
+  undoStashTag,
+  pendingOperators,
+  selectOperator
+} = useSystemOption({
+  tags,
+  tagsGroupByTitle,
+  stashTag,
+  focusReInit,
+  elInputValue,
+  conjunction: appConjunction,
+  isORChosen,
+  dropdownStatus,
+  isEditMode,
+  tagsGroupByKey,
+  isAllDropdownIsDown,
+  setStashTag,
+  elAppFocus,
+  log
+})
 
-const { elDropdown, elDropdownLayer, dropdownLayerStyle, dropdownLayerClass, dropdownLayerPopover, controlsStyle, appStyle, closeDropdownLayer, isElDropdownVisible, dismissDropdown, reopenDropdown } = useElDropdown(props, emit, { isActive, elInputValue, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
+const {
+  elDropdown,
+  elDropdownLayer,
+  dropdownLayerStyle,
+  dropdownLayerClass,
+  dropdownLayerPopover,
+  controlsStyle,
+  appStyle,
+  closeDropdownLayer,
+  isElDropdownVisible,
+  dismissDropdown,
+  reopenDropdown
+} = useElDropdown(props, emit, {
+  isActive,
+  elInputValue,
+  editTagId,
+  stashTag,
+  dropdownStatus,
+  isAllDropdownIsDown,
+  isAllDropdownIsHidden,
+  isUndoOptionVisible,
+  isORConjunctionOptionVisible,
+  elApp,
+  elControls
+})
 
 // 點元件任何地方：恢復可操作，並重新打開 Esc 關掉的選單。寫成函式：多個陳述式寫在 template 裡，
 // prettier（semi: false）會拆成沒有分號的多行，Vue 的 template 編譯器解析不了
@@ -272,21 +367,86 @@ const handleAppClick = (): void => {
   reopenDropdown()
 }
 
-useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
+useStatus(props, emit, {
+  elInputValue,
+  isEditMode,
+  isElDropdownVisible,
+  appIsFinish,
+  isAllDropdownIsDown,
+  log
+})
 
-const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, conjunction: appConjunction, isORChosen, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, isElDropdownVisible, dismissDropdown, reopenDropdown })
+const { handleKeydown, keyboardActiveOption } = useKeyboard(props, {
+  focusApp,
+  tags,
+  conjunction: appConjunction,
+  isORChosen,
+  keydown,
+  elInputValue,
+  isEditMode,
+  stashTag,
+  setTagToTags,
+  elDropdown,
+  elTags,
+  appIsLock,
+  setStashTag,
+  deleteTags,
+  log,
+  init,
+  isPassTagInputBlur,
+  isActiveElementContainApp,
+  focusReInit,
+  editTagId,
+  isUndoOptionVisible,
+  isORConjunctionOptionVisible,
+  elOptionUndo,
+  elOptionORConjunction,
+  undoStashTag,
+  isElDropdownVisible,
+  dismissDropdown,
+  reopenDropdown
+})
 
 const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardActiveOption })
 
 const { announcement } = useAnnouncer({ tags, isActive, ariaLabels })
 
-const { isClearableVisible, clear } = useClearable(props, emit, { tags, tagsGroupByTitle, elInputValue, isEditMode, init, log })
+const { isClearableVisible, clear } = useClearable(props, emit, {
+  tags,
+  tagsGroupByTitle,
+  elInputValue,
+  isEditMode,
+  init,
+  log
+})
 
 const { selectOption, findTitleOption } = useOptionRegistry()
 
-const { pushTag } = useExposeSetTag(props, { appIsLock, dropdownStatus, isEditMode, stashTag, focusApp, updateTag, isDuplicateTag, setStashTag, setTagToTags, selectOption, findTitleOption, log, log3 })
+const { pushTag } = useExposeSetTag(props, {
+  appIsLock,
+  dropdownStatus,
+  isEditMode,
+  stashTag,
+  focusApp,
+  updateTag,
+  isDuplicateTag,
+  setStashTag,
+  setTagToTags,
+  selectOption,
+  findTitleOption,
+  log,
+  log3
+})
 
-const { elAppKeyForRerender, exposed } = useExpose({ init, isActive, elAppFocus, isActiveElementContainApp, elInputValue, tags, pushTag })
+const { elAppKeyForRerender, exposed } = useExpose({
+  init,
+  isActive,
+  elAppFocus,
+  isActiveElementContainApp,
+  elInputValue,
+  tags,
+  pushTag
+})
 defineExpose(exposed)
 </script>
 
@@ -464,7 +624,10 @@ defineExpose(exposed)
       &.anchored:popover-open {
         top: anchor(bottom);
         inset-inline-start: anchor(self-start);
-        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        position-try-fallbacks:
+          flip-block,
+          flip-inline,
+          flip-block flip-inline;
       }
     }
 

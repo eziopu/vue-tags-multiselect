@@ -1,34 +1,34 @@
-import { ref, inject, computed, watch, nextTick } from "vue";
-import { TAG_INPUT_FOCUS } from "../../../../timeouts";
-import useSafeTimeout from "../../../../composables/useSafeTimeout";
+import { ref, inject, computed, watch, nextTick } from 'vue'
+import { TAG_INPUT_FOCUS } from '../../../../timeouts'
+import useSafeTimeout from '../../../../composables/useSafeTimeout'
 
 import {
   appPropsKey,
   appIsLockKey,
   appEditTagIdKey,
   appPlaceholdersKey,
-  appStartEditTagKey,
-} from "../../../../injectionKeys";
-import type { TagValueProps, UseValueDeps } from "./types";
+  appStartEditTagKey
+} from '../../../../injectionKeys'
+import type { TagValueProps, UseValueDeps } from './types'
 
 export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDeps) {
   // props.tag 不能先存成變數：merge 時 tag 物件每次重算都是新的，存起來會讀到舊的 tag
   // ============== REF ================
 
-  const elInput = dep.elInput;
+  const elInput = dep.elInput
 
-  const elTagValueContent = ref<HTMLElement | null>(null);
+  const elTagValueContent = ref<HTMLElement | null>(null)
 
   // ============== DATA ================
 
-  const inputValue = dep.inputValue;
+  const inputValue = dep.inputValue
 
   // ============== INJECT ================
 
-  const appProps = inject(appPropsKey)!;
-  const appIsLock = inject(appIsLockKey)!;
-  const appEditTagId = inject(appEditTagIdKey)!;
-  const appPlaceholders = inject(appPlaceholdersKey)!;
+  const appProps = inject(appPropsKey)!
+  const appIsLock = inject(appIsLockKey)!
+  const appEditTagId = inject(appEditTagIdKey)!
+  const appPlaceholders = inject(appPlaceholdersKey)!
 
   // ============== COMPUTED ==============
 
@@ -39,59 +39,59 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
       appProps.loading == false &&
       appProps.dropdownLoading == true
     ) {
-      return true;
+      return true
     }
-    return !appIsLock.value;
-  });
+    return !appIsLock.value
+  })
 
   const editMyself = computed(() => {
-    return appEditTagId.value == props.tag.id;
-  });
+    return appEditTagId.value == props.tag.id
+  })
 
   const editByInput = computed(() => {
-    return props.tag.custom == true && editMyself.value == true;
-  });
+    return props.tag.custom == true && editMyself.value == true
+  })
 
   // ============== WATCH ==============
 
-  const { safeTimeout } = useSafeTimeout();
+  const { safeTimeout } = useSafeTimeout()
 
   watch(editMyself, async (value) => {
     if (value == false) {
-      return;
+      return
     }
     if (props.tag.custom == true) {
-      inputValue.value = props.tag.value ?? '';
-      await nextTick();
+      inputValue.value = props.tag.value ?? ''
+      await nextTick()
       safeTimeout(() => {
-        elInput.value?.focus();
-      }, TAG_INPUT_FOCUS);
+        elInput.value?.focus()
+      }, TAG_INPUT_FOCUS)
     } else {
-      await nextTick();
-      elTagValueContent.value?.focus();
+      await nextTick()
+      elTagValueContent.value?.focus()
     }
-  });
+  })
 
   watch(
     () => props.tag.value,
     (value: string | null) => {
-      inputValue.value = value ?? '';
+      inputValue.value = value ?? ''
     },
     { immediate: true }
-  );
+  )
 
   // ============== METHODS ==============
 
-  const appStartEditTag = inject(appStartEditTagKey)!;
+  const appStartEditTag = inject(appStartEditTagKey)!
 
   const handleClick = (event: Event) => {
-    event.preventDefault();
-    if (isEditVisible.value == false) return;
+    event.preventDefault()
+    if (isEditVisible.value == false) return
 
     if (editMyself.value == false) {
-      appStartEditTag(props.tag);
+      appStartEditTag(props.tag)
     }
-  };
+  }
 
   return {
     appProps,
@@ -103,6 +103,6 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     editByInput,
     editMyself,
 
-    handleClick,
-  };
+    handleClick
+  }
 }

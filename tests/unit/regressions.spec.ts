@@ -247,7 +247,9 @@ describe('就地編輯 tag 的值', () => {
     await ms.clickOption('Taiwan')
     await ms.clickOption('Age')
     await ms.clickOption('18')
-    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon').trigger('click')
+    await ms.wrapper
+      .find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon')
+      .trigger('click')
     await flushPromises()
     await editValue(0, '30')
 
@@ -272,7 +274,9 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
   const openEdit = async (index: number) => {
     await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[index].trigger('click')
     await sleep(50)
-    const input = ms.wrapper.findAll<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')[index]
+    const input = ms.wrapper.findAll<HTMLInputElement>(
+      '.v-tags-multiselect__tags .v-tag__value--input'
+    )[index]
     input.element.focus()
     await flushPromises()
     return input
@@ -315,7 +319,9 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
     await sleep(100)
 
     expect(ms.model).toEqual([{ key: 'age', operator: '=', value: '18' }])
-    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value--content').html()).toContain('<b>18</b>')
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value--content').html()).toContain(
+      '<b>18</b>'
+    )
   })
 
   it('失焦也會確認編輯', async () => {
@@ -331,12 +337,16 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
   })
 
   it('失焦時值和別的 tag 重複：編輯不生效，原本的 tag 留著', async () => {
-    ms = mountMultiselect(SLOT, { merge: false }, {
-      model: [
-        { key: 'age', operator: '=', value: '20' },
-        { key: 'age', operator: '=', value: '30' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      { merge: false },
+      {
+        model: [
+          { key: 'age', operator: '=', value: '20' },
+          { key: 'age', operator: '=', value: '30' }
+        ]
+      }
+    )
     await ms.focus()
     const input = await openEdit(1)
 
@@ -349,12 +359,16 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
   })
 
   it('Enter 時值和別的 tag 重複：留在編輯中，不寫回', async () => {
-    ms = mountMultiselect(SLOT, { merge: false }, {
-      model: [
-        { key: 'age', operator: '=', value: '20' },
-        { key: 'age', operator: '=', value: '30' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      { merge: false },
+      {
+        model: [
+          { key: 'age', operator: '=', value: '20' },
+          { key: 'age', operator: '=', value: '30' }
+        ]
+      }
+    )
     await ms.focus()
     const input = await openEdit(1)
 
@@ -363,17 +377,23 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
     await input.trigger('keyup', { key: 'Enter' })
     await flushPromises()
 
-    expect(ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].classes()).toContain('editing')
+    expect(ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].classes()).toContain(
+      'editing'
+    )
     expect(ms.lastModel()).toBeUndefined()
   })
 
   it('編輯中直接點另一個 tag：輸入的值寫回原本那個 tag', async () => {
-    ms = mountMultiselect(SLOT, { merge: false }, {
-      model: [
-        { key: 'age', operator: '=', value: '20' },
-        { key: 'age', operator: '=', value: '30' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      { merge: false },
+      {
+        model: [
+          { key: 'age', operator: '=', value: '20' },
+          { key: 'age', operator: '=', value: '30' }
+        ]
+      }
+    )
     await ms.focus()
     const input = await openEdit(0)
 
@@ -384,7 +404,7 @@ describe('就地編輯 custom 值：用輸入框改寫', () => {
     expect(ms.tags()).toEqual(['Age 25', 'Age 30'])
     expect(ms.model).toEqual([
       { key: 'age', operator: '=', value: '25', custom: true },
-      { key: 'age', operator: '=', value: '30', custom: true },
+      { key: 'age', operator: '=', value: '30', custom: true }
     ])
   })
 })
@@ -402,14 +422,15 @@ describe('就地編輯時的按鍵：依事件來源判斷，不靠計時鎖', (
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
   const press = (el: Element, type: 'keydown' | 'keyup', key: string) =>
     el.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, cancelable: true }))
-  const editingInput = () => ms.wrapper.find<HTMLInputElement>('.v-tag.editing .v-tag__value--input')
+  const editingInput = () =>
+    ms.wrapper.find<HTMLInputElement>('.v-tag.editing .v-tag__value--input')
   const editingText = () => ms.wrapper.find('.v-tag.editing').text().replace(/\s+/g, ' ').trim()
 
   const TWO_TAGS = {
     model: [
       { key: 'age', operator: '=', value: '20' },
-      { key: 'age', operator: '=', value: '30' },
-    ],
+      { key: 'age', operator: '=', value: '30' }
+    ]
   }
 
   /** 點第 index 個 tag 的值進入編輯，等焦點進到輸入框後馬上回傳（不等其他計時器） */
@@ -527,7 +548,9 @@ describe('conjunction AND：用過的 key 就算選完', () => {
 
     await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 100))
-    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    const input = ms.wrapper.find<HTMLInputElement>(
+      '.v-tags-multiselect__tags .v-tag__value--input'
+    )
     input.element.focus()
     await new Promise((resolve) => setTimeout(resolve, 150))
     await input.setValue('20')
@@ -537,7 +560,7 @@ describe('conjunction AND：用過的 key 就算選完', () => {
 
     expect(ms.model).toEqual([
       { key: 'age', operator: '=', value: '20', custom: true },
-      { key: 'country', operator: '=', value: 'tw' },
+      { key: 'country', operator: '=', value: 'tw' }
     ])
   })
 })
@@ -560,7 +583,9 @@ describe('src 審查：高優先修正', () => {
     await ms.clickOption('Taiwan')
     expect(ms.input.element.placeholder).not.toBe('Start here')
 
-    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon').trigger('click')
+    await ms.wrapper
+      .find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon')
+      .trigger('click')
     await flushPromises()
 
     expect(ms.tags()).toEqual([])
@@ -573,7 +598,10 @@ describe('src 審查：高優先修正', () => {
     await ms.clickOption('Country')
     await ms.clickOption('Taiwan')
 
-    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag').classes()).toEqual(['v-tag', 'my-class'])
+    expect(ms.wrapper.find('.v-tags-multiselect__tags .v-tag').classes()).toEqual([
+      'v-tag',
+      'my-class'
+    ])
   })
 
   it('option 一律不進 Tab 順序（disabled 的也一樣）', async () => {
@@ -585,13 +613,16 @@ describe('src 審查：高優先修正', () => {
 
   it.each([
     [true, '-1'],
-    [false, '0'],
-  ])('disabled: %s 時輸入框的 tabindex 為 %s，根元素一律不在 Tab 順序', async (disabled, tabindex) => {
-    ms = mountMultiselect(SLOT, { disabled })
+    [false, '0']
+  ])(
+    'disabled: %s 時輸入框的 tabindex 為 %s，根元素一律不在 Tab 順序',
+    async (disabled, tabindex) => {
+      ms = mountMultiselect(SLOT, { disabled })
 
-    expect(ms.wrapper.find('.v-tags-multiselect').attributes('tabindex')).toBe('-1')
-    expect(ms.input.attributes('tabindex')).toBe(tabindex)
-  })
+      expect(ms.wrapper.find('.v-tags-multiselect').attributes('tabindex')).toBe('-1')
+      expect(ms.input.attributes('tabindex')).toBe(tabindex)
+    }
+  )
 })
 
 describe('src 審查：中優先修正', () => {
@@ -613,7 +644,11 @@ describe('src 審查：中優先修正', () => {
 
   /** 回傳派送當下預設行為是否被擋掉（事件處理完後才呼叫的 preventDefault 不算） */
   const pressArrowLeft = () => {
-    const event = new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowLeft',
+      bubbles: true,
+      cancelable: true
+    })
     return !ms.input.element.dispatchEvent(event)
   }
 
@@ -647,7 +682,11 @@ describe('src 審查：中優先修正', () => {
 
   it('鎖定時刪除 tag：不刪、也不在沒開 debugLog 時印 console', async () => {
     const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {})
-    ms = mountMultiselect(SLOT, { disabled: true }, { model: [{ key: 'country', operator: '=', value: 'tw' }] })
+    ms = mountMultiselect(
+      SLOT,
+      { disabled: true },
+      { model: [{ key: 'country', operator: '=', value: 'tw' }] }
+    )
     await flushPromises()
     await new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -667,7 +706,7 @@ describe('src 審查：props 響應性與註冊（中優先 7、8）', () => {
   it('data mode：整個換掉 options 後，新的 dropdown 會出現並可選取', async () => {
     const wrapper = mount(vTagsMultiselect, {
       props: { options: { country: ['Taiwan'] } as OptionsInput },
-      attachTo: document.body,
+      attachTo: document.body
     })
     await wrapper.setProps({ options: { country: ['Taiwan'], color: ['Red'] } as OptionsInput })
     await flushPromises()
@@ -679,8 +718,13 @@ describe('src 審查：props 響應性與註冊（中優先 7、8）', () => {
 
   it('data mode：dropdown 少了 values 不會讓整個元件渲染失敗', async () => {
     const wrapper = mount(vTagsMultiselect, {
-      props: { options: [{ value: 'broken' }, { value: 'country', values: ['Taiwan'] }] as unknown as OptionsInput },
-      attachTo: document.body,
+      props: {
+        options: [
+          { value: 'broken' },
+          { value: 'country', values: ['Taiwan'] }
+        ] as unknown as OptionsInput
+      },
+      attachTo: document.body
     })
     await flushPromises()
 
@@ -800,30 +844,34 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
 
   // 重複只由 setTagToTags／updateTag 擋，下面是各自沒檢查、靠它擋下來的路徑
   it('v-model 沒給運算子與明寫第一個運算子算同一個 tag', async () => {
-    ms = mountMultiselect(`
+    ms = mountMultiselect(
+      `
       <v-tag-dropdown value="age" :operators="['!=', '=']">
         <v-tag-option title>Age</v-tag-option>
         <v-tag-option value="18">18</v-tag-option>
       </v-tag-dropdown>
-    `, { merge: false }, {
-      model: [
-        { key: 'age', value: '18' } as never,
-        { key: 'age', operator: '!=', value: '18' },
-      ],
-    })
+    `,
+      { merge: false },
+      {
+        model: [{ key: 'age', value: '18' } as never, { key: 'age', operator: '!=', value: '18' }]
+      }
+    )
     await ms.focus()
 
     expect(ms.tags()).toEqual(['Age != 18'])
   })
 
   it('同 value 的兩個 option 都設 selected：只建一個 tag', async () => {
-    ms = mountMultiselect(`
+    ms = mountMultiselect(
+      `
       <v-tag-dropdown value="country">
         <v-tag-option title>Country</v-tag-option>
         <v-tag-option value="tw" selected>Taiwan</v-tag-option>
         <v-tag-option value="tw" selected>臺灣</v-tag-option>
       </v-tag-dropdown>
-    `, { merge: false })
+    `,
+      { merge: false }
+    )
     await flushPromises()
 
     // 顯示哪一個 option 的內容不保證（同 value 的 option 互相覆蓋），只確認只有一個
@@ -832,12 +880,16 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
   })
 
   it('編輯 tag 時 pushTag() 給它自己原本的值：不算重複', async () => {
-    ms = mountMultiselect(SLOT, { merge: false }, {
-      model: [
-        { key: 'color', operator: '=', value: 'red' },
-        { key: 'color', operator: '=', value: 'blue' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      { merge: false },
+      {
+        model: [
+          { key: 'color', operator: '=', value: 'red' },
+          { key: 'color', operator: '=', value: 'blue' }
+        ]
+      }
+    )
     await ms.focus()
     await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
     await flushPromises()
@@ -847,12 +899,16 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
   })
 
   it('編輯 tag 時 pushTag() 給別的 tag 的值：不改', async () => {
-    ms = mountMultiselect(SLOT, { merge: false }, {
-      model: [
-        { key: 'color', operator: '=', value: 'red' },
-        { key: 'color', operator: '=', value: 'blue' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      { merge: false },
+      {
+        model: [
+          { key: 'color', operator: '=', value: 'red' },
+          { key: 'color', operator: '=', value: 'blue' }
+        ]
+      }
+    )
     await ms.focus()
     await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
     await flushPromises()
@@ -862,16 +918,22 @@ describe('src 審查：tag 穩定 id 與重複判斷（中優先 9、12）', () 
   })
 
   it('刪掉前面的 tag 後，後面 tag 的元件不會被改拿去顯示別的 tag', async () => {
-    ms = mountMultiselect(SLOT, { merge: false }, {
-      model: [
-        { key: 'country', operator: '=', value: 'tw' },
-        { key: 'color', operator: '=', value: 'red' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      { merge: false },
+      {
+        model: [
+          { key: 'country', operator: '=', value: 'tw' },
+          { key: 'color', operator: '=', value: 'red' }
+        ]
+      }
+    )
     await ms.focus()
     const second = ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag')[1].element
 
-    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon').trigger('click')
+    await ms.wrapper
+      .find('.v-tags-multiselect__tags .v-tag .v-partial__close-icon')
+      .trigger('click')
     await flushPromises()
 
     const remaining = ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag')
@@ -914,13 +976,16 @@ describe('src 審查：option 註冊表與子元件不直接改狀態（中優�
   })
 
   it('重複的 option 只有一個會回應 pushTag()', async () => {
-    ms = mountMultiselect(`
+    ms = mountMultiselect(
+      `
       <v-tag-dropdown value="country">
         <v-tag-option title>Country</v-tag-option>
         <v-tag-option value="tw">Taiwan</v-tag-option>
         <v-tag-option value="tw">Taiwan</v-tag-option>
       </v-tag-dropdown>
-    `, { merge: false })
+    `,
+      { merge: false }
+    )
     await ms.focus()
     await ms.pushTag({ key: 'country', value: 'tw' })
 
@@ -933,7 +998,9 @@ describe('src 審查：option 註冊表與子元件不直接改狀態（中優�
     await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 150))
 
-    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    const input = ms.wrapper.find<HTMLInputElement>(
+      '.v-tags-multiselect__tags .v-tag__value--input'
+    )
     input.element.focus()
     await new Promise((resolve) => setTimeout(resolve, 150))
     await input.setValue('eren')
@@ -952,13 +1019,17 @@ describe('src 審查：option 內容／class 變動與鍵盤高亮（中優先 1
 
   it('option 與標題的內容在掛載後改變（例如切換語系）：搜尋與新的 tag 用新內容', async () => {
     const state = reactive({ title: 'Country', taiwan: 'Taiwan' })
-    ms = mountMultiselect(`
+    ms = mountMultiselect(
+      `
       <v-tag-dropdown value="country">
         <v-tag-option title>{{ state.title }}</v-tag-option>
         <v-tag-option value="tw">{{ state.taiwan }}</v-tag-option>
         <v-tag-option value="jp">Japan</v-tag-option>
       </v-tag-dropdown>
-    `, {}, { state })
+    `,
+      {},
+      { state }
+    )
     await ms.focus()
     state.title = '國家'
     state.taiwan = '臺灣'
@@ -974,12 +1045,16 @@ describe('src 審查：option 內容／class 變動與鍵盤高亮（中優先 1
 
   it('dropdown 的 class 在掛載後改變：新的 tag 用新 class', async () => {
     const state = reactive({ theme: 'old-theme' })
-    ms = mountMultiselect(`
+    ms = mountMultiselect(
+      `
       <v-tag-dropdown value="country" :class="state.theme">
         <v-tag-option title>Country</v-tag-option>
         <v-tag-option value="tw">Taiwan</v-tag-option>
       </v-tag-dropdown>
-    `, {}, { state })
+    `,
+      {},
+      { state }
+    )
     await ms.focus()
     state.theme = 'new-theme'
     await flushPromises()
@@ -1053,11 +1128,17 @@ describe('切換語系後已建立的 tag 也換成新內容', () => {
     )
 
   it('標題、值、運算子的 HTML 都更新；v-model 不變', async () => {
-    const state = reactive({ title: 'Country', taiwan: 'Taiwan', is: 'is', isNot: 'is not', color: 'Color' })
+    const state = reactive({
+      title: 'Country',
+      taiwan: 'Taiwan',
+      is: 'is',
+      isNot: 'is not',
+      color: 'Color'
+    })
     ms = mountWithState(state)
     await ms.setModel([
       { key: 'country', operator: '!=', value: 'tw' },
-      { key: 'color', operator: '=', value: 'red' },
+      { key: 'color', operator: '=', value: 'red' }
     ])
     expect(ms.tags()).toEqual(['Country is not Taiwan', 'Color red'])
     const model = JSON.stringify(ms.model)
@@ -1071,7 +1152,13 @@ describe('切換語系後已建立的 tag 也換成新內容', () => {
   })
 
   it('pushTag() 自帶的 HTML 不會被蓋掉', async () => {
-    const state = reactive({ title: 'Country', taiwan: 'Taiwan', is: 'is', isNot: 'is not', color: 'Color' })
+    const state = reactive({
+      title: 'Country',
+      taiwan: 'Taiwan',
+      is: 'is',
+      isNot: 'is not',
+      color: 'Color'
+    })
     ms = mountWithState(state)
     await ms.focus()
     await ms.pushTag({ key: 'color', value: 'red', titleHtml: '<i>Paint</i>', html: '<b>Red</b>' })
@@ -1155,7 +1242,7 @@ describe('option 內嵌元件的按鍵交給元件自己處理', () => {
             </v-tags-multiselect>
           </div>
         `,
-        data: () => ({ model: [{ key: 'country', operator: '=', value: 'tw' }] }),
+        data: () => ({ model: [{ key: 'country', operator: '=', value: 'tw' }] })
       },
       { attachTo: document.body, global: { components: { vTagDropdown, vTagOption } } }
     )
@@ -1187,7 +1274,12 @@ describe('輸入法組字中的按鍵交給輸入法', () => {
 
   // macOS 的 Chrome：組字中送真正的 key 並帶 isComposing；Safari 確認選字的 Enter：isComposing 為 false、keyCode 229
   const imeEvent = (type: string, key: string, kind: 'composing' | 'safari' = 'composing') => {
-    const event = new KeyboardEvent(type, { key, bubbles: true, cancelable: true, isComposing: kind == 'composing' })
+    const event = new KeyboardEvent(type, {
+      key,
+      bubbles: true,
+      cancelable: true,
+      isComposing: kind == 'composing'
+    })
     if (kind == 'safari') Object.defineProperty(event, 'keyCode', { value: 229 })
     return event
   }
@@ -1236,14 +1328,18 @@ describe('輸入法組字中的按鍵交給輸入法', () => {
     await ms.press('Enter')
     await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 100))
-    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    const input = ms.wrapper.find<HTMLInputElement>(
+      '.v-tags-multiselect__tags .v-tag__value--input'
+    )
     input.element.focus()
     await input.setValue('')
 
     // 組字中 v-model 不更新，輸入框看起來是空的；macOS 確認選字後的 keyup 已不在組字中
     for (const key of ['Backspace', 'Backspace', 'Enter']) {
       input.element.dispatchEvent(imeEvent('keydown', key))
-      input.element.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }))
+      input.element.dispatchEvent(
+        new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true })
+      )
       await flushPromises()
     }
 
@@ -1336,7 +1432,9 @@ describe('expose 的 focus()／blur() 移動焦點', () => {
     await ms.press('Enter')
     await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 100))
-    const input = ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+    const input = ms.wrapper.find<HTMLInputElement>(
+      '.v-tags-multiselect__tags .v-tag__value--input'
+    )
     input.element.focus()
 
     await call('blur')
@@ -1390,7 +1488,8 @@ describe('下拉選單位置不在掛載時寫死', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
 
-  const dropdownStyle = () => ms.wrapper.find<HTMLElement>('.v-tags-multiselect__main--dropdowns').element.style
+  const dropdownStyle = () =>
+    ms.wrapper.find<HTMLElement>('.v-tags-multiselect__main--dropdowns').element.style
 
   // jsdom 沒有版面，量到的高度都是 0，等同放在一開始隱藏（display: none）的 modal 裡
   it('沒在編輯時接在輸入框下方（top: 100%），編輯 tag 結束後也回到這裡', async () => {
@@ -1472,7 +1571,11 @@ describe('conjunction 為 null 時點 OR：只列出用過的 key', () => {
   const visible = () =>
     ms.wrapper
       .findAll('.v-option')
-      .filter((o) => !o.classes().includes('hidden') && (o.element as HTMLElement).closest('.v-dropdown.hidden') == null)
+      .filter(
+        (o) =>
+          !o.classes().includes('hidden') &&
+          (o.element as HTMLElement).closest('.v-dropdown.hidden') == null
+      )
       .map((o) => o.text().trim())
 
   const pickTaiwanThenOR = async () => {
@@ -1609,7 +1712,12 @@ describe('conjunction 為 null：用過的 key 都不能再選時不出現 OR', 
   const hasOR = () => ms.wrapper.find('.v-option.conjunction').exists()
 
   const mountAndPickTaiwan = async () => {
-    const state = reactive({ hidden: false, disabled: false, titleDisabled: false, restDisabled: false })
+    const state = reactive({
+      hidden: false,
+      disabled: false,
+      titleDisabled: false,
+      restDisabled: false
+    })
     ms = mountMultiselect(SLOT, {}, { state })
     await ms.focus()
     await ms.clickOption('Country')
@@ -1622,7 +1730,7 @@ describe('conjunction 為 null：用過的 key 都不能再選時不出現 OR', 
     ['dropdown 設了 hidden', 'hidden'],
     ['dropdown 設了 disabled', 'disabled'],
     ['標題 option 停用', 'titleDisabled'],
-    ['剩下的值都停用', 'restDisabled'],
+    ['剩下的值都停用', 'restDisabled']
   ] as const)('%s', async (_, field) => {
     const state = await mountAndPickTaiwan()
 
@@ -1657,7 +1765,7 @@ describe('merge 後值之間的符號', () => {
   `
   const MODEL = [
     { key: 'country', operator: '=', value: 'tw' },
-    { key: 'country', operator: '=', value: 'jp' },
+    { key: 'country', operator: '=', value: 'jp' }
   ]
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
@@ -1672,14 +1780,21 @@ describe('merge 後值之間的符號', () => {
     expect(separator.classes()).toContain('v-tag__separator--comma')
   })
 
-  it.each([{}, { tagPosition: 'top' }] as const)('tag-separator slot 可以換掉，換掉後不套逗號的間距 %o', async (position) => {
-    ms = mountMultiselect(`${SLOT}<template #tag-separator>&amp;</template>`, { merge: true, ...position }, { model: MODEL })
-    await flushPromises()
+  it.each([{}, { tagPosition: 'top' }] as const)(
+    'tag-separator slot 可以換掉，換掉後不套逗號的間距 %o',
+    async (position) => {
+      ms = mountMultiselect(
+        `${SLOT}<template #tag-separator>&amp;</template>`,
+        { merge: true, ...position },
+        { model: MODEL }
+      )
+      await flushPromises()
 
-    const separator = ms.wrapper.find('.v-tag__separator')
-    expect(separator.text()).toBe('&')
-    expect(separator.classes()).not.toContain('v-tag__separator--comma')
-  })
+      const separator = ms.wrapper.find('.v-tag__separator')
+      expect(separator.text()).toBe('&')
+      expect(separator.classes()).not.toContain('v-tag__separator--comma')
+    }
+  )
 })
 
 describe('conjunction 預設 null、tagPosition 預設 inline，1.x 的空字串視同預設', () => {
@@ -1696,7 +1811,7 @@ describe('conjunction 預設 null、tagPosition 預設 inline，1.x 的空字串
   it.each([
     ['不傳', {}],
     ['明確指定預設值', { conjunction: null, tagPosition: 'inline' }],
-    ['空字串（1.x）', { conjunction: '', tagPosition: '' } as unknown as Partial<AppProps>],
+    ['空字串（1.x）', { conjunction: '', tagPosition: '' } as unknown as Partial<AppProps>]
   ] as const)('%s：用過的 key 隱藏、出現 OR；tag 在輸入框同一列', async (_, props) => {
     ms = mountMultiselect(SLOT, props)
     await ms.focus()

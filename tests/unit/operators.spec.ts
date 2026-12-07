@@ -127,7 +127,12 @@ describe('設定多個 operators', () => {
   })
 
   it('只有一個運算子（自動帶入）時，Backspace 直接取消暫存 tag', async () => {
-    ms = mountMultiselect(AGE().replace(`:operators="['=', '!=', { value: 'gt', label: '大於' }]"`, `:operators="['!=']"`))
+    ms = mountMultiselect(
+      AGE().replace(
+        `:operators="['=', '!=', { value: 'gt', label: '大於' }]"`,
+        `:operators="['!=']"`
+      )
+    )
     await ms.focus()
     await ms.clickOption('Age')
     expect(ms.stash()).toContain('!=')
@@ -204,7 +209,7 @@ describe('運算子與 v-model／pushTag／data mode', () => {
   it('外部設定的運算子不在清單裡就不顯示，父層的值不被改掉', async () => {
     const model = [
       { key: 'age', operator: 'lt', value: '18' },
-      { key: 'age', operator: 'gt', value: '30' },
+      { key: 'age', operator: 'gt', value: '30' }
     ]
     ms = mountMultiselect(AGE(), {}, { model })
     await ms.focus()
@@ -253,7 +258,7 @@ describe('運算子與 v-model／pushTag／data mode', () => {
     expect(ms.model).toEqual([
       { key: 'age', operator: '=', value: '18' },
       { key: 'age', operator: 'gt', value: '18' },
-      { key: 'age', operator: 'gt', value: '25', custom: true },
+      { key: 'age', operator: 'gt', value: '25', custom: true }
     ])
   })
 
@@ -269,7 +274,9 @@ describe('運算子與 v-model／pushTag／data mode', () => {
 
   it('data mode 的 dropdown 物件可設定 operators', async () => {
     ms = mountMultiselect('', {
-      options: [{ value: 'age', operators: ['=', '!='], values: [{ title: true, value: 'Age' }, '18'] }],
+      options: [
+        { value: 'age', operators: ['=', '!='], values: [{ title: true, value: 'Age' }, '18'] }
+      ]
     })
     await ms.focus()
     await ms.clickOption('Age')

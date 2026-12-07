@@ -1,10 +1,6 @@
 import { ref, reactive, computed, provide, readonly } from 'vue'
 import type { AppProps, DropdownStatusMap } from '../types'
-import {
-  appDropdownStatusKey,
-  appIsLockKey,
-  appConsumePassTagInputBlurKey,
-} from '../injectionKeys'
+import { appDropdownStatusKey, appIsLockKey, appConsumePassTagInputBlurKey } from '../injectionKeys'
 import createDict from '../utils/createDict'
 
 export default function usePreprocessedData(props: Readonly<AppProps>) {
@@ -31,16 +27,16 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
   // ================= App status ====================
   // ============== COMPUTED ================
   const appIsLock = computed(() => {
-    return (
-      props.disabled == true ||
-      props.loading == true ||
-      props.dropdownLoading == true
-    )
+    return props.disabled == true || props.loading == true || props.dropdownLoading == true
   })
 
   // 還沒有任何 dropdown（例如選項還沒從 API 載入）不算選完：否則輸入框會被鎖住、顯示 finish
   const appIsFinish = computed(() => {
-    return isAllDropdownIsDown.value == true && props.creatable == false && Object.keys(dropdownStatus).length > 0
+    return (
+      isAllDropdownIsDown.value == true &&
+      props.creatable == false &&
+      Object.keys(dropdownStatus).length > 0
+    )
   })
 
   // ============== PROVIDE ==============
@@ -58,7 +54,6 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
     return isPass
   })
 
-
   return {
     dropdownStatus,
     isAllDropdownIsDown,
@@ -66,6 +61,6 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
     isPassTagInputBlur,
 
     appIsLock,
-    appIsFinish,
+    appIsFinish
   }
 }

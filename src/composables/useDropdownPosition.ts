@@ -23,7 +23,10 @@ export interface UseDropdownPositionDeps {
 const INPUT_WIDTH_VAR = '--v-tags-multiselect__input-width'
 
 const detectMode = (): DropdownLayerMode => {
-  if (typeof HTMLElement === 'undefined' || typeof HTMLElement.prototype.showPopover !== 'function') {
+  if (
+    typeof HTMLElement === 'undefined' ||
+    typeof HTMLElement.prototype.showPopover !== 'function'
+  ) {
     return 'inline'
   }
   // 和樣式裡的 @supports 同一組條件
@@ -53,7 +56,9 @@ export default function useDropdownPosition(dep: UseDropdownPositionDeps) {
   const anchorNames = { controls: `${anchorBase}-controls`, edit: `${anchorBase}-edit` }
 
   const findEditTag = (): HTMLElement | null =>
-    elApp.value?.querySelector<HTMLElement>('.v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing') ?? null
+    elApp.value?.querySelector<HTMLElement>(
+      '.v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing'
+    ) ?? null
 
   // ============== inline：相對於輸入框那一列（1.x 起的做法） ==============
 
@@ -239,7 +244,11 @@ export default function useDropdownPosition(dep: UseDropdownPositionDeps) {
       }
     }
     if (mode.value == 'fixed') {
-      return { top: fixedBox.top, left: fixedBox.left, [INPUT_WIDTH_VAR]: fixedBox.inputWidth || '100vw' }
+      return {
+        top: fixedBox.top,
+        left: fixedBox.left,
+        [INPUT_WIDTH_VAR]: fixedBox.inputWidth || '100vw'
+      }
     }
     // inline：containing block 就是輸入框那一列
     const style: Record<string, string> = { top: inlineOffset.top, [INPUT_WIDTH_VAR]: '100%' }
@@ -283,6 +292,6 @@ export default function useDropdownPosition(dep: UseDropdownPositionDeps) {
     layerPopover,
     controlsStyle,
     appStyle,
-    closeLayer,
+    closeLayer
   }
 }

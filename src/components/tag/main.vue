@@ -4,8 +4,8 @@
     :class="[
       tag.classList,
       {
-        editing: childrenEditing,
-      },
+        editing: childrenEditing
+      }
     ]"
   >
     <div
@@ -13,21 +13,26 @@
       v-html="tag.titleElm"
       :class="{
         'v-tag__title': true,
-        'no-value': !tag.values && !tag.value,
+        'no-value': !tag.values && !tag.value
       }"
     />
     <!-- operatorElm 是 dropdown 設定的 label（開發者寫的 HTML）；沒有時是 pushTag() 指定的運算子，用純文字 -->
-    <div v-if="isOperatorVisible && tag.operatorElm != null" class="v-tag__operator" v-html="tag.operatorElm" />
+    <div
+      v-if="isOperatorVisible && tag.operatorElm != null"
+      class="v-tag__operator"
+      v-html="tag.operatorElm"
+    />
     <div v-else-if="isOperatorVisible" class="v-tag__operator">{{ tag.operator }}</div>
-    <ValueRender v-if="tag.valueElm || tag.value" :tag="toTagValueProp(tag)" :input-label="editLabel">
+    <ValueRender
+      v-if="tag.valueElm || tag.value"
+      :tag="toTagValueProp(tag)"
+      :input-label="editLabel"
+    >
       <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
     </ValueRender>
 
     <div class="v-tag__values" v-if="tag.values">
-      <template
-        v-for="(value, childIndex) in tag.values"
-        :key="value.id"
-      >
+      <template v-for="(value, childIndex) in tag.values" :key="value.id">
         <ValueRender :tag="value" :input-label="editLabel">
           <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
         </ValueRender>
@@ -62,7 +67,7 @@ import {
   appEditTagIdKey,
   appDeleteTagsKey,
   appAriaLabelsKey,
-  logKey,
+  logKey
 } from '../../injectionKeys'
 
 defineOptions({ name: 'VTag' })
@@ -70,8 +75,8 @@ defineOptions({ name: 'VTag' })
 const props = defineProps({
   tag: {
     type: Object as PropType<TagComponentProp>,
-    default: () => ({}),
-  },
+    default: () => ({})
+  }
 })
 
 // ============== INJECT ================
@@ -120,7 +125,9 @@ const isDeleteVisible = computed(() => {
 
 // 刪除鈕的名稱接上 tag 的文字（標題、運算子、值），螢幕閱讀器才知道刪的是哪一個
 const removeLabel = computed(() => {
-  return [appAriaLabels.value.removeTag, tagToText(props.tag)].filter((part) => part !== '').join(' ')
+  return [appAriaLabels.value.removeTag, tagToText(props.tag)]
+    .filter((part) => part !== '')
+    .join(' ')
 })
 
 // 就地編輯值的輸入框名稱，例如「Edit Age」

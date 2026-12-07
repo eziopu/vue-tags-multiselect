@@ -19,7 +19,11 @@ describe('tag 的 value 以純文字顯示（XSS）', () => {
   afterEach(() => ms?.unmount())
 
   it('外部 v-model 帶入的 custom 值不會被當成 HTML', async () => {
-    ms = mountMultiselect(DROPDOWNS, {}, { model: [{ key: 'color', operator: '=', value: HTML_VALUE }] })
+    ms = mountMultiselect(
+      DROPDOWNS,
+      {},
+      { model: [{ key: 'color', operator: '=', value: HTML_VALUE }] }
+    )
     await ms.focus()
 
     expect(ms.wrapper.find('#injected').exists()).toBe(false)
@@ -65,7 +69,7 @@ describe('tag 的 value 以純文字顯示（XSS）', () => {
 
   it.each([
     ['字串', 'v-a v-b'],
-    ['陣列', ['v-a', 'v-b']],
+    ['陣列', ['v-a', 'v-b']]
   ] as const)('pushTag() 的 class 可以是%s，會加到 tag 上', async (_, cls) => {
     ms = mountMultiselect(DROPDOWNS)
     await ms.focus()
@@ -85,7 +89,7 @@ describe('tag-value slot', () => {
   `
   const MODEL = [
     { key: 'country', operator: '=', value: 'tw' },
-    { key: 'color', operator: '=', value: 'red' },
+    { key: 'color', operator: '=', value: 'red' }
   ]
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
@@ -95,21 +99,32 @@ describe('tag-value slot', () => {
     await ms.focus()
 
     const swatch = ms.wrapper.find('.v-tags-multiselect__tags .swatch')
-    expect(JSON.parse(swatch.attributes('data-tag')!)).toEqual({ key: 'color', operator: '=', value: 'red', custom: true })
+    expect(JSON.parse(swatch.attributes('data-tag')!)).toEqual({
+      key: 'color',
+      operator: '=',
+      value: 'red',
+      custom: true
+    })
     // slot 對 country 沒渲染任何東西 → 回到預設的 option HTML
     expect(ms.wrapper.find('.v-tags-multiselect__tags .flag').exists()).toBe(true)
   })
 
   it('合併後的每個值都會經過 slot', async () => {
-    ms = mountMultiselect(SLOT, {}, {
-      model: [
-        { key: 'color', operator: '=', value: 'red' },
-        { key: 'color', operator: '=', value: 'blue' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      {},
+      {
+        model: [
+          { key: 'color', operator: '=', value: 'red' },
+          { key: 'color', operator: '=', value: 'blue' }
+        ]
+      }
+    )
     await ms.focus()
 
-    const values = ms.wrapper.findAll('.v-tags-multiselect__tags .swatch').map((el) => JSON.parse(el.attributes('data-tag')!).value)
+    const values = ms.wrapper
+      .findAll('.v-tags-multiselect__tags .swatch')
+      .map((el) => JSON.parse(el.attributes('data-tag')!).value)
     expect(values).toEqual(['red', 'blue'])
   })
 })
@@ -120,7 +135,9 @@ describe('data mode：只有 html 以 HTML 渲染', () => {
 
   it('字串簡寫與沒有 html 的 value 以純文字顯示，選取後的 tag 也是', async () => {
     ms = mountMultiselect('', {
-      options: { name: [{ title: true, html: 'Name' }, HTML_VALUE, { value: '<i id="injected-value">x</i>' }] },
+      options: {
+        name: [{ title: true, html: 'Name' }, HTML_VALUE, { value: '<i id="injected-value">x</i>' }]
+      }
     })
     await ms.focus()
 
@@ -141,9 +158,9 @@ describe('data mode：只有 html 以 HTML 渲染', () => {
       options: {
         country: [
           { title: true, html: '<i class="icon"></i> Country' },
-          { value: 'tw', html: '<b class="flag">Taiwan</b>' },
-        ],
-      },
+          { value: 'tw', html: '<b class="flag">Taiwan</b>' }
+        ]
+      }
     })
     await ms.focus()
     expect(ms.wrapper.find('.v-option.title i.icon').exists()).toBe(true)
@@ -178,9 +195,19 @@ describe('data mode 的 class：字串或陣列都可以', () => {
     {
       value: 'color',
       class: ['v-red', 'v-bold'],
-      values: [{ title: true, html: 'Color' }, { value: 'red', class: ['v-mark'] }],
+      values: [
+        { title: true, html: 'Color' },
+        { value: 'red', class: ['v-mark'] }
+      ]
     },
-    { value: 'size', class: 'v-blue', values: [{ title: true, html: 'Size' }, { value: 'L', class: 'v-mark' }] },
+    {
+      value: 'size',
+      class: 'v-blue',
+      values: [
+        { title: true, html: 'Size' },
+        { value: 'L', class: 'v-mark' }
+      ]
+    }
   ]
 
   it('dropdown 的 class 帶到 tag 上；option 的 class 只在 option 元素上', async () => {

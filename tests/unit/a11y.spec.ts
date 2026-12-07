@@ -52,7 +52,7 @@ describe('無障礙：combobox／listbox', () => {
     const wrapper = mount(
       defineComponent({
         components: { vTagsMultiselect, vTagDropdown, vTagOption },
-        template: `<v-tags-multiselect>${SLOT}</v-tags-multiselect><v-tags-multiselect>${SLOT}</v-tags-multiselect>`,
+        template: `<v-tags-multiselect>${SLOT}</v-tags-multiselect><v-tags-multiselect>${SLOT}</v-tags-multiselect>`
       }),
       { attachTo: document.body }
     )
@@ -172,12 +172,16 @@ describe('無障礙：螢幕閱讀器公告（live region）', () => {
   })
 
   it('就地編輯的輸入框有名稱（Edit＋標題）；值重複時 aria-invalid、指向提示，並由 live region 念出提示', async () => {
-    ms = mountMultiselect(AGE, { merge: false }, {
-      model: [
-        { key: 'age', operator: '=', value: '20' },
-        { key: 'age', operator: '=', value: '30' },
-      ],
-    })
+    ms = mountMultiselect(
+      AGE,
+      { merge: false },
+      {
+        model: [
+          { key: 'age', operator: '=', value: '20' },
+          { key: 'age', operator: '=', value: '30' }
+        ]
+      }
+    )
     await ms.focus()
     await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
     await sleep(50)

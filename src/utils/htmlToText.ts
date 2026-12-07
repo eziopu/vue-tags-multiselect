@@ -4,7 +4,7 @@ const ENTITIES: Record<string, string> = {
   '&gt;': '>',
   '&quot;': '"',
   '&#39;': "'",
-  '&nbsp;': ' ',
+  '&nbsp;': ' '
 }
 
 /** HTML 轉成純文字（去掉標籤、還原常見的字元實體），供搜尋比對與 aria-label 使用 */

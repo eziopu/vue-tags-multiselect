@@ -5,7 +5,11 @@ import vTagOption from './components/slots/v-option.vue'
 
 // PascalCase 是 Vue 元件的慣例寫法；camelCase 是 1.x 就有的名稱。兩種都匯出，指向同一個元件
 export { vTagsMultiselect, vTagDropdown, vTagOption }
-export { vTagsMultiselect as VTagsMultiselect, vTagDropdown as VTagDropdown, vTagOption as VTagOption }
+export {
+  vTagsMultiselect as VTagsMultiselect,
+  vTagDropdown as VTagDropdown,
+  vTagOption as VTagOption
+}
 
 // 只匯出使用端會用到的型別；內部型別（TagModel、dropdown 狀態表等）不公開，之後修改不算 breaking change
 export type {
@@ -33,7 +37,7 @@ export type {
   SelectingTag,
   VTagsMultiselectSlots,
   VTagsMultiselectExpose,
-  PushTagInput,
+  PushTagInput
 } from './types'
 
 // 用 PascalCase 註冊：template 寫 <VTagsMultiselect> 或 <v-tags-multiselect> 都解析得到

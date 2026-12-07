@@ -190,9 +190,7 @@ export interface ProcessedOption {
 
 // ====== Options Input ======
 
-export type OptionsInput =
-  | Record<string, (string | OptionInputObject)[]>
-  | DropdownInputObject[]
+export type OptionsInput = Record<string, (string | OptionInputObject)[]> | DropdownInputObject[]
 
 export interface OptionInputObject {
   title?: boolean
@@ -263,7 +261,8 @@ export interface VTagsMultiselectProps {
 }
 
 /** 套用預設值之後的 props（內部使用） */
-export type AppProps = Required<Omit<VTagsMultiselectProps, 'modelValue'>> & Pick<VTagsMultiselectProps, 'modelValue'>
+export type AppProps = Required<Omit<VTagsMultiselectProps, 'modelValue'>> &
+  Pick<VTagsMultiselectProps, 'modelValue'>
 
 export interface VDropdownPropsType {
   disabled: boolean
@@ -322,7 +321,8 @@ export interface TagValueComponentProp {
 // ====== Emits ======
 
 /** `status` 事件陣列裡的值 */
-export type StatusValue = 'disabled' | 'loading' | 'searching' | 'editing' | 'selecting' | 'finish' | 'select-done'
+export type StatusValue =
+  'disabled' | 'loading' | 'searching' | 'editing' | 'selecting' | 'finish' | 'select-done'
 
 /**
  * `remove-tag` 事件的值：被刪掉的 tag，格式與 v-model 陣列的元素相同（含運算子）。
@@ -389,7 +389,9 @@ export interface VTagsMultiselectExpose {
 }
 
 // 與 Vue defineEmits<T>() 回傳的型別結構相同，讓 composable 能接收 main.vue 的 emit
-type UnionToIntersection<U> = (U extends unknown ? (arg: U) => void : never) extends (arg: infer I) => void
+type UnionToIntersection<U> = (U extends unknown ? (arg: U) => void : never) extends (
+  arg: infer I
+) => void
   ? I
   : never
 

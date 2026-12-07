@@ -1,6 +1,12 @@
 <template>
   <!-- 不進 Tab 順序（元件只留輸入框一個停駐點，鍵盤用 Backspace 刪除）；mousedown 不搶走輸入框的焦點 -->
-  <button type="button" class="v-partial__close-icon" tabindex="-1" :aria-label="label" @mousedown.prevent>
+  <button
+    type="button"
+    class="v-partial__close-icon"
+    tabindex="-1"
+    :aria-label="label"
+    @mousedown.prevent
+  >
     <span class="v-partial__close-icon--left" aria-hidden="true"></span>
     <span class="v-partial__close-icon--right" aria-hidden="true"></span>
   </button>

@@ -1,10 +1,7 @@
 import { computed, provide, readonly, watch } from 'vue'
 import type { DropdownStatusMap, OperatorOption } from '../types'
 import type { UseSystemOptionDeps } from './types'
-import {
-  appIsUndoOptionVisibleKey,
-  appIsORConjunctionOptionVisibleKey,
-} from '../injectionKeys'
+import { appIsUndoOptionVisibleKey, appIsORConjunctionOptionVisibleKey } from '../injectionKeys'
 
 export default function useSystemOption(dep: UseSystemOptionDeps) {
   // ============== DATA ================
@@ -81,7 +78,7 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
    * @returns 是否只退回運算子（暫存 tag 還在）
    */
   const undoStashTag = (): boolean => {
-    const operators = stashTag.key == null ? [] : dropdownStatus[stashTag.key]?.operators ?? []
+    const operators = stashTag.key == null ? [] : (dropdownStatus[stashTag.key]?.operators ?? [])
     if (stashTag.operator != null && operators.length > 1) {
       dep.log('undo, back to choosing the operator')
       stashTag.operator = null
@@ -143,10 +140,7 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
   // ============== PROVIDE ==============
 
   provide(appIsUndoOptionVisibleKey, readonly(isUndoOptionVisible))
-  provide(
-    appIsORConjunctionOptionVisibleKey,
-    readonly(isORConjunctionOptionVisible)
-  )
+  provide(appIsORConjunctionOptionVisibleKey, readonly(isORConjunctionOptionVisible))
 
   return {
     isUndoOptionVisible,
@@ -157,6 +151,6 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
     undoStashTag,
 
     pendingOperators,
-    selectOperator,
+    selectOperator
   }
 }

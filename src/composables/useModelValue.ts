@@ -15,7 +15,11 @@ import type { UseModelValueDeps } from './types'
  *   使用者改動 tag 之前，有新的 dropdown／option／運算子註冊時會再套用一次，
  *   選項從 API 載入也能補上；使用者一改動，就以畫面為準 emit
  */
-export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, dep: UseModelValueDeps) {
+export default function useModelValue(
+  props: Readonly<AppProps>,
+  emit: AppEmit,
+  dep: UseModelValueDeps
+) {
   const { tags, tagsGroupByKey, dropdownStatus } = dep
 
   const warn = (message: string) => dep.log('v-model', message, 'warning')
@@ -33,7 +37,9 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
 
   const tagTokens = computed<TagToken[]>(() => tags.map(toTagToken))
 
-  const output = computed<ModelValue>(() => (props.groupByKey ? tagsGroupByKey.value : tagTokens.value))
+  const output = computed<ModelValue>(() =>
+    props.groupByKey ? tagsGroupByKey.value : tagTokens.value
+  )
 
   watch(output, (value) => {
     if (appliedOutput !== null && JSON.stringify(value) === appliedOutput) {
@@ -46,7 +52,9 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
     appliedOutput = null
 
     if (props.groupByKey && tagTokens.value.some((token) => token.operator !== DEFAULT_OPERATOR)) {
-      warn('groupByKey format { key: values[] } cannot keep operators; use the default tag array format')
+      warn(
+        'groupByKey format { key: values[] } cannot keep operators; use the default tag array format'
+      )
     }
     emit('update:modelValue', copy(value))
   })
@@ -87,10 +95,19 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
         return null
       }
       if (token.operator != null && token.operator !== DEFAULT_OPERATOR) {
-        warn(`ignored "${value}": a tag without key only supports the default operator "${DEFAULT_OPERATOR}"`)
+        warn(
+          `ignored "${value}": a tag without key only supports the default operator "${DEFAULT_OPERATOR}"`
+        )
         return null
       }
-      return { key: null, value, valueElm: null, displayValue: true, operator: DEFAULT_OPERATOR, operatorElm: DEFAULT_OPERATOR }
+      return {
+        key: null,
+        value,
+        valueElm: null,
+        displayValue: true,
+        operator: DEFAULT_OPERATOR,
+        operatorElm: DEFAULT_OPERATOR
+      }
     }
 
     const status = dropdownStatus[key]
@@ -100,9 +117,10 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
     }
 
     // 沒給運算子就用 dropdown 的第一個；給了但不在清單裡就先等
-    const operator = token.operator == null
-      ? status.operators[0]
-      : status.operators.find((item) => item.value === token.operator)
+    const operator =
+      token.operator == null
+        ? status.operators[0]
+        : status.operators.find((item) => item.value === token.operator)
     if (operator == undefined) {
       warn(`not shown yet "${value}": dropdown "${key}" has no operator "${token.operator}"`)
       return WAITING
@@ -115,7 +133,7 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
       classList: status.classList,
       custom: status.custom,
       operator: operator.value,
-      operatorElm: operator.label,
+      operatorElm: operator.label
     }
 
     const option = status.options[value]
@@ -168,7 +186,7 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
         key,
         status.custom,
         status.operators.map((operator) => operator.value),
-        Object.keys(status.options),
+        Object.keys(status.options)
       ])
     )
   )
@@ -182,7 +200,9 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
 
   // option 掛載時讀它決定 selected 要不要產生 tag：v-model 有值就以 v-model 為準。
   // 選項之後才載入（父層的值還在等 option）時也一樣，selected 不會蓋掉父層的值
-  const hasModelValue = computed(() => props.modelValue != null && toTokens(props.modelValue).length > 0)
+  const hasModelValue = computed(
+    () => props.modelValue != null && toTokens(props.modelValue).length > 0
+  )
   provide(appHasModelValueKey, hasModelValue)
 
   // 子元件（dropdown／option）都掛載完才能比對 option；dropdown 把 option 資訊寫進
@@ -202,6 +222,6 @@ export default function useModelValue(props: Readonly<AppProps>, emit: AppEmit, 
   )
 
   return {
-    tagTokens,
+    tagTokens
   }
 }

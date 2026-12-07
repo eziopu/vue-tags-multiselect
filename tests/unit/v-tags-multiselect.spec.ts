@@ -27,15 +27,26 @@ describe('匯出', () => {
         template: `<div>
           <VTagsMultiselect class="pascal"><VTagDropdown value="a"><VTagOption title>A</VTagOption></VTagDropdown></VTagsMultiselect>
           <v-tags-multiselect class="kebab"><v-tag-dropdown value="b"><v-tag-option title>B</v-tag-option></v-tag-dropdown></v-tags-multiselect>
-        </div>`,
+        </div>`
       },
-      { global: { plugins: [lib.default], config: { warnHandler: (message) => void warnings.push(message) } } }
+      {
+        global: {
+          plugins: [lib.default],
+          config: { warnHandler: (message) => void warnings.push(message) }
+        }
+      }
     )
     await flushPromises()
 
-    expect(wrapper.findAll('.v-tags-multiselect.pascal .v-option.title').map((o) => o.text())).toEqual(['A'])
-    expect(wrapper.findAll('.v-tags-multiselect.kebab .v-option.title').map((o) => o.text())).toEqual(['B'])
-    expect(warnings.filter((message) => message.includes('Failed to resolve component'))).toEqual([])
+    expect(
+      wrapper.findAll('.v-tags-multiselect.pascal .v-option.title').map((o) => o.text())
+    ).toEqual(['A'])
+    expect(
+      wrapper.findAll('.v-tags-multiselect.kebab .v-option.title').map((o) => o.text())
+    ).toEqual(['B'])
+    expect(warnings.filter((message) => message.includes('Failed to resolve component'))).toEqual(
+      []
+    )
     wrapper.unmount()
   })
 })
@@ -97,7 +108,9 @@ describe('v-tags-multiselect 基本行為', () => {
   })
 
   it('options prop（data mode）會渲染成 dropdown／option', async () => {
-    ms = mountMultiselect('', { options: { country: [{ title: true, value: 'Country' }, 'Taiwan'] } })
+    ms = mountMultiselect('', {
+      options: { country: [{ title: true, value: 'Country' }, 'Taiwan'] }
+    })
     await ms.focus()
     await ms.clickOption('Country')
     await ms.clickOption('Taiwan')
@@ -188,7 +201,7 @@ describe('使用端的資料改變時，選項跟著更新', () => {
 
     state.list = [
       { key: 'a', title: 'A', values: ['1', '2'] },
-      { key: 'b', title: 'B', values: ['9'] },
+      { key: 'b', title: 'B', values: ['9'] }
     ]
     await flushPromises()
     await ms.focus()
@@ -251,13 +264,19 @@ describe('選單捲動', () => {
 
     expect(listbox.classes()).toContain('v-tags-multiselect__main--dropdowns__list')
     expect(listbox.find('.v-dropdowns__loading').exists()).toBe(false)
-    expect(ms.wrapper.find('.v-tags-multiselect__main--dropdowns > .v-dropdowns__loading').exists()).toBe(true)
+    expect(
+      ms.wrapper.find('.v-tags-multiselect__main--dropdowns > .v-dropdowns__loading').exists()
+    ).toBe(true)
   })
 
   it('鍵盤上下選時，把選到的 option 捲進看得到的範圍', async () => {
     // jsdom 沒有 scrollIntoView
     const scrollIntoView = vi.fn()
-    Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scrollIntoView, configurable: true, writable: true })
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      value: scrollIntoView,
+      configurable: true,
+      writable: true
+    })
     ms = mountMultiselect(COUNTRY)
     await ms.focus()
     await ms.press('ArrowDown')

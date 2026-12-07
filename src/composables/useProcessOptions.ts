@@ -1,13 +1,24 @@
 import { computed } from 'vue'
-import type { AppProps, ProcessedDropdown, ProcessedOption, OptionsInput, DropdownInputObject, OptionInputObject } from '../types'
+import type {
+  AppProps,
+  ProcessedDropdown,
+  ProcessedOption,
+  OptionsInput,
+  DropdownInputObject,
+  OptionInputObject
+} from '../types'
 import type { UseProcessOptionsDeps } from './types'
 import { vDropdownProps, vOptionProps } from '../components/slots/models'
 
 // 陣列／物件 prop 的 default 是工廠函式，要呼叫後才是預設值
 type DefaultValue<D> = D extends (...args: never[]) => infer R ? R : D
-type PropsDefaults<T extends Record<string, { default: unknown }>> = { [K in keyof T]: DefaultValue<T[K]['default']> }
+type PropsDefaults<T extends Record<string, { default: unknown }>> = {
+  [K in keyof T]: DefaultValue<T[K]['default']>
+}
 
-function extractDefaults<T extends Record<string, { default: unknown }>>(propsDefinition: T): PropsDefaults<T> {
+function extractDefaults<T extends Record<string, { default: unknown }>>(
+  propsDefinition: T
+): PropsDefaults<T> {
   const defaults = {} as PropsDefaults<T>
 
   for (const key of Object.keys(propsDefinition) as (keyof T)[]) {
@@ -19,7 +30,10 @@ function extractDefaults<T extends Record<string, { default: unknown }>>(propsDe
 }
 
 export default function useProcessOptions(props: Readonly<AppProps>, dep: UseProcessOptionsDeps) {
-  const vDropdownTemplate = { ...extractDefaults(vDropdownProps()), values: [] as ProcessedOption[] }
+  const vDropdownTemplate = {
+    ...extractDefaults(vDropdownProps()),
+    values: [] as ProcessedOption[]
+  }
   const vOptionTemplate: ProcessedOption = { ...extractDefaults(vOptionProps()), html: undefined }
 
   // 每次都讀 props.options：整個換掉（例如從 API 載入後重新指定）也會重新計算
@@ -29,7 +43,11 @@ export default function useProcessOptions(props: Readonly<AppProps>, dep: UsePro
   // 沒有 html 時以純文字顯示，避免資料裡的標籤被當成 HTML 執行（XSS）
   function convertOption(input: string | OptionInputObject): ProcessedOption {
     if (Array.isArray(input)) {
-      dep.log(`props options convert()`, `option ${input} Invalid input format, string or object please`, `error`)
+      dep.log(
+        `props options convert()`,
+        `option ${input} Invalid input format, string or object please`,
+        `error`
+      )
       // 不合法的 option 以全預設值渲染（與傳入空物件時 v-tag-option 套用 props 預設值的結果相同）
       return { ...vOptionTemplate }
     }
@@ -45,7 +63,7 @@ export default function useProcessOptions(props: Readonly<AppProps>, dep: UsePro
       return input.map((item: DropdownInputObject) => ({
         ...vDropdownTemplate,
         ...item,
-        values: (item.values ?? []).map(convertOption),
+        values: (item.values ?? []).map(convertOption)
       }))
     } else if (input !== null && typeof input === 'object') {
       // { country: ['Māre', 'Eldia'], remark: ['yes'] }
@@ -53,7 +71,7 @@ export default function useProcessOptions(props: Readonly<AppProps>, dep: UsePro
       return Object.keys(input).map((key: string) => ({
         ...vDropdownTemplate,
         value: key,
-        values: (input[key] ?? []).map(convertOption),
+        values: (input[key] ?? []).map(convertOption)
       }))
     }
     // 只記 log、不 throw：computed 在渲染時執行，throw 會讓整個元件渲染失敗

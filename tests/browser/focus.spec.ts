@@ -56,12 +56,16 @@ describe('焦點與按鍵（真瀏覽器）', () => {
 
   it('Tab 只停在輸入框：tag、刪除鈕、清除鈕都會跳過', async () => {
     const before = button('before')
-    ms = mountMultiselect(SLOT, { merge: false }, {
-      model: [
-        { key: 'country', operator: '=', value: 'tw' },
-        { key: 'country', operator: '=', value: 'jp' },
-      ],
-    })
+    ms = mountMultiselect(
+      SLOT,
+      { merge: false },
+      {
+        model: [
+          { key: 'country', operator: '=', value: 'tw' },
+          { key: 'country', operator: '=', value: 'jp' }
+        ]
+      }
+    )
     const after = button('after')
     await expect.poll(() => ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag').length).toBe(2)
 

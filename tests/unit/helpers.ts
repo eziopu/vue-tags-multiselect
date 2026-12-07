@@ -14,20 +14,29 @@ import type { AppProps, ModelValue, PushTagInput } from '@/types'
 export function mountMultiselect(
   slot: string,
   props: Partial<AppProps> = {},
-  options: { model?: ModelValue; state?: Record<string, unknown>; errors?: unknown[]; attachTo?: Element } = {}
+  options: {
+    model?: ModelValue
+    state?: Record<string, unknown>
+    errors?: unknown[]
+    attachTo?: Element
+  } = {}
 ) {
   const Harness = defineComponent({
     components: { vTagsMultiselect, vTagDropdown, vTagOption },
     setup() {
-      return { model: ref<ModelValue | undefined>(options.model), appProps: props, state: options.state ?? {} }
+      return {
+        model: ref<ModelValue | undefined>(options.model),
+        appProps: props,
+        state: options.state ?? {}
+      }
     },
-    template: `<v-tags-multiselect v-bind="appProps" v-model="model">${slot}</v-tags-multiselect>`,
+    template: `<v-tags-multiselect v-bind="appProps" v-model="model">${slot}</v-tags-multiselect>`
   })
 
   const errors = options.errors
   const wrapper = mount(Harness, {
     attachTo: options.attachTo ?? document.body,
-    global: errors ? { config: { errorHandler: (err) => void errors.push(err) } } : {},
+    global: errors ? { config: { errorHandler: (err) => void errors.push(err) } } : {}
   })
   return new MultiselectDriver(wrapper)
 }

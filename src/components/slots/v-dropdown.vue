@@ -11,7 +11,7 @@
       divided: props.divided,
       selecting: isSelecting,
       editing: isChildEditing,
-      hidden: isHidden,
+      hidden: isHidden
     }"
   >
     <SlotHost :host="slotHost" />
@@ -28,14 +28,8 @@ defineOptions({ name: 'VTagDropdown' })
 
 const props = defineProps(vDropdownProps())
 
-const {
-  elDropdown,
-  myDisplayAll,
-  hasVNodeTitle,
-  isHidden,
-  isSelecting,
-  isChildEditing,
-} = useDropdown(props)
+const { elDropdown, myDisplayAll, hasVNodeTitle, isHidden, isSelecting, isChildEditing } =
+  useDropdown(props)
 // option 由 SlotHost 渲染：dropdown 自己的 class（選取中、隱藏等）改變而重繪時，不會讓所有 option 重新 patch
 const slotHost = useSlotHost()
 </script>
@@ -46,7 +40,8 @@ const slotHost = useSlotHost()
     display: none;
   }
   &.divided {
-    border-top: 1px solid var(--v-tags-multiselect__divider-color, var(--v-tags-multiselect__border-color, #22242626));
+    border-top: 1px solid
+      var(--v-tags-multiselect__divider-color, var(--v-tags-multiselect__border-color, #22242626));
   }
   &.disabled {
     cursor: not-allowed;

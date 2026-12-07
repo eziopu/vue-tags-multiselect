@@ -43,7 +43,7 @@ export default function useAnnouncer(dep: UseAnnouncerDeps) {
       const labels = dep.ariaLabels.value
       const sentences = [
         added.length > 0 ? `${labels.tagAdded} ${added.join(', ')}` : '',
-        removed.length > 0 ? `${labels.tagRemoved} ${removed.join(', ')}` : '',
+        removed.length > 0 ? `${labels.tagRemoved} ${removed.join(', ')}` : ''
       ].filter((sentence) => sentence !== '')
       if (sentences.length > 0) {
         announce(sentences.join('. '))
@@ -55,6 +55,6 @@ export default function useAnnouncer(dep: UseAnnouncerDeps) {
   provide(appAnnounceKey, announce)
 
   return {
-    announcement,
+    announcement
   }
 }

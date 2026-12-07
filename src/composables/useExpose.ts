@@ -3,7 +3,6 @@ import type { TagModel, VTagsMultiselectExpose } from '../types'
 import type { UseExposeDeps } from './types'
 
 export default function useExpose(dep: UseExposeDeps) {
-
   const init = dep.init
   const isActive = dep.isActive
 
@@ -15,7 +14,7 @@ export default function useExpose(dep: UseExposeDeps) {
   // 焦點在元件內（主輸入框或編輯中的 tag 輸入框）就移走，再關閉選單
   const blur = (): void => {
     if (dep.isActiveElementContainApp()) {
-      (document.activeElement as HTMLElement).blur()
+      ;(document.activeElement as HTMLElement).blur()
     }
     isActive.value = false
     init('expose blur()')
@@ -44,10 +43,17 @@ export default function useExpose(dep: UseExposeDeps) {
 
   const pushTag = dep.pushTag
 
-  const exposed: VTagsMultiselectExpose = { initialize, focus, blur, clearInput, clearTags, pushTag }
+  const exposed: VTagsMultiselectExpose = {
+    initialize,
+    focus,
+    blur,
+    clearInput,
+    clearTags,
+    pushTag
+  }
 
   return {
     elAppKeyForRerender,
-    exposed,
+    exposed
   }
 }

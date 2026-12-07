@@ -11,7 +11,7 @@
       divided: props.divided,
       hover: isHighlighted,
       'no-value': props.value == undefined || props.value == '',
-      hidden: isDuplicateOption || isHidden,
+      hidden: isDuplicateOption || isHidden
     }"
     @mouseover="isHover = true"
     @mouseleave="isHover = false"
@@ -35,11 +35,26 @@ defineOptions({ name: 'VTagOption' })
 
 const props = defineProps(vOptionProps())
 const emit = defineEmits<{ click: [event?: Event] }>()
-const { elOption, innerHTML, isDisabled, handleClick, selectOption, currentOperator } = useSetTag(props, emit)
+const { elOption, innerHTML, isDisabled, handleClick, selectOption, currentOperator } = useSetTag(
+  props,
+  emit
+)
 const { isCanSearch, isSearchable } = useSearch(props, { innerHTML })
 const optionId = useUniqueId('v-tag-option')
-const { isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, { isCanSearch, isSearchable, selectOption, currentOperator, elOption })
-const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, isHidden, isSearchable, isDisabled })
+const { isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, {
+  isCanSearch,
+  isSearchable,
+  selectOption,
+  currentOperator,
+  elOption
+})
+const { isDuplicateOption } = useRegistration(props, {
+  innerHTML,
+  selectOption,
+  isHidden,
+  isSearchable,
+  isDisabled
+})
 </script>
 
 <style scoped lang="scss">
@@ -62,7 +77,8 @@ const { isDuplicateOption } = useRegistration(props, { innerHTML, selectOption, 
   }
 
   &.divided {
-    border-top: 1px solid var(--v-tags-multiselect__divider-color, var(--v-tags-multiselect__border-color, #22242626));
+    border-top: 1px solid
+      var(--v-tags-multiselect__divider-color, var(--v-tags-multiselect__border-color, #22242626));
   }
 
   &.hover {

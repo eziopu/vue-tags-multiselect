@@ -71,18 +71,25 @@ describe('remove-tag 事件', () => {
     </v-tag-dropdown>
   `
   const removeTagAt = async (index: number) => {
-    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag')[index].find('.v-partial__close-icon').trigger('click')
+    await ms.wrapper
+      .findAll('.v-tags-multiselect__tags .v-tag')
+      [index].find('.v-partial__close-icon')
+      .trigger('click')
     await flushPromises()
   }
 
   it('送出被刪掉的 tag（與 v-model 的元素同格式），分得出運算子', async () => {
-    ms = mountMultiselect(AGE, { merge: false }, {
-      model: [
-        { key: 'age', operator: '=', value: '18' },
-        { key: 'age', operator: '!=', value: '18' },
-        { key: 'age', operator: '!=', value: '30' },
-      ],
-    })
+    ms = mountMultiselect(
+      AGE,
+      { merge: false },
+      {
+        model: [
+          { key: 'age', operator: '=', value: '18' },
+          { key: 'age', operator: '!=', value: '18' },
+          { key: 'age', operator: '!=', value: '30' }
+        ]
+      }
+    )
     await ms.focus()
 
     await removeTagAt(1)
@@ -90,7 +97,7 @@ describe('remove-tag 事件', () => {
 
     expect(ms.app.emitted('remove-tag')).toEqual([
       [{ key: 'age', operator: '!=', value: '18' }],
-      [{ key: 'age', operator: '!=', value: '30', custom: true }],
+      [{ key: 'age', operator: '!=', value: '30', custom: true }]
     ])
   })
 

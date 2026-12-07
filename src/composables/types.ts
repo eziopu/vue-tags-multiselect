@@ -29,7 +29,10 @@ export type UseProcessOptionsDeps = Pick<LogApi, 'log'>
 
 export type UseTagDeps = Pick<LogApi, 'log' | 'log2' | 'log3'>
 
-export type UseModelValueDeps = Pick<TagApi, 'tags' | 'tagsGroupByKey' | 'setTagToTags' | 'editTagId'> &
+export type UseModelValueDeps = Pick<
+  TagApi,
+  'tags' | 'tagsGroupByKey' | 'setTagToTags' | 'editTagId'
+> &
   Pick<PreprocessedApi, 'dropdownStatus'> &
   Pick<LogApi, 'log'>
 
@@ -63,24 +66,29 @@ export type UseStatusDeps = Pick<ElInputApi, 'elInputValue'> &
 
 export type UseKeyboardDeps = Pick<
   AppApi,
-  'focusApp' | 'conjunction' | 'isORChosen' | 'keydown' | 'elTags' | 'init' | 'isActiveElementContainApp' | 'focusReInit'
+  | 'focusApp'
+  | 'conjunction'
+  | 'isORChosen'
+  | 'keydown'
+  | 'elTags'
+  | 'init'
+  | 'isActiveElementContainApp'
+  | 'focusReInit'
 > &
   Pick<
     TagApi,
-    | 'tags'
-    | 'isEditMode'
-    | 'stashTag'
-    | 'setTagToTags'
-    | 'setStashTag'
-    | 'deleteTags'
-    | 'editTagId'
+    'tags' | 'isEditMode' | 'stashTag' | 'setTagToTags' | 'setStashTag' | 'deleteTags' | 'editTagId'
   > &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<ElDropdownApi, 'elDropdown' | 'isElDropdownVisible' | 'dismissDropdown' | 'reopenDropdown'> &
   Pick<PreprocessedApi, 'appIsLock' | 'isPassTagInputBlur'> &
   Pick<
     SystemOptionApi,
-    'isUndoOptionVisible' | 'isORConjunctionOptionVisible' | 'elOptionUndo' | 'elOptionORConjunction' | 'undoStashTag'
+    | 'isUndoOptionVisible'
+    | 'isORConjunctionOptionVisible'
+    | 'elOptionUndo'
+    | 'elOptionORConjunction'
+    | 'undoStashTag'
   > &
   Pick<LogApi, 'log'>
 
@@ -92,24 +100,25 @@ export type UseClearableDeps = Pick<TagApi, 'tags' | 'tagsGroupByTitle' | 'isEdi
 export type UseExposeSetTagDeps = Pick<PreprocessedApi, 'appIsLock' | 'dropdownStatus'> &
   Pick<
     TagApi,
-    | 'isEditMode'
-    | 'stashTag'
-    | 'updateTag'
-    | 'isDuplicateTag'
-    | 'setStashTag'
-    | 'setTagToTags'
+    'isEditMode' | 'stashTag' | 'updateTag' | 'isDuplicateTag' | 'setStashTag' | 'setTagToTags'
   > &
   Pick<AppApi, 'focusApp'> &
   Pick<OptionRegistryApi, 'selectOption' | 'findTitleOption'> &
   Pick<LogApi, 'log' | 'log3'>
 
-export type UseSyncTagHtmlDeps = Pick<TagApi, 'tags' | 'stashTag'> & Pick<PreprocessedApi, 'dropdownStatus'>
+export type UseSyncTagHtmlDeps = Pick<TagApi, 'tags' | 'stashTag'> &
+  Pick<PreprocessedApi, 'dropdownStatus'>
 
 export type UseAriaDeps = Pick<KeyboardApi, 'keyboardActiveOption'>
 
-export type UseAnnouncerDeps = Pick<TagApi, 'tags'> & Pick<AppApi, 'isActive'> & Pick<AriaApi, 'ariaLabels'>
+export type UseAnnouncerDeps = Pick<TagApi, 'tags'> &
+  Pick<AppApi, 'isActive'> &
+  Pick<AriaApi, 'ariaLabels'>
 
-export type UseExposeDeps = Pick<AppApi, 'init' | 'isActive' | 'elAppFocus' | 'isActiveElementContainApp'> &
+export type UseExposeDeps = Pick<
+  AppApi,
+  'init' | 'isActive' | 'elAppFocus' | 'isActiveElementContainApp'
+> &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<TagApi, 'tags'> &
   Pick<ExposeSetTagApi, 'pushTag'>

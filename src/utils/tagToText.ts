@@ -17,7 +17,7 @@ interface TextTag extends TextValue {
 
 /** 值的文字：option 的 HTML 轉成純文字；使用者輸入的值（displayValue）或沒有 HTML 時用 value */
 export function tagValueText(value: TextValue): string {
-  return !value.displayValue && value.valueElm ? htmlToText(value.valueElm) : value.value ?? ''
+  return !value.displayValue && value.valueElm ? htmlToText(value.valueElm) : (value.value ?? '')
 }
 
 /**
@@ -34,7 +34,7 @@ export default function tagToText(tag: TextTag): string {
   const parts = [
     tag.titleElm ? htmlToText(tag.titleElm) : '',
     operator,
-    ...(tag.values ? tag.values.map(tagValueText) : [tagValueText(tag)]),
+    ...(tag.values ? tag.values.map(tagValueText) : [tagValueText(tag)])
   ]
   return parts.filter((part) => part !== '').join(' ')
 }

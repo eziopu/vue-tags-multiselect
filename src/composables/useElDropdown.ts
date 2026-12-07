@@ -3,7 +3,11 @@ import type { AppEmit, AppProps } from '../types'
 import type { UseElDropdownDeps } from './types'
 import useDropdownPosition from './useDropdownPosition'
 
-export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, dep: UseElDropdownDeps) {
+export default function useElDropdown(
+  props: Readonly<AppProps>,
+  emit: AppEmit,
+  dep: UseElDropdownDeps
+) {
   // ============== DATA ================
 
   const appIsActive = dep.isActive
@@ -23,15 +27,11 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
   const isORConjunctionOptionVisible = dep.isORConjunctionOptionVisible
 
   const isAllOptionIsHidden = computed(() => {
-    if (
-      isORConjunctionOptionVisible.value == true ||
-      isUndoOptionVisible.value == true
-    ) {
+    if (isORConjunctionOptionVisible.value == true || isUndoOptionVisible.value == true) {
       return false
     }
     return isAllDropdownIsHidden.value
   })
-
 
   // 使用者按 Esc 關掉選單（WAI-ARIA combobox）：打字、上下鍵、點元件、開始編輯 tag 或失焦後才再打開
   const isDismissed = ref(false)
@@ -84,7 +84,6 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
     return props.disabled == false && appIsActive.value == true
   })
 
-
   // ============== REFS ================
 
   /** 捲動層（role="listbox"）：鍵盤高亮與捲動用 */
@@ -95,7 +94,7 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
     isVisible: isElDropdownVisible,
     editTagId,
     elApp: dep.elApp,
-    elControls: dep.elControls,
+    elControls: dep.elControls
   })
 
   watch(isElDropdownVisible, (value) => {
@@ -125,6 +124,6 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
 
     isElDropdownVisible,
     dismissDropdown,
-    reopenDropdown,
+    reopenDropdown
   }
 }
