@@ -29,10 +29,10 @@ export function getAriaLabelsModel(item: Partial<AriaLabelsModel> = {}): AriaLab
 export function getPlaceholdersModel(item: Partial<PlaceholdersModel> = {}): PlaceholdersModel {
   return {
     initial: item.initial || '',
-    loading: item.loading || 'Wait a moment, please.',
-    selectDone: item.selectDone || 'Selected End.',
-    finish: item.finish || 'Finish.',
-    tagValueRepeat: item.tagValueRepeat || 'repeat !',
+    loading: item.loading || 'Loading…',
+    selectDone: item.selectDone || 'All options selected',
+    finish: item.finish || 'Nothing more to add',
+    tagValueRepeat: item.tagValueRepeat || 'Already added',
   }
 }
 

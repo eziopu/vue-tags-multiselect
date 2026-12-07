@@ -491,7 +491,7 @@ describe('conjunction AND：用過的 key 就算選完', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
 
-  it('有多個運算子的 dropdown 用過之後，全部選完時 placeholder 顯示 Selected End.', async () => {
+  it('有多個運算子的 dropdown 用過之後，全部選完時 placeholder 顯示 selectDone 的文字', async () => {
     ms = mountMultiselect(
       `<v-tag-dropdown value="age" :operators="['=', '>']">
          <v-tag-option title>Age</v-tag-option>
@@ -506,7 +506,7 @@ describe('conjunction AND：用過的 key 就算選完', () => {
     await ms.clickOption('Country')
     await ms.clickOption('Taiwan')
 
-    expect(ms.input.element.placeholder).toBe('Selected End.')
+    expect(ms.input.element.placeholder).toBe('All options selected')
   })
 
   it('custom dropdown 用過之後也算選完，tag 的值仍可編輯', async () => {
@@ -523,7 +523,7 @@ describe('conjunction AND：用過的 key 就算選完', () => {
     await ms.clickOption('Country')
     await ms.clickOption('Taiwan')
 
-    expect(ms.input.element.placeholder).toBe('Selected End.')
+    expect(ms.input.element.placeholder).toBe('All options selected')
 
     await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 100))
@@ -1422,7 +1422,7 @@ describe('create=false 且選項還沒載入', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
 
-  it('不顯示 Finish.、輸入框不鎖；載入並選完後才是 finish', async () => {
+  it('不顯示 finish 的文字、輸入框不鎖；載入並選完後才是 finish', async () => {
     const state = reactive({ ready: false })
     ms = mountMultiselect(
       `<v-tag-dropdown v-if="state.ready" value="country">
@@ -1442,7 +1442,7 @@ describe('create=false 且選項還沒載入', () => {
     await ms.clickOption('Country')
     await ms.clickOption('Taiwan')
 
-    expect(ms.input.attributes('placeholder')).toBe('Finish.')
+    expect(ms.input.attributes('placeholder')).toBe('Nothing more to add')
     expect(ms.input.attributes('maxlength')).toBe('0')
     const statuses = (ms.app.emitted('status') ?? []) as StatusValue[][][]
     expect(statuses[statuses.length - 1][0]).toContain('finish')

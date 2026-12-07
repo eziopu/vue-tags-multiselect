@@ -186,6 +186,10 @@ Why:
 | `conjunction` | `''` | `null` (an empty string still works) |
 | `tagPosition` | `''` | `'inline'` (an empty string still works) |
 | Symbol between merged values | `'&'` | `','` (change it with the `tag-separator` slot) |
+| `placeholders.loading` | `'Wait a moment, please.'` | `'Loading…'` |
+| `placeholders.selectDone` | `'Selected End.'` | `'All options selected'` |
+| `placeholders.finish` | `'Finish.'` | `'Nothing more to add'` |
+| `placeholders.tagValueRepeat` | `'repeat !'` | `'Already added'` |
 
 ### v-model and events
 

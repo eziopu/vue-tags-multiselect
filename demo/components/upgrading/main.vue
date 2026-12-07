@@ -29,7 +29,11 @@ const renamed = [
 const defaults = [
   { name: 'conjunction', from: "''", to: 'null', note: 'emptyString' },
   { name: 'tagPosition', from: "''", to: "'inline'", note: 'emptyString' },
-  { label: 'separator', from: "'&'", to: "','", note: 'separatorSlot' }
+  { label: 'separator', from: "'&'", to: "','", note: 'separatorSlot' },
+  { name: 'placeholders.loading', from: "'Wait a moment, please.'", to: "'Loading…'" },
+  { name: 'placeholders.selectDone', from: "'Selected End.'", to: "'All options selected'" },
+  { name: 'placeholders.finish', from: "'Finish.'", to: "'Nothing more to add'" },
+  { name: 'placeholders.tagValueRepeat', from: "'repeat !'", to: "'Already added'" }
 ]
 
 // 各段的項目數（locale 以 "1"、"2"… 編號）
@@ -92,7 +96,7 @@ const lists = {
         <div><code class="tag">{{ item.from }}</code></div>
         <div>
           <code class="tag">{{ item.to }}</code>
-          <span v-html="$t(`${i18n}.defaults.notes.${item.note}`)"></span>
+          <span v-if="item.note" v-html="$t(`${i18n}.defaults.notes.${item.note}`)"></span>
         </div>
       </div>
     </div>

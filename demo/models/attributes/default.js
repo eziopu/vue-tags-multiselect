@@ -17,10 +17,10 @@ export const ATTRIBUTES = {
   placeholder: '',
   placeholders: {
     initial: '',
-    loading: 'Wait a moment, please.',
-    selectDone: 'Selected End.',
-    finish: 'Finish.',
-    tagValueRepeat: 'repeat !'
+    loading: 'Loading…',
+    selectDone: 'All options selected',
+    finish: 'Nothing more to add',
+    tagValueRepeat: 'Already added'
   }
 }
 
