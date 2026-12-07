@@ -374,6 +374,54 @@
           "object": "物件寫法：label 可放 HTML，v-model 輸出的是 value"
         }
       },
+      "recipes": {
+        "intro": "在應用程式裡怎麼用這個元件。元件只輸出 tag；要變成 API 請求、網址或標籤，由使用端決定，以下是幾種做法",
+        "fields": {
+          "placeholder": "篩選工單",
+          "status": "狀態",
+          "open": "開啟",
+          "closed": "已關閉",
+          "priority": "優先度",
+          "is": "是",
+          "isNot": "不是",
+          "assignee": "負責人"
+        },
+        "apiQuery": {
+          "title": "v-model → API 查詢參數",
+          "mains": {
+            "1": "把 tag 轉成搜尋 API 的查詢參數。tag 代表什麼由使用端決定，這裡是其中一種解讀：",
+            "2": "同一個 key 的 tag 符合其中一個值即可，不同 key 要全部符合，<code class='tag'>!=</code> 是排除某個值，從輸入框直接打的文字（key 為 <code class='tag'>null</code>）當全文搜尋",
+            "3": "試試：狀態 → 開啟，優先度 → 不是 → P1，再打一段文字按 Enter"
+          }
+        },
+        "urlSync": {
+          "title": "v-model ↔ 網址",
+          "mains": {
+            "1": "把篩選條件放進網址，就能分享、加書籤，重新整理後也還在。參數和上面的 API 相同",
+            "2": "tag → 網址：v-model 改變時改寫 query。網址 → tag：網址改變時（貼上的連結、上一頁／下一頁）設定 v-model；v-model 是雙向的，設定後 tag 就會跟著變",
+            "3": "設定 v-model 前先比對，兩個 watch 才不會互相觸發。想讓每次改動都留下瀏覽紀錄，把 <code class='tag'>replace</code> 換成 <code class='tag'>router.push</code>",
+            "4": "試試：加幾個 tag 後重新整理頁面"
+          }
+        },
+        "remoteSearch": {
+          "title": "遠端搜尋",
+          "mains": {
+            "1": "使用者打字時才向伺服器載入選項：先選負責人，再輸入名字（試試「chen」或「sam」）。這裡的伺服器是模擬的，400 ms 後回應",
+            "2": "只在選負責人時處理 <code class='tag'>input-value</code>（由 <code class='tag'>selecting-tag</code> 得知正在選哪個 key），等使用者停下來再查詢、換掉選項",
+            "3": "<code class='tag'>dropdown-loading</code> 會在選單上顯示 loading slot。為 true 時輸入框不接受新的文字，所以只在請求進行中打開",
+            "4": "已經開始更新的搜尋時，舊的回應要丟掉，否則慢回來的結果會蓋掉新的選項",
+            "5": "tag 保留建立當下的 HTML，選項被新的結果換掉後 tag 仍在"
+          }
+        },
+        "labels": {
+          "title": "key=value 標籤",
+          "mains": {
+            "1": "編輯 env=prod 這類標籤。每個 key 是一個 dropdown，<code class='tag'>custom</code> 讓使用者輸入清單裡沒有的值（team 完全沒有選項）",
+            "2": "<code class='tag'>conjunction=\"AND\"</code> 讓每個 key 只能有一個值",
+            "3": "清單裡沒有的 key：在輸入框打 key=value 後按 Enter。這種 tag 沒有 key，由使用端切開文字"
+          }
+        }
+      },
       "upgrading": {
         "intro": "2.0 是大版本更新。以下列出所有可能影響 1.x 使用端的改動；GitHub 與 npm 上的 README 也有同樣的清單（英文）。",
         "install": {

@@ -374,6 +374,54 @@
           "object": "Object form: label can be HTML, v-model outputs the value"
         }
       },
+      "recipes": {
+        "intro": "Ways to use the component in an app. The component only outputs tags; turning them into a request, a URL or labels is up to your app, and these are examples of that",
+        "fields": {
+          "placeholder": "Filter issues",
+          "status": "Status",
+          "open": "Open",
+          "closed": "Closed",
+          "priority": "Priority",
+          "is": "is",
+          "isNot": "is not",
+          "assignee": "Assignee"
+        },
+        "apiQuery": {
+          "title": "v-model → API query",
+          "mains": {
+            "1": "Turn the tags into query parameters for a search API. What the tags mean is up to your app; this is one reading:",
+            "2": "Tags with the same key match any of their values, tags with different keys must all match, <code class='tag'>!=</code> excludes a value, and text typed into the input (key <code class='tag'>null</code>) is a full-text search",
+            "3": "Try Status → Open, Priority → is not → P1, then type some text and press Enter"
+          }
+        },
+        "urlSync": {
+          "title": "v-model ↔ URL",
+          "mains": {
+            "1": "Keep the filter in the URL, so it can be shared, bookmarked and restored on reload. The parameters are the same as for the API above",
+            "2": "Tags → URL: replace the query when v-model changes. URL → tags: set v-model when the URL changes (a pasted link, back / forward); v-model is two-way, so setting it updates the tags",
+            "3": "Compare before setting v-model, so the two watchers do not loop. Use <code class='tag'>router.push</code> instead of <code class='tag'>replace</code> to give each change its own history entry",
+            "4": "Try it: add some tags, then reload the page"
+          }
+        },
+        "remoteSearch": {
+          "title": "Remote search",
+          "mains": {
+            "1": "Load the options from a server as the user types: choose Assignee, then type a name (try “chen” or “sam”). The server here is simulated and answers in 400 ms",
+            "2": "Listen to <code class='tag'>input-value</code> only while Assignee is being chosen (<code class='tag'>selecting-tag</code> says which key), wait until the user pauses, then replace the options",
+            "3": "<code class='tag'>dropdown-loading</code> shows the loading slot over the dropdown. While it is true the input takes no new text, so turn it on only while the request runs",
+            "4": "Ignore a response when a newer search has started, or a slow answer can replace the options of a newer one",
+            "5": "A tag keeps the HTML it was created with, so it stays when its option is replaced by new results"
+          }
+        },
+        "labels": {
+          "title": "key=value labels",
+          "mains": {
+            "1": "An editor for labels such as env=prod. Each key is a dropdown, and <code class='tag'>custom</code> lets users type a value that is not in the list (team has no options at all)",
+            "2": "<code class='tag'>conjunction=\"AND\"</code> allows one value per key",
+            "3": "For a key that is not in the list, type key=value into the input and press Enter. That tag has no key, so the app splits its text"
+          }
+        }
+      },
       "upgrading": {
         "intro": "2.0 is a major release. Below is every change that can affect a 1.x app; the README on GitHub and npm has the same list.",
         "install": {
