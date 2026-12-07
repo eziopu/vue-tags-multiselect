@@ -7,6 +7,7 @@
     @keydown="handleKeydown"
     @click="isEnable = true; reopenDropdown()"
     :key="elAppKeyForRerender"
+    :style="appStyle"
     :class="{
       active: isActive,
       disabled: disabled,
@@ -64,14 +65,18 @@
         <VTag :tag="stashTag"> </VTag>
       </div>
 
-      <div class="v-tags-multiselect__main--controls" ref="elControls">
-        <Transition :name="transition ? 'slide' : ''">
+      <div class="v-tags-multiselect__main--controls" ref="elControls" :style="controlsStyle">
+        <!-- 支援 Popover API 時選單進 top layer（不被祖先的 overflow 裁切）；離場動畫結束才離開 top layer -->
+        <Transition :name="transition ? 'slide' : ''" @after-leave="closeDropdownLayer">
           <div
             class="v-tags-multiselect__main--dropdowns"
+            ref="elDropdownLayer"
+            :popover="dropdownLayerPopover"
             v-show="isElDropdownVisible"
-            :style="elDropdownStyle"
+            :style="dropdownLayerStyle"
             :class="[
               stashTag.classList,
+              dropdownLayerClass,
               {
                 loading: loading || dropdownLoading,
                 transition: transition,
@@ -258,7 +263,7 @@ const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction:
 
 const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, pendingOperators, selectOperator } = useSystemOption({ tags, tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, isORChosen, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
-const { elDropdown, elDropdownStyle, isElDropdownVisible, dismissDropdown, reopenDropdown } = useElDropdown(props, emit, { isActive, elInputValue, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
+const { elDropdown, elDropdownLayer, dropdownLayerStyle, dropdownLayerClass, dropdownLayerPopover, controlsStyle, appStyle, closeDropdownLayer, isElDropdownVisible, dismissDropdown, reopenDropdown } = useElDropdown(props, emit, { isActive, elInputValue, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
 
 useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 
@@ -279,6 +284,12 @@ defineExpose(exposed)
 </script>
 
 <style lang="scss">
+// 瀏覽器給 [popover] 的 margin／padding 歸零。用 :where() 讓 specificity 為 0：使用端替選單設的 padding 照樣生效
+:where(.v-tags-multiselect__main--dropdowns) {
+  margin: 0;
+  padding: 0;
+}
+
 .v-tags-multiselect {
   .v-tags-multiselect__main--dropdowns .v-hidden-in-dropdown {
     display: none;
@@ -287,6 +298,12 @@ defineExpose(exposed)
   .v-tags-multiselect__tags .v-hidden-in-tag,
   .v-tags-multiselect__main--stashTag .v-hidden-in-tag {
     display: none;
+  }
+
+  // 就地編輯 tag 時選單接在這個值下方（anchor 名稱由元件經 CSS 變數給，整頁唯一）。
+  // 這個元素在子元件裡，scoped 樣式選不到，所以放在這裡
+  .v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing {
+    anchor-name: var(--v-tags-multiselect--edit-anchor, none);
   }
 }
 </style>
@@ -426,6 +443,23 @@ defineExpose(exposed)
     overflow: hidden;
     z-index: 11;
     top: 90%;
+    // 寬度上限是輸入框那一列；--v-tags-multiselect__input-width 由元件設定，使用端可拿來設 min-width／width
+    max-width: var(--v-tags-multiselect__input-width, none);
+
+    // 進 top layer（Popover API）：換掉瀏覽器 [popover] 的置中；位置由下面的 anchor 規則或 JS 決定
+    &:popover-open {
+      position: fixed;
+      inset: auto;
+    }
+
+    // 接在 anchor（輸入框那一列或編輯中的 tag 值）的下方、起點對齊；放不下時翻到上方或改成終點對齊
+    @supports (top: anchor(bottom)) and (position-try-fallbacks: flip-block) {
+      &.anchored:popover-open {
+        top: anchor(bottom);
+        inset-inline-start: anchor(self-start);
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      }
+    }
 
     &.loading {
       cursor: wait !important;

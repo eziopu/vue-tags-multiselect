@@ -56,8 +56,8 @@ const i18n = 'ui.page.customStyle.html-tree'
                 <li>
                   <ul>
                     <li>
-                      <span class="caret"></span>div.v-tags-multiselect__main--dropdowns // .stash
-                      .(stashTag.classList)
+                      <span class="caret"></span>div.v-tags-multiselect__main--dropdowns [popover] // .stash
+                      .anchored .(stashTag.classList) (top layer when the browser supports the Popover API)
                     </li>
                     <li>
                       <ul>

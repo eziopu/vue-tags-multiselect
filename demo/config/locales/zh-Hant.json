@@ -275,7 +275,8 @@
           "mains": {
             "1": "顏色、間距與下拉選單高度都是 CSS 變數，各有預設值，只需設定要改的",
             "2": "設定在 <code class='tag'>.v-tags-multiselect</code> 或任何祖先元素上（例如 :root）；套件本身不在 :root 宣告",
-            "3": "使用者設定減少動態時，動畫會關閉、loading 圖示放慢；版面跟著 <code class='tag'>dir=\"rtl\"</code> 左右對調"
+            "3": "使用者設定減少動態時，動畫會關閉、loading 圖示放慢；版面跟著 <code class='tag'>dir=\"rtl\"</code> 左右對調",
+            "4": "瀏覽器支援 Popover API 時，下拉選單會放進 top layer，祖先元素的 <code class='tag'>overflow: hidden</code> 不會裁掉它；下方空間不夠時翻到輸入框上方。寬度上限是輸入框那一列的寬度，下拉選單上有 <code class='tag'>--v-tags-multiselect__input-width</code>（由元件設定，可讀來設寬度，例如 <code class='tag'>min-width: var(--v-tags-multiselect__input-width)</code>）"
           },
           "columns": {
             "name": "變數",
@@ -497,7 +498,8 @@
             "5": "<code class='tag'>conjunction</code> 為 null 時，點 OR 只列出用過的 key（附「返回」可退出）；加完一個值就回到未用過的 key。只有在用過的 key 還能再加值時才出現 OR",
             "6": "Backspace（和「返回」選項）一次退一步：運算子 → 標題 → 使用者選的 OR → 最後一個值。開啟 <code class='tag'>merge</code> 時只刪一個值，不是整組",
             "7": "只有輸入框在 Tab 順序裡（根元素與 tag 的值不在），刪除鈕改為有名稱的 <code class='tag'>&lt;button&gt;</code>",
-            "8": "下拉選單最高 300px，超過就捲動；用上下鍵選到的 option 會自動捲進看得到的範圍。高度用 CSS 變數 <code class='tag'>--v-tags-multiselect__dropdown-max-height</code> 調整。選項改放在內層的 <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code>（也就是 listbox）"
+            "8": "下拉選單最高 300px，超過就捲動；用上下鍵選到的 option 會自動捲進看得到的範圍。高度用 CSS 變數 <code class='tag'>--v-tags-multiselect__dropdown-max-height</code> 調整。選項改放在內層的 <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code>（也就是 listbox）",
+            "9": "下拉選單改放進 top layer（Popover API）：祖先元素的 <code class='tag'>overflow: hidden</code> 不會再把它裁掉，靠近視窗底部時會翻到輸入框上方。<code class='tag'>z-index</code> 不再有作用，以元件為基準定位或設定寬度的 CSS（<code class='tag'>top</code>、<code class='tag'>left</code>、<code class='tag'>width: 100%</code>）也不再適用；寬度請用 <code class='tag'>--v-tags-multiselect__input-width</code>（輸入框那一列的寬度）"
           }
         },
         "new": {

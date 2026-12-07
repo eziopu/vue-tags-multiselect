@@ -1,6 +1,7 @@
-import { ref, reactive, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { AppEmit, AppProps } from '../types'
 import type { UseElDropdownDeps } from './types'
+import useDropdownPosition from './useDropdownPosition'
 
 export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, dep: UseElDropdownDeps) {
   // ============== DATA ================
@@ -84,58 +85,18 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
   })
 
 
-  // == elDropdownStyle ==============
   // ============== REFS ================
 
+  /** 捲動層（role="listbox"）：鍵盤高亮與捲動用 */
   const elDropdown = ref<HTMLElement | null>(null)
 
-  const elApp = dep.elApp
-
-  const elControls = dep.elControls
-
-  // ============== DATA ================
-
-  // 接在輸入框下方時用 inset-inline-start（RTL 時靠右）；接在編輯中的 tag 下方時用量到的實際位置（left）
-  const elDropdownStyle = reactive({
-    top: '100%',
-    insetInlineStart: '0px',
-    left: ''
+  // 選單放在哪裡（元件裡或 top layer）與定位
+  const position = useDropdownPosition({
+    isVisible: isElDropdownVisible,
+    editTagId,
+    elApp: dep.elApp,
+    elControls: dep.elControls,
   })
-
-  // 平常接在輸入框正下方：用百分比，不在掛載時量高度（放在一開始隱藏的 modal／分頁裡會量到 0，
-  // 選單就蓋住輸入框）。編輯 tag 時才量位置，讓選單出現在該 tag 下方
-  const placeUnderInput = (): void => {
-    elDropdownStyle.insetInlineStart = '0px'
-    elDropdownStyle.left = ''
-    elDropdownStyle.top = '100%'
-  }
-
-  watch(editTagId, async (value: number) => {
-    if (value == -1) {
-      placeUnderInput()
-      return
-    }
-
-    await nextTick()
-    // 等待期間元件可能已卸載
-    if (elControls.value == null || elApp.value == null) {
-      return
-    }
-
-    const editTag = isElDropdownVisible.value
-      ? elApp.value.querySelector('.v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing')
-      : null
-    if (editTag == null) {
-      placeUnderInput()
-      return
-    }
-
-    const elControlsRect = elControls.value.getBoundingClientRect()
-    const elTagRect = editTag.getBoundingClientRect()
-    elDropdownStyle.insetInlineStart = ''
-    elDropdownStyle.left = `${elTagRect.left - elControlsRect.left || 0}px`
-    elDropdownStyle.top = `${elTagRect.bottom - elControlsRect.top || 0}px`
-  }, { immediate: true })
 
   watch(isElDropdownVisible, (value) => {
     emit('visible-change', value)
@@ -154,7 +115,13 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
 
   return {
     elDropdown,
-    elDropdownStyle,
+    elDropdownLayer: position.elLayer,
+    dropdownLayerStyle: position.layerStyle,
+    dropdownLayerClass: position.layerClass,
+    dropdownLayerPopover: position.layerPopover,
+    controlsStyle: position.controlsStyle,
+    appStyle: position.appStyle,
+    closeDropdownLayer: position.closeLayer,
 
     isElDropdownVisible,
     dismissDropdown,

@@ -410,6 +410,8 @@ Import `vue-tags-multiselect/style.css` once. Colors, spacing and the dropdown h
 
 The layout follows `dir="rtl"`. When the user prefers reduced motion, the dropdown and tags do not move and the loading icon slows down.
 
+Where the browser supports the Popover API, the dropdown opens in the top layer: an ancestor with `overflow: hidden` does not cut it off, and it needs no `z-index`. It sits under the input (or under the tag value being edited) with CSS anchor positioning, or with JavaScript where anchor positioning is missing, and moves above the input or lines up with its end edge when there is no room. Without the Popover API it stays inside the component. Its maximum width is the width of the input row, which the dropdown gets as `--v-tags-multiselect__input-width`; use that variable to size it, for example `.v-tags-multiselect__main--dropdowns { min-width: var(--v-tags-multiselect__input-width); }`.
+
 A tag is a copy of the option's HTML without Vue's scoped-style attributes, so the scoped styles of your component do not reach it. Style option content with global CSS, or with `:deep()` under an element of your component (`.filters :deep(.dot)`).
 
 ## Accessibility
@@ -542,6 +544,7 @@ Why:
 - Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With `merge`, it deletes one value, not the whole group.
 - Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are `<button>`s with an accessible name.
 - The dropdown stops growing at 300px and scrolls; the arrow keys scroll the chosen option into view. Change the height with the CSS variable `--v-tags-multiselect__dropdown-max-height`. The options now sit in an inner `.v-tags-multiselect__main--dropdowns__list` element, which is the listbox.
+- The dropdown opens in the top layer (Popover API), so ancestors with `overflow: hidden` no longer cut it off, and near the bottom of the window it moves above the input. Its `z-index` no longer matters, and CSS that placed or sized it relative to the component (`top`, `left`, `width: 100%`) no longer applies; size it with `--v-tags-multiselect__input-width`, the width of the input row (see [Styling](#styling)).
 
 ### New in 2.0
 

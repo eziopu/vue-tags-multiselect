@@ -283,3 +283,23 @@ describe('選單捲動', () => {
     expect(listbox.scrollTop).toBe(0)
   })
 })
+
+describe('沒有 Popover API 時（jsdom、舊瀏覽器）選單留在元件裡', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  // jsdom 的預設樣式會藏起沒打開的 [popover]（裡面也拿不到焦點），卻沒有 showPopover() 能打開
+  it('不加 popover 屬性，打開時看得到、option 拿得到焦點', async () => {
+    ms = mountMultiselect(COUNTRY)
+    await ms.focus()
+
+    const layer = ms.wrapper.find<HTMLElement>('.v-tags-multiselect__main--dropdowns').element
+    expect(layer.hasAttribute('popover')).toBe(false)
+    expect(layer.style.display).not.toBe('none')
+    expect(layer.style.top).toBe('100%')
+
+    const option = ms.option('Country').element as HTMLElement
+    option.focus()
+    expect(document.activeElement).toBe(option)
+  })
+})

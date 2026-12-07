@@ -41,6 +41,7 @@ const variables = [
       <p v-html="$t(`${i18n}.mains.1`)"></p>
       <p v-html="$t(`${i18n}.mains.2`)"></p>
       <p v-html="$t(`${i18n}.mains.3`)"></p>
+      <p v-html="$t(`${i18n}.mains.4`)"></p>
 
       <div class="demo__table css-variables__table">
         <div class="row titles">

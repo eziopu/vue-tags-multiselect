@@ -275,7 +275,8 @@
           "mains": {
             "1": "Colors, spacing and the dropdown height are CSS variables. Each has a default, so set only the ones you need",
             "2": "Set them on <code class='tag'>.v-tags-multiselect</code> or on any ancestor (for example :root); the package does not declare them on :root",
-            "3": "Animations are turned off and the loading icon slows down when the user prefers reduced motion; the layout follows <code class='tag'>dir=\"rtl\"</code>"
+            "3": "Animations are turned off and the loading icon slows down when the user prefers reduced motion; the layout follows <code class='tag'>dir=\"rtl\"</code>",
+            "4": "Where the browser supports the Popover API, the dropdown opens in the top layer, so an ancestor with <code class='tag'>overflow: hidden</code> does not cut it off; it moves above the input when there is no room below. Its maximum width is the width of the input row, which the dropdown gets as <code class='tag'>--v-tags-multiselect__input-width</code> (set by the component, read it to size the dropdown, for example <code class='tag'>min-width: var(--v-tags-multiselect__input-width)</code>)"
           },
           "columns": {
             "name": "Variable",
@@ -497,7 +498,8 @@
             "5": "With <code class='tag'>conjunction</code> null, clicking the OR option lists only the keys already used (with Undo to go back); after one value is added, the list returns to the unused keys. OR only appears when a used key can still take a value",
             "6": "Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With <code class='tag'>merge</code>, it deletes one value, not the whole group",
             "7": "Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are <code class='tag'>&lt;button&gt;</code>s with an accessible name",
-            "8": "The dropdown stops growing at 300px and scrolls; the arrow keys scroll the chosen option into view. Change the height with the CSS variable <code class='tag'>--v-tags-multiselect__dropdown-max-height</code>. The options now sit in an inner <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code> element, which is the listbox"
+            "8": "The dropdown stops growing at 300px and scrolls; the arrow keys scroll the chosen option into view. Change the height with the CSS variable <code class='tag'>--v-tags-multiselect__dropdown-max-height</code>. The options now sit in an inner <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code> element, which is the listbox",
+            "9": "The dropdown opens in the top layer (Popover API), so ancestors with <code class='tag'>overflow: hidden</code> no longer cut it off, and near the bottom of the window it moves above the input. Its <code class='tag'>z-index</code> no longer matters, and CSS that placed or sized it relative to the component (<code class='tag'>top</code>, <code class='tag'>left</code>, <code class='tag'>width: 100%</code>) no longer applies; size it with <code class='tag'>--v-tags-multiselect__input-width</code>, the width of the input row"
           }
         },
         "new": {
