@@ -3,6 +3,7 @@
   "version": "1.2.0",
   "description": "This is a complex multi-selector.",
   "author": "eziopu <atkdet@gmail.com>",
+  "homepage": "https://eziopu.github.io/vue-tags-multiselect/",
   "keywords": [
     "multiselect",
     "dropdown",
@@ -17,18 +18,25 @@
   "type": "module",
   "main": "./dist/vue-tags-multiselect.umd.cjs",
   "module": "./dist/vue-tags-multiselect.js",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/types/index.d.cts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/vue-tags-multiselect.js",
-      "require": "./dist/vue-tags-multiselect.umd.cjs"
+      "import": {
+        "types": "./dist/types/index.d.mts",
+        "default": "./dist/vue-tags-multiselect.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/vue-tags-multiselect.umd.cjs"
+      }
     },
-    "./dist/style.css": {
-      "import": "./dist/style.css",
-      "require": "./dist/style.css"
-    }
+    "./style.css": "./dist/style.css",
+    "./dist/style.css": "./dist/style.css",
+    "./package.json": "./package.json"
   },
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "dev": "vite --config demo/vite.config.js",
     "build": "vite build",

@@ -348,7 +348,9 @@
           "items": {
             "1": "<code class='tag'>vue</code> is now a peer dependency (Vue 3.5 or later); 1.x listed it under <code class='tag'>dependencies</code>",
             "2": "The components are also exported as <code class='tag'>VTagsMultiselect</code>, <code class='tag'>VTagDropdown</code> and <code class='tag'>VTagOption</code>; the 1.x camelCase names still work",
-            "3": "Internal types (<code class='tag'>TagModel</code>, <code class='tag'>DropdownStatusMap</code>, …) are no longer exported; only the types for using the component are"
+            "3": "Internal types (<code class='tag'>TagModel</code>, <code class='tag'>DropdownStatusMap</code>, …) are no longer exported; only the types for using the component are",
+            "4": "The stylesheet can be imported as <code class='tag'>vue-tags-multiselect/style.css</code> (<code class='tag'>vue-tags-multiselect/dist/style.css</code> still works)",
+            "5": "The types resolve with every TypeScript <code class='tag'>moduleResolution</code>: <code class='tag'>bundler</code>, <code class='tag'>node16</code>/<code class='tag'>nodenext</code>, and from CommonJS"
           }
         },
         "renamed": {
@@ -366,7 +368,8 @@
             "expose": "Exposed method",
             "options": "Option in the options data",
             "pushTag": "pushTag() argument",
-            "css": "CSS class"
+            "css": "CSS class",
+            "umd": "UMD global (<script> from a CDN)"
           },
           "notes": {
             "classFrom": " (an array)",
@@ -381,7 +384,8 @@
             "3": "In in-DOM templates (no build step) the browser lowercases attribute names, so an uppercase slot name never matched",
             "4": "\"down\" was a misspelling of \"done\"",
             "5": "<code class='tag'>clear()</code> only cleared the input text, while the <code class='tag'>clear</code> event means the clear button removed every tag",
-            "6": "The HTML and class of a tag now have the same names in the <code class='tag'>options</code> data and in <code class='tag'>pushTag()</code>"
+            "6": "The HTML and class of a tag now have the same names in the <code class='tag'>options</code> data and in <code class='tag'>pushTag()</code>",
+            "7": "<code class='tag'>vue-tags-multiselect</code> is not a valid JavaScript name, so the UMD global could only be read as <code class='tag'>window['vue-tags-multiselect']</code>"
           }
         },
         "defaults": {

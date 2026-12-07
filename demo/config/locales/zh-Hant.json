@@ -348,7 +348,9 @@
           "items": {
             "1": "<code class='tag'>vue</code> 改為 peer dependency（Vue 3.5 以上）；1.x 列在 <code class='tag'>dependencies</code>",
             "2": "元件另外以 <code class='tag'>VTagsMultiselect</code>、<code class='tag'>VTagDropdown</code>、<code class='tag'>VTagOption</code> 匯出；1.x 的 camelCase 名稱照樣可用",
-            "3": "內部型別（<code class='tag'>TagModel</code>、<code class='tag'>DropdownStatusMap</code>⋯）不再匯出，只匯出使用元件時需要的型別"
+            "3": "內部型別（<code class='tag'>TagModel</code>、<code class='tag'>DropdownStatusMap</code>⋯）不再匯出，只匯出使用元件時需要的型別",
+            "4": "樣式檔可以用 <code class='tag'>vue-tags-multiselect/style.css</code> 引入（<code class='tag'>vue-tags-multiselect/dist/style.css</code> 照樣可用）",
+            "5": "TypeScript 的每種 <code class='tag'>moduleResolution</code> 都讀得到型別：<code class='tag'>bundler</code>、<code class='tag'>node16</code>／<code class='tag'>nodenext</code>，以及從 CommonJS 載入"
           }
         },
         "renamed": {
@@ -366,7 +368,8 @@
             "expose": "expose 方法",
             "options": "options 資料的 option",
             "pushTag": "pushTag() 的參數",
-            "css": "CSS class"
+            "css": "CSS class",
+            "umd": "UMD 全域變數（CDN 的 <script>）"
           },
           "notes": {
             "classFrom": "（陣列）",
@@ -381,7 +384,8 @@
             "3": "不經編譯、直接寫在 HTML 裡的 template，瀏覽器會把屬性名稱轉成小寫，大寫的 slot 名稱永遠對不上",
             "4": "「down」是「done」的拼字錯誤",
             "5": "<code class='tag'>clear()</code> 只清空輸入框的文字，但 <code class='tag'>clear</code> 事件代表使用者按了清除鈕、清掉所有 tag",
-            "6": "tag 的 HTML 與 class，在 <code class='tag'>options</code> 資料和 <code class='tag'>pushTag()</code> 裡改用同樣的名稱"
+            "6": "tag 的 HTML 與 class，在 <code class='tag'>options</code> 資料和 <code class='tag'>pushTag()</code> 裡改用同樣的名稱",
+            "7": "<code class='tag'>vue-tags-multiselect</code> 不是合法的 JavaScript 名稱，UMD 全域變數只能寫成 <code class='tag'>window['vue-tags-multiselect']</code> 讀取"
           }
         },
         "defaults": {

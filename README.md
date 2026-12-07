@@ -43,7 +43,7 @@ npm install vue-tags-multiselect
 
 ```js
 // vue install
-import 'vue-tags-multiselect/dist/style.css'
+import 'vue-tags-multiselect/style.css'
 import VueTagsMultiselect from 'vue-tags-multiselect'
 createApp(App).use(VueTagsMultiselect).mount('#app')
 ```
@@ -53,7 +53,7 @@ or
 - In a specific component (e.g.: Component.vue)
 
 ```js
-import 'vue-tags-multiselect/dist/style.css'
+import 'vue-tags-multiselect/style.css'
 import { VTagsMultiselect, VTagDropdown, VTagOption } from 'vue-tags-multiselect'
 ```
 
@@ -145,6 +145,8 @@ import type {
 - `vue` is now a peer dependency (Vue 3.5 or later); 1.x listed it under `dependencies`.
 - The components are also exported as `VTagsMultiselect`, `VTagDropdown` and `VTagOption`. The 1.x camelCase names still work.
 - Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
+- The stylesheet can be imported as `vue-tags-multiselect/style.css` (`vue-tags-multiselect/dist/style.css` still works).
+- The types resolve with every TypeScript `moduleResolution`: `bundler`, `node16`/`nodenext`, and from CommonJS.
 
 ### Renamed
 
@@ -162,6 +164,7 @@ import type {
 | `pushTag()` argument | `titleElm` | `titleHtml` |
 | `pushTag()` argument | `classList` (an array) | `class` (a string or an array) |
 | CSS class | `v-tag__values--conjunction` | `v-tag__separator` |
+| UMD global (`<script>` from a CDN) | `window['vue-tags-multiselect']` | `VueTagsMultiselect` |
 
 Why:
 
@@ -171,6 +174,7 @@ Why:
 - "down" was a misspelling of "done".
 - `clear()` only cleared the input text, while the `clear` event means the clear button removed every tag.
 - The HTML and class of a tag now have the same names in the `options` data and in `pushTag()`.
+- `vue-tags-multiselect` is not a valid JavaScript name, so the UMD global could only be read as `window['vue-tags-multiselect']`.
 
 ### Defaults
 

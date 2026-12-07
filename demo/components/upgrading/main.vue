@@ -21,7 +21,8 @@ const renamed = [
   { where: 'pushTag', from: 'valueElm', to: 'html' },
   { where: 'pushTag', from: 'titleElm', to: 'titleHtml' },
   { where: 'pushTag', from: 'classList', to: 'class', fromNote: 'classFrom', toNote: 'classTo' },
-  { where: 'css', from: 'v-tag__values--conjunction', to: 'v-tag__separator' }
+  { where: 'css', from: 'v-tag__values--conjunction', to: 'v-tag__separator' },
+  { where: 'umd', from: "window['vue-tags-multiselect']", to: 'VueTagsMultiselect' }
 ]
 
 // name：屬性名稱（不翻譯）；label：要翻譯的說明
@@ -33,8 +34,8 @@ const defaults = [
 
 // 各段的項目數（locale 以 "1"、"2"… 編號）
 const lists = {
-  install: 3,
-  why: 6,
+  install: 5,
+  why: 7,
   events: 4,
   behavior: 7,
   new: 6
