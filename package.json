@@ -50,8 +50,6 @@
     "dev": "vite --config demo/vite.config.js",
     "build": "vite build",
     "build:doc": "vite build --config demo/vite.config.js",
-    "build:check": "run-p type-check build-only",
-    "preview": "vite preview --port 4173",
     "type-check": "vue-tsc --noEmit",
     "lint": "eslint --fix",
     "deploy": "gh-pages -d docs",
