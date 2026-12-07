@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
@@ -235,5 +235,51 @@ describe('使用端的資料改變時，選項跟著更新', () => {
     // 簡寫沒有標題 option，值直接列出
     await ms.clickOption('x')
     expect(ms.lastModel()).toEqual([{ key: 'b', operator: '=', value: 'x' }])
+  })
+})
+
+describe('選單捲動', () => {
+  let ms: MultiselectDriver
+  afterEach(() => {
+    ms?.unmount()
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
+  it('listbox 是捲動層，loading 遮罩在它外面（捲動後仍蓋住看得到的範圍）', () => {
+    ms = mountMultiselect(COUNTRY, { dropdownLoading: true })
+    const listbox = ms.wrapper.find('[role="listbox"]')
+
+    expect(listbox.classes()).toContain('v-tags-multiselect__main--dropdowns__list')
+    expect(listbox.find('.v-dropdowns__loading').exists()).toBe(false)
+    expect(ms.wrapper.find('.v-tags-multiselect__main--dropdowns > .v-dropdowns__loading').exists()).toBe(true)
+  })
+
+  it('鍵盤上下選時，把選到的 option 捲進看得到的範圍', async () => {
+    // jsdom 沒有 scrollIntoView
+    const scrollIntoView = vi.fn()
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { value: scrollIntoView, configurable: true, writable: true })
+    ms = mountMultiselect(COUNTRY)
+    await ms.focus()
+    await ms.press('ArrowDown')
+
+    const activeId = ms.input.attributes('aria-activedescendant')
+    expect(activeId).toBeTruthy()
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' })
+    const contexts = scrollIntoView.mock.contexts as HTMLElement[]
+    expect(contexts[contexts.length - 1].id).toBe(activeId)
+  })
+
+  it('選了標題、輸入搜尋字時，捲動位置回到最上面', async () => {
+    ms = mountMultiselect(COUNTRY)
+    await ms.focus()
+    const listbox = ms.wrapper.find<HTMLElement>('[role="listbox"]').element
+
+    listbox.scrollTop = 120
+    await ms.clickOption('Country')
+    expect(listbox.scrollTop).toBe(0)
+
+    listbox.scrollTop = 120
+    await ms.type('Ja')
+    expect(listbox.scrollTop).toBe(0)
   })
 })

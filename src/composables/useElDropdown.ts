@@ -110,6 +110,17 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
     emit('visible-change', value)
   })
 
+  // 選單（捲動層）重新打開、或換了一批選項（選了標題／運算子、輸入搜尋字）時從頭顯示，不停在上次捲到的位置
+  watch(
+    () => [isElDropdownVisible.value, stashTag.key, stashTag.operator, dep.elInputValue.value],
+    () => {
+      if (elDropdown.value != null) {
+        elDropdown.value.scrollTop = 0
+      }
+    },
+    { flush: 'post' }
+  )
+
   return {
     elDropdown,
     elDropdownStyle,

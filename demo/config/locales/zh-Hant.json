@@ -415,7 +415,8 @@
             "4": "就地編輯 custom 的值時，按 Enter 或失焦才寫回（並更新 v-model），不再每打一個字就更新。和其他 tag 重複的值不會套用：按 Enter 會繼續編輯，失焦則還原成原本的值",
             "5": "<code class='tag'>conjunction</code> 為 null 時，點 OR 只列出用過的 key（附「返回」可退出）；加完一個值就回到未用過的 key。只有在用過的 key 還能再加值時才出現 OR",
             "6": "Backspace（和「返回」選項）一次退一步：運算子 → 標題 → 使用者選的 OR → 最後一個值。開啟 <code class='tag'>merge</code> 時只刪一個值，不是整組",
-            "7": "只有輸入框在 Tab 順序裡（根元素與 tag 的值不在），刪除鈕改為有名稱的 <code class='tag'>&lt;button&gt;</code>"
+            "7": "只有輸入框在 Tab 順序裡（根元素與 tag 的值不在），刪除鈕改為有名稱的 <code class='tag'>&lt;button&gt;</code>",
+            "8": "下拉選單最高 300px，超過就捲動；用上下鍵選到的 option 會自動捲進看得到的範圍。高度用 CSS 變數 <code class='tag'>--v-tags-multiselect__dropdown-max-height</code> 調整。選項改放在內層的 <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code>（也就是 listbox）"
           }
         },
         "new": {

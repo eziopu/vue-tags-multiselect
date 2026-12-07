@@ -55,15 +55,31 @@ const i18n = 'ui.page.customStyle.html-tree'
                 <li><span class="caret"></span>div.v-tags-multiselect__main--controls</li>
                 <li>
                   <ul>
-                    <li>div.v-tags-multiselect__main--dropdowns // .stash .(stashTag.classList)</li>
-                    <li>slot.dropdown-loading</li>
                     <li>
-                      <span class="caret"></span>div.v-dropdown // .display-all .disabled .divided
-                      .selecting .editing .no-title .hidden .data-dropdown(data-mode)
+                      <span class="caret"></span>div.v-tags-multiselect__main--dropdowns // .stash
+                      .(stashTag.classList)
                     </li>
-                    <ul>
-                      <li>div.v-option // .title .disabled .divided .hover .no-value .hidden .data-option(data-mode)</li>
-                    </ul>
+                    <li>
+                      <ul>
+                        <li>div.v-dropdowns__loading > slot.dropdown-loading</li>
+                        <li>
+                          <span class="caret"></span>div.v-tags-multiselect__main--dropdowns__list
+                          [role=listbox] (scrolls when taller than
+                          <code class="tag">--v-tags-multiselect__dropdown-max-height</code>)
+                        </li>
+                        <li>
+                          <ul>
+                            <li>
+                              <span class="caret"></span>div.v-dropdown // .display-all .disabled .divided
+                              .selecting .editing .no-title .hidden .data-dropdown(data-mode)
+                            </li>
+                            <ul>
+                              <li>div.v-option // .title .disabled .divided .hover .no-value .hidden .data-option(data-mode)</li>
+                            </ul>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
                     <li>input</li>
                     <li>div.v-tags-clear</li>
                   </ul>

@@ -48,6 +48,7 @@ export type UseSystemOptionDeps = Pick<
   Pick<LogApi, 'log'>
 
 export type UseElDropdownDeps = Pick<AppApi, 'isActive' | 'elApp' | 'elControls'> &
+  Pick<ElInputApi, 'elInputValue'> &
   Pick<TagApi, 'editTagId' | 'stashTag'> &
   Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown' | 'isAllDropdownIsHidden'> &
   Pick<SystemOptionApi, 'isUndoOptionVisible' | 'isORConjunctionOptionVisible'>

@@ -415,7 +415,8 @@
             "4": "Editing a custom value inside a tag writes it back (and updates v-model) on Enter or blur, not on every keystroke. A value that duplicates another tag is not applied: Enter keeps editing, blur restores the original value",
             "5": "With <code class='tag'>conjunction</code> null, clicking the OR option lists only the keys already used (with Undo to go back); after one value is added, the list returns to the unused keys. OR only appears when a used key can still take a value",
             "6": "Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With <code class='tag'>merge</code>, it deletes one value, not the whole group",
-            "7": "Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are <code class='tag'>&lt;button&gt;</code>s with an accessible name"
+            "7": "Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are <code class='tag'>&lt;button&gt;</code>s with an accessible name",
+            "8": "The dropdown stops growing at 300px and scrolls; the arrow keys scroll the chosen option into view. Change the height with the CSS variable <code class='tag'>--v-tags-multiselect__dropdown-max-height</code>. The options now sit in an inner <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code> element, which is the listbox"
           }
         },
         "new": {

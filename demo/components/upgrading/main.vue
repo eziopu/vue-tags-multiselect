@@ -37,7 +37,7 @@ const lists = {
   install: 6,
   why: 7,
   events: 4,
-  behavior: 7,
+  behavior: 8,
   new: 6
 }
 </script>

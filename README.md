@@ -203,6 +203,7 @@ Why:
 - With `conjunction` null, clicking the OR option lists only the keys already used (with Undo to go back), not every key; after one value is added, the list returns to the unused keys. OR only appears when a used key can still take a value.
 - Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With `merge`, it deletes one value, not the whole group.
 - Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are `<button>`s with an accessible name.
+- The dropdown stops growing at 300px and scrolls; the arrow keys scroll the chosen option into view. Change the height with the CSS variable `--v-tags-multiselect__dropdown-max-height`. The options now sit in an inner `.v-tags-multiselect__main--dropdowns__list` element, which is the listbox.
 
 ### New in 2.0
 

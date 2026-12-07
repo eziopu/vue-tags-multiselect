@@ -69,11 +69,6 @@
           <div
             class="v-tags-multiselect__main--dropdowns"
             v-show="isElDropdownVisible"
-            ref="elDropdown"
-            :id="listboxId"
-            role="listbox"
-            :aria-label="ariaLabels.listbox"
-            :aria-busy="loading || dropdownLoading"
             :style="elDropdownStyle"
             :class="[
               stashTag.classList,
@@ -84,6 +79,7 @@
               }
             ]"
           >
+            <!-- loading 遮罩在捲動層外面：選單捲動後仍蓋住看得到的範圍 -->
             <div
               v-show="loading == true || dropdownLoading == true"
               class="v-dropdowns__loading"
@@ -96,31 +92,41 @@
               </slot>
             </div>
 
-            <VTagDropdown system>
-              <VTagOption v-if="isUndoOptionVisible" class="undo">
-                <div @click="elOptionUndo()">
-                  <slot name="option-undo"> <i class="v-option__undo--arrow-left"></i>Undo </slot>
-                </div>
-              </VTagOption>
-              <!-- 運算子：v-tag-option 的 click 事件在滑鼠點擊與鍵盤 Enter（option.click()）都會觸發 -->
-              <VTagOption
-                v-for="operator in pendingOperators"
-                :key="`operator_${operator.value}`"
-                class="operator"
-                @click="selectOperator(operator)"
-              >
-                <div v-html="operator.label"></div>
-              </VTagOption>
-              <VTagOption v-if="isORConjunctionOptionVisible" class="conjunction">
-                <div @click="elOptionORConjunction()">
-                  <slot name="option-or">OR</slot>
-                </div>
-              </VTagOption>
-            </VTagDropdown>
+            <!-- 捲動層：高度上限是 --v-tags-multiselect__dropdown-max-height -->
+            <div
+              class="v-tags-multiselect__main--dropdowns__list"
+              ref="elDropdown"
+              :id="listboxId"
+              role="listbox"
+              :aria-label="ariaLabels.listbox"
+              :aria-busy="loading || dropdownLoading"
+            >
+              <VTagDropdown system>
+                <VTagOption v-if="isUndoOptionVisible" class="undo">
+                  <div @click="elOptionUndo()">
+                    <slot name="option-undo"> <i class="v-option__undo--arrow-left"></i>Undo </slot>
+                  </div>
+                </VTagOption>
+                <!-- 運算子：v-tag-option 的 click 事件在滑鼠點擊與鍵盤 Enter（option.click()）都會觸發 -->
+                <VTagOption
+                  v-for="operator in pendingOperators"
+                  :key="`operator_${operator.value}`"
+                  class="operator"
+                  @click="selectOperator(operator)"
+                >
+                  <div v-html="operator.label"></div>
+                </VTagOption>
+                <VTagOption v-if="isORConjunctionOptionVisible" class="conjunction">
+                  <div @click="elOptionORConjunction()">
+                    <slot name="option-or">OR</slot>
+                  </div>
+                </VTagOption>
+              </VTagDropdown>
 
-            <DataDropdowns :dropdowns="processedOptions" />
+              <DataDropdowns :dropdowns="processedOptions" />
 
-            <SlotHost :host="defaultSlotHost" />
+              <SlotHost :host="defaultSlotHost" />
+            </div>
           </div>
         </Transition>
 
@@ -247,7 +253,7 @@ const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction:
 
 const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, pendingOperators, selectOperator } = useSystemOption({ tags, tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, isORChosen, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
-const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props, emit, { isActive, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
+const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props, emit, { isActive, elInputValue, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
 
 useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 
@@ -404,6 +410,14 @@ defineExpose(exposed)
     &.transition {
       transition: all 0.3s ease-in-out;
       transform-origin: top;
+    }
+
+    // 選項多時在這一層捲動，不把整個選單拉長；overscroll-behavior 讓捲到底時不帶動頁面
+    .v-tags-multiselect__main--dropdowns__list {
+      max-height: var(--v-tags-multiselect__dropdown-max-height, 300px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
 
     .v-dropdowns__loading {

@@ -48,6 +48,8 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         return
       }
       keyboardActiveOption.value = (getDisplayOptionElms()[value] as HTMLElement | undefined) ?? null
+      // 選項多到選單在捲動時，把鍵盤選到的 option 捲進看得到的範圍（jsdom 沒有 scrollIntoView）
+      keyboardActiveOption.value?.scrollIntoView?.({ block: 'nearest' })
     }
   )
 
