@@ -9,11 +9,12 @@ import type { AppProps, ModelValue, PushTagInput } from '@/types'
  * 掛到 body 才有真實的 focus／document.activeElement，主元件的 blur 判斷依賴它們。
  * `state` 傳入 reactive 物件時，slot 可用 `state.xxx` 讀取，測試改它就能模擬選項之後才載入。
  * `errors` 傳入陣列時，Vue 攔到的錯誤（watcher、生命週期等）會放進去，用來確認沒有丟例外。
+ * `attachTo` 指定掛載的位置（預設 document.body），例如放進 `<dialog>` 測 Esc。
  */
 export function mountMultiselect(
   slot: string,
   props: Partial<AppProps> = {},
-  options: { model?: ModelValue; state?: Record<string, unknown>; errors?: unknown[] } = {}
+  options: { model?: ModelValue; state?: Record<string, unknown>; errors?: unknown[]; attachTo?: Element } = {}
 ) {
   const Harness = defineComponent({
     components: { vTagsMultiselect, vTagDropdown, vTagOption },
@@ -25,7 +26,7 @@ export function mountMultiselect(
 
   const errors = options.errors
   const wrapper = mount(Harness, {
-    attachTo: document.body,
+    attachTo: options.attachTo ?? document.body,
     global: errors ? { config: { errorHandler: (err) => void errors.push(err) } } : {},
   })
   return new MultiselectDriver(wrapper)

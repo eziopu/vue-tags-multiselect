@@ -56,6 +56,8 @@
     "lint": "eslint --fix",
     "deploy": "gh-pages -d docs",
     "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"
   },
   "peerDependencies": {
@@ -63,6 +65,8 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
     "@vue/language-core": "^3.3.14",
@@ -74,6 +78,7 @@
     "gh-pages": "^6.3.0",
     "intro.js": "^8.7.0",
     "jsdom": "^31.0.1",
+    "playwright": "^1.65.2",
     "prettier": "^3.10.1",
     "sass": "^1.108.2",
     "typescript": "^6.0.3",
