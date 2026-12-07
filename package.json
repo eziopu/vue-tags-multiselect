@@ -1,7 +1,7 @@
 {
   "name": "vue-tags-multiselect",
   "version": "1.2.0",
-  "description": "This is a complex multi-selector.",
+  "description": "A complex multi-selector for Vue 3: pick a key, then its values, and get structured tags.",
   "author": "eziopu <atkdet@gmail.com>",
   "homepage": "https://eziopu.github.io/vue-tags-multiselect/",
   "keywords": [
@@ -10,7 +10,16 @@
     "select",
     "tag",
     "vue",
-    "vue3"
+    "vue3",
+    "complex-select",
+    "multi-level-select",
+    "nested-select",
+    "key-value",
+    "tags-input",
+    "filter",
+    "filter-bar",
+    "faceted-search",
+    "search-bar"
   ],
   "files": [
     "dist"

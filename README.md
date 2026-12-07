@@ -1,6 +1,6 @@
 # Vue Tags Multiselect
 
-> A complex multi-selector.
+> A complex multi-selector for Vue 3: pick a key, then its values, and build structured tags with HTML content, inline editing and full keyboard control.
 
 <a href="https://github.com/eziopu/vue-tags-multiselect/blob/main/LICENSE">
   <img alt="" src="https://img.shields.io/github/license/eziopu/vue-tags-multiselect?style=flat-square">
@@ -15,21 +15,37 @@
   <img alt="" src="https://img.shields.io/npm/dt/vue-tags-multiselect.svg?style=flat-square">
 </a>
 
--  This package consists of a two-layer structure, similar to a dropdown wrapping another dropdown.
-- It copies the HTML content of the option as the display for the tag.
+A normal multiselect has one level: you pick values. Here each tag has a structure. The user picks a key (a dropdown's title, such as **Status**), optionally an operator (**is not**), then a value (**Open**), and `v-model` gets an ordered array of tags:
 
-    or you can also generate options using data
-- Finally, it will output an object containing keys and values.
+```js
+[
+  { key: 'status', operator: '=', value: 'open' },
+  { key: 'priority', operator: '!=', value: 'P1' },
+  { key: 'assignee', operator: '=', value: 'carol', custom: true },
+]
+```
+
+- **Options are HTML.** An option's content (icons, badges, formatted text) is copied into the tag as it is.
+- **Custom values.** A dropdown can let users type their own value, and the value can be edited inside the tag later.
+- **Operators.** A dropdown can add a step to choose an operator such as `!=` or `>`.
+- **Keyboard.** Arrow keys choose options and tags, Backspace goes back one step, Esc closes and clears.
+- **Slots or data.** Write the dropdowns as components, or pass them as data with the `options` prop. `pushTag()` adds a tag from your own UI.
+- **No UI framework.** The only runtime dependency is Vue.
 
 ![11111](https://github.com/user-attachments/assets/ce8e99e4-e548-4806-83a1-9449a5821bb0)
 
-or use external component.
-![2222](https://github.com/user-attachments/assets/36fd1805-49d0-40fb-9bc7-1afc3755f0eb)
+Tags can also be added from another component with `pushTag()`:
 
+![2222](https://github.com/user-attachments/assets/36fd1805-49d0-40fb-9bc7-1afc3755f0eb)
 
 ## Demo
 
 [https://eziopu.github.io/vue-tags-multiselect/](https://eziopu.github.io/vue-tags-multiselect/#/?framework=bootstrap)
+
+## Requirements
+
+- Vue 3.5.2 or later (a peer dependency).
+- Chrome and Edge 111+, Firefox 114+, Safari 16.4+. Right-to-left layouts need Chrome and Edge 120+.
 
 ## Install
 
@@ -37,66 +53,147 @@ or use external component.
 npm install vue-tags-multiselect
 ```
 
-### Setup
-
-- In main.js you can mount it as a global Vue component
+Register the components for the whole app:
 
 ```js
-// vue install
-import 'vue-tags-multiselect/style.css'
+// main.js
+import { createApp } from 'vue'
 import VueTagsMultiselect from 'vue-tags-multiselect'
+import 'vue-tags-multiselect/style.css'
+
 createApp(App).use(VueTagsMultiselect).mount('#app')
 ```
 
-`app.use()` registers `VTagsMultiselect`, `VTagDropdown` and `VTagOption`: templates can use `<VTagsMultiselect>` or `<v-tags-multiselect>`, and with TypeScript (Volar / vue-tsc) their props, events and slots are type-checked.
+`app.use()` registers `VTagsMultiselect`, `VTagDropdown` and `VTagOption`. Templates can use `<VTagsMultiselect>` or `<v-tags-multiselect>`, and with TypeScript (Volar / vue-tsc) their props, events and slots are type-checked.
 
-or
-
-- In a specific component (e.g.: Component.vue)
+Or import them in one component:
 
 ```js
-import 'vue-tags-multiselect/style.css'
 import { VTagsMultiselect, VTagDropdown, VTagOption } from 'vue-tags-multiselect'
+import 'vue-tags-multiselect/style.css'
 ```
 
 The 1.x camelCase names (`vTagsMultiselect`, `vTagDropdown`, `vTagOption`) still work and point to the same components.
 
-### Usage
+### Without a build step
+
+Load the ES module with an import map:
 
 ```html
-<v-tags-multiselect v-model="result">
-    <v-tag-dropdown value="country">
-    <v-tag-option title>
-      <i class="fa fa-flag"></i> Country
-    </v-tag-option>
-    <v-tag-option value="Māre"> Māre </v-tag-option>
-    <v-tag-option value="Eldia"> Eldia </v-tag-option>
-  </v-tag-dropdown>
-    ...
-</v-tags-multiselect>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-tags-multiselect@2/dist/style.css">
+<script type="importmap">
+  {
+    "imports": {
+      "vue": "https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-browser.prod.js",
+      "vue-tags-multiselect": "https://cdn.jsdelivr.net/npm/vue-tags-multiselect@2/dist/vue-tags-multiselect.js"
+    }
+  }
+</script>
+<script type="module">
+  import { createApp } from 'vue'
+  import VueTagsMultiselect from 'vue-tags-multiselect'
+
+  createApp({ data: () => ({ filters: [] }) }).use(VueTagsMultiselect).mount('#app')
+</script>
 ```
 
-or
+Or use the UMD build, which defines the global `VueTagsMultiselect`. Load it from unpkg: jsDelivr serves the `.umd.cjs` file with a type that browsers refuse to run.
+
+```html
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://unpkg.com/vue-tags-multiselect@2/dist/vue-tags-multiselect.umd.cjs"></script>
+<script>
+  Vue.createApp({ data: () => ({ filters: [] }) }).use(VueTagsMultiselect.default).mount('#app')
+</script>
+```
+
+In templates written in the HTML page, use the kebab-case names (`<v-tags-multiselect>`).
+
+## Usage
+
+An issue filter: **Status** shows HTML in its options, **Priority** has two operators, and **Assignee** accepts names that are not in the list.
+
+```html
+<script setup lang="ts">
+import { ref } from 'vue'
+import type { TagToken } from 'vue-tags-multiselect'
+
+const filters = ref<TagToken[]>([])
+</script>
+
+<template>
+  <v-tags-multiselect v-model="filters" placeholder="Filter issues">
+    <v-tag-dropdown value="status">
+      <v-tag-option title>Status</v-tag-option>
+      <v-tag-option value="open"><span class="dot dot--open"></span> Open</v-tag-option>
+      <v-tag-option value="closed"><span class="dot dot--closed"></span> Closed</v-tag-option>
+    </v-tag-dropdown>
+
+    <v-tag-dropdown value="priority" :operators="[{ value: '=', label: 'is' }, { value: '!=', label: 'is not' }]">
+      <v-tag-option title>Priority</v-tag-option>
+      <v-tag-option value="P1">P1</v-tag-option>
+      <v-tag-option value="P2">P2</v-tag-option>
+      <v-tag-option value="P3">P3</v-tag-option>
+    </v-tag-dropdown>
+
+    <v-tag-dropdown value="assignee" custom>
+      <v-tag-option title>Assignee</v-tag-option>
+      <v-tag-option value="alice">Alice</v-tag-option>
+      <v-tag-option value="bob">Bob</v-tag-option>
+    </v-tag-dropdown>
+  </v-tags-multiselect>
+</template>
+```
+
+Choosing Status → Open, Priority → is not → P1, then Assignee and typing `carol` + Enter gives the array at the top of this page. The default operator `=` is not shown on the tag; other operators appear between the key and the value.
+
+- A dropdown's `value` is the tag's `key`. The `title` option is the key's label; until it is chosen, the other options stay hidden.
+- An option's content is copied into the tag. Put `class="v-hidden-in-dropdown"` or `class="v-hidden-in-tag"` on part of it to show that part in only one place.
+- By default (`conjunction` null) a key that is used disappears from the list, and an **OR** option lets the user add another value to it. `conjunction="OR"` always lists every key; `conjunction="AND"` never lets a key be used twice. What two tags with the same key mean (and or or) is up to your app: it is not in the `v-model` output.
+- `merge` (on by default) shows the values of one key and operator in one tag, separated by commas.
+
+### The same filter as data
 
 ```js
-<v-tags-multiselect
-  v-model="result"
-  :options="{
-    country: [
-      {
-        title: true,
-        html: `<i class='fa fa-flag'></i> Country`
-      },
-      'Māre',
-      'Eldia'
-    ]
-  }"
->
-  ...
-</v-tags-multiselect>
+const options = [
+  {
+    value: 'status',
+    values: [
+      { title: true, html: 'Status' },
+      { value: 'open', html: '<span class="dot dot--open"></span> Open' },
+      { value: 'closed', html: '<span class="dot dot--closed"></span> Closed' },
+    ],
+  },
+  {
+    value: 'priority',
+    operators: [{ value: '=', label: 'is' }, { value: '!=', label: 'is not' }],
+    values: [{ title: true, html: 'Priority' }, 'P1', 'P2', 'P3'],
+  },
+  {
+    value: 'assignee',
+    custom: true,
+    values: [{ title: true, html: 'Assignee' }, { value: 'alice', html: 'Alice' }, { value: 'bob', html: 'Bob' }],
+  },
+]
 ```
 
-In `options`, only `html` is rendered as HTML. Plain strings and `value` are data (often from an API), so they are always shown as plain text. `html` is used as HTML as is: never put user input or unchecked API data in it.
+```html
+<v-tags-multiselect v-model="filters" :options="options" placeholder="Filter issues" />
+```
+
+`options` can also be an object of `{ key: values[] }` when the dropdowns need no settings: `{ status: [{ title: true, html: 'Status' }, 'open', 'closed'] }`.
+
+Only `html` is rendered as HTML. Plain strings and `value` are data (often from an API), so they are always shown as plain text. `html` is used as HTML as it is: never put user input or unchecked API data in it.
+
+### Setting v-model from outside
+
+`v-model` is two-way: set it and the tags change. A value is matched to an option of the dropdown whose `value` is the tag's `key`.
+
+- If no option matches and the dropdown is `custom`, the tag shows the value as plain text.
+- Otherwise the tag waits: when options are added later (for example after an API call), the value is applied then. `debug-log` prints a warning for it.
+- The component does not write unmatched values back to your `v-model`, like a native `<select v-model>`. Once the user changes the tags, `v-model` is set to the tags on screen.
+
+With `group-by-key`, `v-model` uses the 1.x format `{ key: values[] }`. That format cannot tell the order of the tags, and it loses the operators.
 
 ### Custom tag values (`tag-value` slot)
 
@@ -114,7 +211,208 @@ Tag values are always rendered as plain text. To show HTML, put it in the option
 </v-tags-multiselect>
 ```
 
-### Accessibility
+## API
+
+### `<v-tags-multiselect>` props
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `v-model` | `TagToken[]` | | The tags in order: `{ key, operator, value, custom? }`. `key` is null for a tag created from the input; `custom` is true for a value the user typed. With `group-by-key`: `{ [key]: string[] }` |
+| `group-by-key` | `boolean` | `false` | Use the 1.x `{ key: values[] }` format for `v-model` (loses the order and the operators) |
+| `options` | `OptionsInput` | `{}` | Dropdowns as data, instead of (or with) `<v-tag-dropdown>` slots. See [Data mode](#data-mode-options) |
+| `searchable` | `boolean` | `true` | Typing filters the options by their value and shown text, ignoring case only (no accent or width folding). After a title is chosen, it filters that dropdown's values |
+| `creatable` | `boolean` | `true` | Enter creates a tag without a key from the text in the input. When both `creatable` and `searchable` are false, the input does not take text |
+| `clearable` | `boolean` | `true` | Show the clear button, which removes every tag |
+| `merge` | `boolean` | `true` | Show the values of one key and operator in one tag |
+| `keyboard` | `boolean` | `true` | Keyboard control (see [Keyboard](#keyboard)) |
+| `conjunction` | `'OR' \| 'AND' \| null` | `null` | Whether a used key can be chosen again. `null`: it is hidden, and an OR option lists the used keys. `'OR'`: always. `'AND'`: never |
+| `delete-icon` | `'always' \| 'edit' \| 'none'` | `'always'` | When tags show a delete button: always, only while the tag is edited, or never (Backspace still deletes) |
+| `tag-position` | `'inline' \| 'top' \| 'bottom'` | `'inline'` | Tags on the same line as the input, above it, or below it |
+| `placeholder` | `string` | `''` | One placeholder shown whenever no key is being chosen, instead of the texts in `placeholders` |
+| `placeholders` | `object` | see below | Placeholder text for each state |
+| `aria-labels` | `object` | see below | Texts for screen readers |
+| `disabled` | `boolean` | `false` | Disable the component |
+| `loading` | `boolean` | `false` | Show the `loading` slot; the user cannot change the tags meanwhile |
+| `dropdown-loading` | `boolean` | `false` | Show the `dropdown-loading` slot over the dropdown; the user cannot change the tags meanwhile |
+| `transition` | `boolean` | `true` | Animate the dropdown (it never animates when the user prefers reduced motion) |
+| `debug-log` | `boolean` | `false` | Log what the component does, and warnings, to the console |
+
+`placeholders`:
+
+| Key | Default | Shown when |
+|---|---|---|
+| `initial` | `''` | There are no tags |
+| `loading` | `'Loading…'` | `loading` is true |
+| `selectDone` | `'All options selected'` | Every option is chosen (the user can still create tags) |
+| `finish` | `'Nothing more to add'` | Every option is chosen and `creatable` is false |
+| `tagValueRepeat` | `'Already added'` | Inside a tag being edited, when the new value duplicates another tag |
+
+`aria-labels`: see [Accessibility](#accessibility).
+
+### `<v-tag-dropdown>` props
+
+One dropdown is one key.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` | `string` | `''` | The tag's `key`. Keep it unique: with duplicates only the first dropdown is used (`debug-log` warns) |
+| `operators` | `(string \| { value, label? })[]` | `[]` | Operators to choose from. `label` can be HTML; `v-model` gets `value`. With one operator it is used without asking; without any, the operator is `=` |
+| `custom` | `boolean` | `false` | Users can type their own value, and edit it inside the tag |
+| `display-all` | `boolean` | `false` | Show the title and all the values at once (no need to choose the title first) |
+| `hidden` | `boolean` | `false` | Hide this dropdown |
+| `disabled` | `boolean` | `false` | Disable all its options |
+| `divided` | `boolean` | `false` | Draw a line above it |
+
+A `class` on `<v-tag-dropdown>` is also added to the tags created from it.
+
+### `<v-tag-option>` props
+
+The option's content is what the dropdown shows and what the tag copies.
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `title` | `boolean` | `false` | This option is the dropdown's title (the key's label). A dropdown without a title shows all its options |
+| `value` | `string` | `''` | The tag's `value` |
+| `display-value` | `boolean` | `false` | The tag shows `value` as plain text instead of the option's content |
+| `selected` | `boolean` | `false` | Choose this option when it mounts. Applied once; ignored when `v-model` has a value |
+| `disabled` | `boolean` | `false` | The option cannot be chosen |
+| `divided` | `boolean` | `false` | Draw a line above it |
+
+### Data mode (`options`)
+
+`options` is either an array of dropdown objects or an object of `{ key: values[] }`. Only the array form can set dropdown settings such as `operators`.
+
+```ts
+type OptionsInput = Record<string, (string | OptionInputObject)[]> | DropdownInputObject[]
+
+interface DropdownInputObject {
+  value?: string                 // the key
+  values: (string | OptionInputObject)[]
+  operators?: (string | { value: string; label?: string })[]
+  custom?: boolean
+  displayAll?: boolean
+  hidden?: boolean
+  disabled?: boolean
+  divided?: boolean
+  class?: string | string[]      // also added to the tags
+}
+
+interface OptionInputObject {
+  value?: string
+  html?: string                  // rendered as HTML; without it, value is shown as plain text
+  title?: boolean
+  displayValue?: boolean
+  selected?: boolean
+  disabled?: boolean
+  divided?: boolean
+  class?: string | string[]      // only on the option, not on the tag
+}
+```
+
+A string in `values` is an option whose value and plain-text content are that string.
+
+### Events
+
+| Event | Payload | When |
+|---|---|---|
+| `update:modelValue` | `TagToken[]` (or `{ [key]: string[] }`) | The tags change |
+| `remove-tag` | `TagToken` | The user removes a tag: the delete button, Backspace, or emptying a custom value. Not sent for the clear button (it sends `clear`), `clearTags()`, `initialize()` or changes made through `v-model`; watch `v-model` to see every change |
+| `clear` | | The user clicks the clear button |
+| `selecting-tag` | `{ key, operator, value, custom? }` or `{}` | The tag being chosen changes: a title or an operator is chosen, or a tag is being edited. `operator` is null until it is chosen, `value` is null until a value is chosen; `{}` when it ends |
+| `input-value` | `string` | The text in the input changes |
+| `visible-change` | `boolean` | The dropdown opens or closes |
+| `status` | `StatusValue[]` | The state changes. Values: `selecting` (the dropdown is open), `searching`, `editing`, `disabled`, `loading`, `select-done`, `finish` |
+| `focus` / `blur` | | The component gains or loses focus |
+
+### Slots
+
+| Slot | Props | Content |
+|---|---|---|
+| default | | `<v-tag-dropdown>` components |
+| `tag-value` | `{ tag: TagToken }` | A tag's value; when it renders nothing for a tag, the default content is shown |
+| `tag-separator` | | Between merged values (a comma by default) |
+| `loading` | | Shown while `loading` is true |
+| `dropdown-loading` | | Shown over the dropdown while `dropdown-loading` is true (falls back to `loading`) |
+| `option-undo` | | The Undo option, which goes back one step |
+| `option-or` | | The OR option (only with `conjunction` null) |
+
+### Methods
+
+Call them on a template ref:
+
+| Method | Description |
+|---|---|
+| `focus()` | Focus the input |
+| `blur()` | Remove focus and close the dropdown |
+| `clearInput()` | Clear the text in the input (tags stay) |
+| `clearTags()` | Remove every tag |
+| `initialize()` | Remove the tags, clear the input and render the options again (so `selected` applies again) |
+| `pushTag(tag)` | Add a tag from code: `{ key?, value, operator?, html?, titleHtml?, class?, custom?, displayValue? }`. Without `key` it uses the dropdown being chosen, or creates a tag without a key. A value that matches an option chooses that option, as a click would; otherwise the tag shows `html`, or `value` as plain text. Nothing is added when the tag already exists or the component is disabled or loading (`debug-log` says why) |
+
+```html
+<v-tags-multiselect ref="filter" v-model="filters">…</v-tags-multiselect>
+<button @click="$refs.filter.pushTag({ key: 'status', value: 'open' })">Open issues</button>
+```
+
+## Keyboard
+
+With `keyboard` on and the input focused:
+
+| Key | Action |
+|---|---|
+| ↑ ↓ | Move through the options (opens a closed dropdown) |
+| Enter | Choose the highlighted option. With text and nothing highlighted: create a tag (`creatable`), or use the text as the value of a `custom` dropdown |
+| ← → | Select a tag value to edit (when the input is empty) |
+| Backspace / Delete | When the input is empty, go back one step: operator → title → OR → the last value |
+| Esc | Close the dropdown. Pressed again, clear the input and the unfinished tag. While editing a tag, cancel the edit |
+
+Only the input is in the Tab order. Delete a tag with Backspace, or select it with ← → and press Backspace.
+
+## Styling
+
+Import `vue-tags-multiselect/style.css` once. Colors, spacing and the dropdown height are CSS variables. Each has a default, and none is declared on `:root`, so set only the ones you need, on the component or any ancestor:
+
+```css
+.dark .v-tags-multiselect {
+  --v-tags-multiselect__background: #28282b;
+  --v-tags-multiselect__color: #ddd;
+  --v-tags-multiselect__dropdown-background: #2d2d30;
+  --v-tags-multiselect__option-hover-background: #1e1e1e;
+  --v-tags-multiselect__tag-background: #1e1e1e;
+  --v-tags-multiselect__tag-title-background: black;
+  --v-tags-multiselect__tag-title-color: #999;
+}
+```
+
+| Variable (`--v-tags-multiselect__…`) | Default | What it changes |
+|---|---|---|
+| `tag-spacing` | `3px` | Space between tags and around them |
+| `border-color` | `#22242626` | Border of the input box and the dropdown |
+| `divider-color` | `border-color` | Lines drawn by `divided` |
+| `background` | `transparent` | Background of the input box |
+| `color` | `inherit` | Text of the input box |
+| `dropdown-background` | `white` | Background of the dropdown |
+| `dropdown-color` | `inherit` | Text of the dropdown |
+| `dropdown-max-height` | `300px` | Height at which the dropdown scrolls |
+| `dropdown-loading-background` | `#f2f2f2a1` | Overlay while `dropdown-loading` is true |
+| `option-hover-background` | `#f2f2f2` | Option under the mouse or chosen with the arrow keys |
+| `option-hover-color` | `inherit` | Text of that option |
+| `tag-background` | `#ebebeb` | Background of a tag's values |
+| `tag-color` | `inherit` | Text of a tag's values |
+| `tag-title-background` | `#d8d8d8` | Background of a tag's title |
+| `tag-title-color` | `CanvasText` | Text of a tag's title |
+| `tag-operator-background` | `#e4e4e4` | Background of a tag's operator |
+| `tag-operator-color` | `inherit` | Text of a tag's operator |
+| `icon-color` | `#a2a2a2` | The × of the delete and clear buttons |
+| `loading-color` | `#c8c8c8` | Moving part of the loading icon |
+| `loading-track-color` | `#ebebeb` | Ring behind it |
+| `error-color` | `red` | Border and glow when an edited value duplicates another tag |
+
+The layout follows `dir="rtl"`. When the user prefers reduced motion, the dropdown and tags do not move and the loading icon slows down.
+
+A tag is a copy of the option's HTML without Vue's scoped-style attributes, so the scoped styles of your component do not reach it. Style option content with global CSS, or with `:deep()` under an element of your component (`.filters :deep(.dot)`).
+
+## Accessibility
 
 The input is a WAI-ARIA combobox and the dropdown a listbox: the option chosen with the arrow keys is announced while focus stays in the input. Only the input is in the Tab order; delete a tag with Backspace, or select it with the left/right arrow keys and press Backspace. Esc closes the dropdown (the arrow keys, typing or a click open it again); pressed again it clears the input and the unfinished tag, and while editing a tag it cancels the edit. When there is nothing to close, Esc is left to the page, so a dialog around the component still closes.
 
@@ -136,7 +434,29 @@ Screen-reader texts can be changed with `aria-labels`:
 />
 ```
 
-### TypeScript Support
+| Key | Default | Used for |
+|---|---|---|
+| `input` | `'Search'` | Name of the input (the placeholder changes with the state, so it is not the name) |
+| `listbox` | `'Options'` | Name of the dropdown |
+| `removeTag` | `'Remove'` | Delete button, followed by the tag's text ("Remove Country Taiwan") |
+| `clear` | `'Clear'` | Clear button |
+| `tagAdded` | `'Added'` | Announced when a tag is added, followed by its text |
+| `tagRemoved` | `'Removed'` | Announced when a tag is removed |
+| `editTag` | `'Edit'` | Name of the input that edits a tag value, followed by the tag's title |
+
+## Server-side rendering
+
+The component renders with Vue's server renderer (Nuxt, Vite SSR) without errors, and its ids come from Vue's `useId()`, so they match when the page hydrates. The server HTML has no tags: a tag is a copy of an option's rendered HTML, so tags from `v-model` appear once the component mounts in the browser. If that is visible on your page, wrap the component in `<ClientOnly>` (Nuxt) and give it a placeholder of the same height.
+
+With several Vue apps on one page, give each a different `app.config.idPrefix`.
+
+## Limitations
+
+- A tag is a snapshot of the option's HTML. Components and event listeners inside the option are not carried into the tag; use the `tag-value` slot for interactive values.
+- Every option is rendered in the dropdown, because the tag copies its HTML, so there is no virtual scrolling. Two dropdowns of 1,000 options each stay responsive; for more, search on the server: listen to `input-value`, show `dropdown-loading`, and replace the options.
+- Search compares text literally, ignoring case only. To match full-width or accented input, put those characters in the option's value or content.
+
+## TypeScript Support
 
 ```ts
 import type {
