@@ -48,6 +48,8 @@ import VueTagsMultiselect from 'vue-tags-multiselect'
 createApp(App).use(VueTagsMultiselect).mount('#app')
 ```
 
+`app.use()` registers `VTagsMultiselect`, `VTagDropdown` and `VTagOption`: templates can use `<VTagsMultiselect>` or `<v-tags-multiselect>`, and with TypeScript (Volar / vue-tsc) their props, events and slots are type-checked.
+
 or
 
 - In a specific component (e.g.: Component.vue)
@@ -144,6 +146,7 @@ import type {
 
 - `vue` is now a peer dependency (Vue 3.5 or later); 1.x listed it under `dependencies`.
 - The components are also exported as `VTagsMultiselect`, `VTagDropdown` and `VTagOption`. The 1.x camelCase names still work.
+- `app.use()` registers the components under those PascalCase names, so `<VTagsMultiselect>` works in templates as well as `<v-tags-multiselect>` (1.x registered only the kebab-case names); they are also typed as global components.
 - Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
 - The stylesheet can be imported as `vue-tags-multiselect/style.css` (`vue-tags-multiselect/dist/style.css` still works).
 - The types resolve with every TypeScript `moduleResolution`: `bundler`, `node16`/`nodenext`, and from CommonJS.

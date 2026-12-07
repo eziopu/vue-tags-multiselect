@@ -34,7 +34,7 @@ const defaults = [
 
 // 各段的項目數（locale 以 "1"、"2"… 編號）
 const lists = {
-  install: 5,
+  install: 6,
   why: 7,
   events: 4,
   behavior: 7,

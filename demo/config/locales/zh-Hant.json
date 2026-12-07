@@ -350,7 +350,8 @@
             "2": "元件另外以 <code class='tag'>VTagsMultiselect</code>、<code class='tag'>VTagDropdown</code>、<code class='tag'>VTagOption</code> 匯出；1.x 的 camelCase 名稱照樣可用",
             "3": "內部型別（<code class='tag'>TagModel</code>、<code class='tag'>DropdownStatusMap</code>⋯）不再匯出，只匯出使用元件時需要的型別",
             "4": "樣式檔可以用 <code class='tag'>vue-tags-multiselect/style.css</code> 引入（<code class='tag'>vue-tags-multiselect/dist/style.css</code> 照樣可用）",
-            "5": "TypeScript 的每種 <code class='tag'>moduleResolution</code> 都讀得到型別：<code class='tag'>bundler</code>、<code class='tag'>node16</code>／<code class='tag'>nodenext</code>，以及從 CommonJS 載入"
+            "5": "TypeScript 的每種 <code class='tag'>moduleResolution</code> 都讀得到型別：<code class='tag'>bundler</code>、<code class='tag'>node16</code>／<code class='tag'>nodenext</code>，以及從 CommonJS 載入",
+            "6": "<code class='tag'>app.use()</code> 改用 PascalCase 名稱註冊，template 寫 <code class='tag'>&lt;VTagsMultiselect&gt;</code> 或 <code class='tag'>&lt;v-tags-multiselect&gt;</code> 都可以（1.x 只註冊 kebab-case）；全域元件也有型別"
           }
         },
         "renamed": {

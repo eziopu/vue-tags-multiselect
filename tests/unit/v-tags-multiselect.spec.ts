@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
-import { flushPromises } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from './helpers'
 import * as lib from '@/index'
 
@@ -18,6 +18,25 @@ describe('匯出', () => {
     expect(lib.VTagDropdown).toBe(lib.vTagDropdown)
     expect(lib.VTagOption).toBe(lib.vTagOption)
     expect(lib.default).toBe(lib.vTagsMultiselect)
+  })
+
+  it('app.use() 註冊後，template 用 PascalCase 或 kebab-case 都解析得到', async () => {
+    const warnings: string[] = []
+    const wrapper = mount(
+      {
+        template: `<div>
+          <VTagsMultiselect class="pascal"><VTagDropdown value="a"><VTagOption title>A</VTagOption></VTagDropdown></VTagsMultiselect>
+          <v-tags-multiselect class="kebab"><v-tag-dropdown value="b"><v-tag-option title>B</v-tag-option></v-tag-dropdown></v-tags-multiselect>
+        </div>`,
+      },
+      { global: { plugins: [lib.default], config: { warnHandler: (message) => void warnings.push(message) } } }
+    )
+    await flushPromises()
+
+    expect(wrapper.findAll('.v-tags-multiselect.pascal .v-option.title').map((o) => o.text())).toEqual(['A'])
+    expect(wrapper.findAll('.v-tags-multiselect.kebab .v-option.title').map((o) => o.text())).toEqual(['B'])
+    expect(warnings.filter((message) => message.includes('Failed to resolve component'))).toEqual([])
+    wrapper.unmount()
   })
 })
 

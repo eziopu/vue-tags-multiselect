@@ -36,11 +36,22 @@ export type {
   PushTagInput,
 } from './types'
 
+// 用 PascalCase 註冊：template 寫 <VTagsMultiselect> 或 <v-tags-multiselect> 都解析得到
+// （只用 kebab-case 註冊時，PascalCase 的寫法會 Failed to resolve component）
 const install: Plugin['install'] = (app: App) => {
-  app.component('v-tags-multiselect', vTagsMultiselect)
-  app.component('v-tag-dropdown', vTagDropdown)
-  app.component('v-tag-option', vTagOption)
+  app.component('VTagsMultiselect', vTagsMultiselect)
+  app.component('VTagDropdown', vTagDropdown)
+  app.component('VTagOption', vTagOption)
 }
 
 // 把 install 掛在主元件上，`app.use(VueTagsMultiselect)` 的型別也因此成立
 export default Object.assign(vTagsMultiselect, { install })
+
+// app.use() 註冊的全域元件：Volar／vue-tsc 在 template 裡才查得到 props、事件與 slots 的型別
+declare module 'vue' {
+  export interface GlobalComponents {
+    VTagsMultiselect: typeof vTagsMultiselect
+    VTagDropdown: typeof vTagDropdown
+    VTagOption: typeof vTagOption
+  }
+}

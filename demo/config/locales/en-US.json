@@ -350,7 +350,8 @@
             "2": "The components are also exported as <code class='tag'>VTagsMultiselect</code>, <code class='tag'>VTagDropdown</code> and <code class='tag'>VTagOption</code>; the 1.x camelCase names still work",
             "3": "Internal types (<code class='tag'>TagModel</code>, <code class='tag'>DropdownStatusMap</code>, …) are no longer exported; only the types for using the component are",
             "4": "The stylesheet can be imported as <code class='tag'>vue-tags-multiselect/style.css</code> (<code class='tag'>vue-tags-multiselect/dist/style.css</code> still works)",
-            "5": "The types resolve with every TypeScript <code class='tag'>moduleResolution</code>: <code class='tag'>bundler</code>, <code class='tag'>node16</code>/<code class='tag'>nodenext</code>, and from CommonJS"
+            "5": "The types resolve with every TypeScript <code class='tag'>moduleResolution</code>: <code class='tag'>bundler</code>, <code class='tag'>node16</code>/<code class='tag'>nodenext</code>, and from CommonJS",
+            "6": "<code class='tag'>app.use()</code> registers the components under those PascalCase names, so <code class='tag'>&lt;VTagsMultiselect&gt;</code> works in templates as well as <code class='tag'>&lt;v-tags-multiselect&gt;</code> (1.x registered only the kebab-case names); they are also typed as global components"
           }
         },
         "renamed": {
