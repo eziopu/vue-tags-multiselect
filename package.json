@@ -50,7 +50,7 @@
     "test:watch": "vitest"
   },
   "peerDependencies": {
-    "vue": "^3.5.0"
+    "vue": "^3.5.2"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.11",
