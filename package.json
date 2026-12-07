@@ -64,12 +64,12 @@
     "vue": "^3.5.2"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/eslint-config-prettier": "^10.2.0",
     "@vue/eslint-config-typescript": "^14.9.0",
-    "@vue/language-core": "^3.3.14",
+    "@vue/language-core": "^3.4.1",
     "@vue/test-utils": "^2.6.0",
     "@vue/tsconfig": "^0.9.1",
     "element-plus": "^2.14.9",
@@ -79,17 +79,17 @@
     "intro.js": "^8.7.0",
     "jsdom": "^31.0.1",
     "playwright": "^1.65.2",
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.2",
     "sass": "^1.108.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.0",
+    "vite": "^8.4.1",
     "vite-plugin-dts": "^5.1.2",
     "vitest": "^5.1.2",
-    "vue": "^3.5.46",
-    "vue-i18n": "^11.4.24",
-    "vue-router": "^5.6.0",
-    "vue-tsc": "^3.3.14"
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.4.26",
+    "vue-router": "^5.6.1",
+    "vue-tsc": "^3.4.1"
   },
   "bugs": {
     "url": "https://github.com/eziopu/vue-tags-multiselect/issues"
