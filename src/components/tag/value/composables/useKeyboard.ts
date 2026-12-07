@@ -64,12 +64,20 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   const pressedKeys = new Map<string, { isIme: boolean; isOptionChosen: boolean }>();
 
   const handleKeydown = (event: KeyboardEvent): void => {
+    const isIme = isImeKeydown(event);
     pressedKeys.set(event.key, {
       // keyup 看不出輸入法狀態（macOS 確認選字的 keyup 已不在組字中），所以記下對應的 keydown
-      isIme: isImeKeydown(event),
+      isIme,
       // 有 option 被鍵盤選到：這次 Enter 由主元件選取該 option（主元件的 keydown 之後會清掉選取），這裡不再確認
       isOptionChosen: appKeydown.verticalIndex != -1,
     });
+
+    // Esc 放棄這次編輯：要在 keydown 先退回原值。事件接著冒泡到主元件，由它結束編輯、把焦點移回主輸入框，
+    // 這個輸入框失焦時會把值寫回 tag（值沒變就不動 tag）
+    if (event.key == "Escape" && !isIme && appProps.keyboard != false && appIsLock.value == false) {
+      log(`get ${event.key}, revert the value`);
+      dep.revertInput();
+    }
   };
 
   const handleBlur = (): void => {

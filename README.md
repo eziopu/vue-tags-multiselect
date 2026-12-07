@@ -116,7 +116,7 @@ Tag values are always rendered as plain text. To show HTML, put it in the option
 
 ### Accessibility
 
-The input is a WAI-ARIA combobox and the dropdown a listbox: the option chosen with the arrow keys is announced while focus stays in the input. Only the input is in the Tab order; delete a tag with Backspace, or select it with the left/right arrow keys and press Backspace. Screen-reader texts can be changed with `aria-labels`:
+The input is a WAI-ARIA combobox and the dropdown a listbox: the option chosen with the arrow keys is announced while focus stays in the input. Only the input is in the Tab order; delete a tag with Backspace, or select it with the left/right arrow keys and press Backspace. Esc closes the dropdown (the arrow keys, typing or a click open it again); pressed again it clears the input and the unfinished tag, and while editing a tag it cancels the edit. When there is nothing to close, Esc is left to the page, so a dialog around the component still closes. Screen-reader texts can be changed with `aria-labels`:
 
 ```html
 <v-tags-multiselect :aria-labels="{ input: 'Filter', listbox: 'Options', removeTag: 'Remove', clear: 'Clear' }" />
@@ -213,3 +213,4 @@ Why:
 - The `aria-labels` prop, and WAI-ARIA combobox/listbox roles for screen readers.
 - After choosing a title, typing searches that dropdown's values.
 - Faster with large option lists.
+- Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc).

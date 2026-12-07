@@ -86,6 +86,13 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     updateTag({ value: inputValue.value, valueElm: null, displayValue: true }, props.tag.id);
   };
 
+  /** 放棄這次編輯：輸入框退回 tag 原本的值、收起重複提示（Esc、失焦時值重複） */
+  const revertInput = (): void => {
+    safeClear(timer);
+    isInputValueRepeat.value = false;
+    inputValue.value = props.tag.value ?? "";
+  };
+
   const valueRepeatFlashing = () => {
     isInputValueRepeat.value = true;
     safeClear(flashTimer);
@@ -126,9 +133,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
       deleteTag("elInputBlur", "value is empty");
     } else if (isDuplicateValue(inputValue.value)) {
       // 沒確認的編輯不生效：值退回 tag 原本的值，不刪掉原本的 tag
-      safeClear(timer);
-      isInputValueRepeat.value = false;
-      inputValue.value = props.tag.value ?? "";
+      revertInput();
     } else {
       commitInput();
     }
@@ -145,6 +150,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     valueRepeatFlashing,
     isDuplicateValue,
     commitInput,
+    revertInput,
     elInputFocus,
     elInputBlur,
     blur,

@@ -74,7 +74,7 @@ export type UseKeyboardDeps = Pick<
     | 'editTagId'
   > &
   Pick<ElInputApi, 'elInputValue'> &
-  Pick<ElDropdownApi, 'elDropdown'> &
+  Pick<ElDropdownApi, 'elDropdown' | 'isElDropdownVisible' | 'dismissDropdown' | 'reopenDropdown'> &
   Pick<PreprocessedApi, 'appIsLock' | 'isPassTagInputBlur'> &
   Pick<
     SystemOptionApi,

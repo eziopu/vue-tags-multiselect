@@ -28,7 +28,7 @@
       "clearable": "Whether to show the clear button",
       "merge": "Merge tags with the same key (and operator) into one tag",
       "keyboard": "Whether to enable keyboard operation",
-      "keyboard__detail": "Once the component has focus, use the keys below; the left and right arrow keys select a tag to edit",
+      "keyboard__detail": "Once the component has focus, use the keys below; the left and right arrow keys select a tag to edit. Esc closes the dropdown (the arrow keys, typing or a click open it again); pressed again it clears the input and the unfinished tag, and while editing a tag it cancels the edit",
       "transition": "Whether to enable CSS transitions",
       "tagPosition": "Where the tags are placed: inline, left of the input (default), above or below it",
       "tagPosition__notice": "Placing the tags above or below does not change <code class='tag'>keyboard</code> operation",
@@ -427,7 +427,8 @@
             "3": "The <code class='tag'>tag-value</code> slot lets you render tag values yourself",
             "4": "The <code class='tag'>aria-labels</code> prop, and WAI-ARIA combobox / listbox roles for screen readers",
             "5": "After choosing a title, typing searches that dropdown's values",
-            "6": "Faster with large option lists"
+            "6": "Faster with large option lists",
+            "7": "Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc)"
           }
         }
       }

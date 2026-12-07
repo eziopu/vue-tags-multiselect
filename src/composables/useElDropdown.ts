@@ -32,7 +32,34 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
   })
 
 
+  // 使用者按 Esc 關掉選單（WAI-ARIA combobox）：打字、上下鍵、點元件、開始編輯 tag 或失焦後才再打開
+  const isDismissed = ref(false)
+
+  const dismissDropdown = (): void => {
+    isDismissed.value = true
+  }
+
+  const reopenDropdown = (): void => {
+    isDismissed.value = false
+  }
+
+  watch(appIsActive, (value) => {
+    if (value == false) {
+      reopenDropdown()
+    }
+  })
+
+  watch(editTagId, (value) => {
+    if (value != -1) {
+      reopenDropdown()
+    }
+  })
+
   const isElDropdownVisible = computed(() => {
+    if (isDismissed.value == true) {
+      return false
+    }
+
     if (editTagId.value != -1) {
       if (stashTag.key == null) {
         return false
@@ -126,5 +153,7 @@ export default function useElDropdown(props: Readonly<AppProps>, emit: AppEmit, 
     elDropdownStyle,
 
     isElDropdownVisible,
+    dismissDropdown,
+    reopenDropdown,
   }
 }

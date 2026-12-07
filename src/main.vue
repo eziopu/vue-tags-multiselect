@@ -5,7 +5,7 @@
     ref="elApp"
     @focus="elAppFocus"
     @keydown="handleKeydown"
-    @click="isEnable = true"
+    @click="isEnable = true; reopenDropdown()"
     :key="elAppKeyForRerender"
     :class="{
       active: isActive,
@@ -155,6 +155,7 @@
             :aria-disabled="disabled || undefined"
             @focus="elInputFocus"
             @blur="elInputBlur"
+            @input="reopenDropdown"
             :maxlength="elInputMaxlength"
             :placeholder="elInputPlaceholder"
           />
@@ -253,11 +254,11 @@ const { elApp, elControls, elTags, isActive, isEnable, focusReInit, conjunction:
 
 const { isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, pendingOperators, selectOperator } = useSystemOption({ tags, tagsGroupByTitle, stashTag, focusReInit, elInputValue, conjunction: appConjunction, isORChosen, dropdownStatus, isEditMode, tagsGroupByKey, isAllDropdownIsDown, setStashTag, elAppFocus, log })
 
-const { elDropdown, elDropdownStyle, isElDropdownVisible } = useElDropdown(props, emit, { isActive, elInputValue, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
+const { elDropdown, elDropdownStyle, isElDropdownVisible, dismissDropdown, reopenDropdown } = useElDropdown(props, emit, { isActive, elInputValue, editTagId, stashTag, dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, isUndoOptionVisible, isORConjunctionOptionVisible, elApp, elControls })
 
 useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFinish, isAllDropdownIsDown, log })
 
-const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, conjunction: appConjunction, isORChosen, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag })
+const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, conjunction: appConjunction, isORChosen, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, isElDropdownVisible, dismissDropdown, reopenDropdown })
 
 const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardActiveOption })
 

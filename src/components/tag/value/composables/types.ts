@@ -23,4 +23,5 @@ export interface UseKeyboardDeps {
   valueRepeatFlashing: () => void
   isDuplicateValue: (value: string) => boolean
   commitInput: () => void
+  revertInput: () => void
 }

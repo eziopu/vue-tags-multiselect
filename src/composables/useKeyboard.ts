@@ -240,10 +240,17 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         break
       }
 
+      case 'Escape':
+        log(`get ${event.key}`)
+        handleEscape(event)
+        break
+
       case 'ArrowUp':
       case 'ArrowDown': {
         log(`get ${event.key}`)
         event.preventDefault()
+        // 按 Esc 關掉的選單，用上下鍵再打開
+        dep.reopenDropdown()
         await nextTick()
 
         const numElements = getDisplayOptionElms().length
@@ -297,6 +304,44 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       }
     }
   }
+  /**
+   * Esc（WAI-ARIA combobox），一次做一件事：
+   * 編輯 tag 中 → 取消編輯（tag 維持原樣；custom 值的輸入框已在自己的 keydown 退回原值），回到主輸入框、選單保持關閉；
+   * 選單開著 → 關閉選單，輸入的字與進行中的 tag 保留；
+   * 選單已關 → 清掉輸入的字與進行中的 tag（標題、運算子、選的 OR），已完成的 tag 不動。
+   * 沒有可做的事就不攔截，讓外層（例如對話框）照常處理 Esc；有處理時停止冒泡，外層不會同時關閉
+   */
+  const handleEscape = (event: KeyboardEvent): void => {
+    const consume = (): void => {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+
+    if (editTagId.value != -1) {
+      log(`cancel editing the tag`)
+      consume()
+      dep.dismissDropdown()
+      init()
+      focusReInit.value = true
+      focusApp()
+      return
+    }
+
+    if (dep.isElDropdownVisible.value == true) {
+      log(`close the dropdown`)
+      consume()
+      dep.dismissDropdown()
+      keydown.verticalIndex = -1
+      return
+    }
+
+    if (elInputValue.value != '' || stashTag.key != null || dep.isORChosen.value == true) {
+      log(`clear the input and the unfinished tag`)
+      consume()
+      init()
+    }
+  }
+
   /** Backspace／Delete（輸入框沒有字時）：依序退回暫存 tag、刪除編輯中的 tag、取消 OR、刪除最後一個 tag */
   // 一次退一步，順序與選取相反：運算子 → 標題 → 使用者選的 OR → 最後一個值
   const handleBackspace = (): void => {
