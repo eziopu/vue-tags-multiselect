@@ -11,6 +11,7 @@ import type useElDropdown from './useElDropdown'
 import type useExposeSetTag from './useExposeSetTag'
 import type useOptionRegistry from './useOptionRegistry'
 import type useKeyboard from './useKeyboard'
+import type useAria from './useAria'
 
 type LogApi = ReturnType<typeof useLog>
 type PreprocessedApi = ReturnType<typeof usePreprocessedData>
@@ -22,6 +23,7 @@ type ElDropdownApi = ReturnType<typeof useElDropdown>
 type ExposeSetTagApi = ReturnType<typeof useExposeSetTag>
 type OptionRegistryApi = ReturnType<typeof useOptionRegistry>
 type KeyboardApi = ReturnType<typeof useKeyboard>
+type AriaApi = ReturnType<typeof useAria>
 
 export type UseProcessOptionsDeps = Pick<LogApi, 'log'>
 
@@ -104,6 +106,8 @@ export type UseExposeSetTagDeps = Pick<PreprocessedApi, 'appIsLock' | 'dropdownS
 export type UseSyncTagHtmlDeps = Pick<TagApi, 'tags' | 'stashTag'> & Pick<PreprocessedApi, 'dropdownStatus'>
 
 export type UseAriaDeps = Pick<KeyboardApi, 'keyboardActiveOption'>
+
+export type UseAnnouncerDeps = Pick<TagApi, 'tags'> & Pick<AppApi, 'isActive'> & Pick<AriaApi, 'ariaLabels'>
 
 export type UseExposeDeps = Pick<AppApi, 'init' | 'isActive' | 'elAppFocus' | 'isActiveElementContainApp'> &
   Pick<ElInputApi, 'elInputValue'> &

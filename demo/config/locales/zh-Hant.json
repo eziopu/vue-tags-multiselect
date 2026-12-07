@@ -61,15 +61,18 @@
         "finish": "選項都選完、不能再新增 tag 時顯示",
         "finish__notice": "僅在參數 <code class='tag'>creatable</code> 為 false 時使用",
         "tagValueRepeat": "編輯 tag 的值與其他 tag 重複時顯示",
-        "tagValueRepeat__notice": "會在編輯中的 tag 閃爍兩次後消失"
+        "tagValueRepeat__notice": "會在編輯中的 tag 閃爍兩次後消失；螢幕閱讀器會念出這段文字"
       },
       "ariaLabels": "螢幕閱讀器用的文字（畫面上不顯示）",
-      "ariaLabels__detail": "輸入框是 combobox、下拉選單是 listbox：用上下鍵選到的選項會被唸出，焦點一直留在輸入框。Tab 只會停在輸入框；刪除 tag 用 Backspace，或用左右鍵選到 tag 後按 Backspace",
+      "ariaLabels__detail": "輸入框是 combobox、下拉選單是 listbox：用上下鍵選到的選項會被唸出，焦點一直留在輸入框。Tab 只會停在輸入框；刪除 tag 用 Backspace，或用左右鍵選到 tag 後按 Backspace。使用者操作時，新增、刪除 tag 與值重複會念出來（從外部設 v-model 不念）",
       "ariaLabels__keys": {
         "input": "輸入框的名稱（placeholder 會隨狀態改變、也可能是空的，不拿來當名稱）",
         "listbox": "下拉選單的名稱",
         "removeTag": "tag 的刪除鈕；後面會接上 tag 的文字，例如「Remove Country Taiwan」",
-        "clear": "清除鈕"
+        "clear": "清除鈕",
+        "tagAdded": "新增 tag 時念出的開頭，後面接上 tag 的文字，例如「Added Country Taiwan」",
+        "tagRemoved": "刪除 tag 時念出的開頭，例如「Removed Country Taiwan」",
+        "editTag": "就地編輯 tag 值的輸入框名稱，後面接上 tag 的標題，例如「Edit Age」"
       }
     },
     "slots": {
@@ -455,7 +458,7 @@
             "1": "運算子：在 <code class='tag'>&lt;v-tag-dropdown&gt;</code>（或 <code class='tag'>options</code> 的 dropdown 物件）設定 <code class='tag'>operators</code>，會在 key 與值之間多一個選運算子（例如 &gt;、&lt;）的步驟",
             "2": "<code class='tag'>v-model</code> 雙向綁定：從外部設值會更新 tag，之後才載入的選項也會補上",
             "3": "<code class='tag'>tag-value</code> slot：自訂 tag 值的顯示",
-            "4": "<code class='tag'>aria-labels</code> prop，以及給螢幕閱讀器的 WAI-ARIA combobox／listbox 角色",
+            "4": "<code class='tag'>aria-labels</code> prop、WAI-ARIA combobox／listbox 角色，以及新增／刪除 tag 時給螢幕閱讀器的公告",
             "5": "選完標題後，輸入文字可搜尋該 dropdown 的值",
             "6": "選項很多時速度更快",
             "7": "Esc 關閉選單，再按一次清掉輸入的字與還沒完成的 tag；編輯 tag 時按 Esc 取消編輯（1.x 不處理 Esc）",

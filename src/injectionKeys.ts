@@ -71,6 +71,8 @@ export const appPlaceholdersKey: InjectionKey<Readonly<Ref<PlaceholdersModel>>> 
 
 // === useAria ===
 export const appAriaLabelsKey: InjectionKey<Readonly<Ref<AriaLabelsModel>>> = Symbol('appAriaLabels')
+/** 透過元件的 live region 念一段文字給螢幕閱讀器（useAnnouncer） */
+export const appAnnounceKey: InjectionKey<(message: string) => void> = Symbol('appAnnounce')
 
 // === useSystemOption ===
 export const appIsUndoOptionVisibleKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsUndoOptionVisible')

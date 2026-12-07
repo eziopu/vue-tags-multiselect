@@ -10,7 +10,10 @@ const defaults = {
   input: 'Search',
   listbox: 'Options',
   removeTag: 'Remove',
-  clear: 'Clear'
+  clear: 'Clear',
+  tagAdded: 'Added',
+  tagRemoved: 'Removed',
+  editTag: 'Edit'
 }
 </script>
 

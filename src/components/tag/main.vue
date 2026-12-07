@@ -19,7 +19,7 @@
     <!-- operatorElm 是 dropdown 設定的 label（開發者寫的 HTML）；沒有時是 pushTag() 指定的運算子，用純文字 -->
     <div v-if="isOperatorVisible && tag.operatorElm != null" class="v-tag__operator" v-html="tag.operatorElm" />
     <div v-else-if="isOperatorVisible" class="v-tag__operator">{{ tag.operator }}</div>
-    <ValueRender v-if="tag.valueElm || tag.value" :tag="toTagValueProp(tag)">
+    <ValueRender v-if="tag.valueElm || tag.value" :tag="toTagValueProp(tag)" :input-label="editLabel">
       <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
     </ValueRender>
 
@@ -28,7 +28,7 @@
         v-for="(value, childIndex) in tag.values"
         :key="value.id"
       >
-        <ValueRender :tag="value">
+        <ValueRender :tag="value" :input-label="editLabel">
           <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
         </ValueRender>
         <div
@@ -54,6 +54,7 @@ import PartialClose from '../partial/close.vue'
 import { computed, inject } from 'vue'
 import { DEFAULT_OPERATOR } from '../../models'
 import htmlToText from '../../utils/htmlToText'
+import tagToText from '../../utils/tagToText'
 import type { TagComponentProp, TagValueComponentProp } from '../../types'
 import {
   appPropsKey,
@@ -119,15 +120,13 @@ const isDeleteVisible = computed(() => {
 
 // 刪除鈕的名稱接上 tag 的文字（標題、運算子、值），螢幕閱讀器才知道刪的是哪一個
 const removeLabel = computed(() => {
-  const { tag } = props
-  const valueText = (value: { value?: string | null; valueElm?: string | null; displayValue?: boolean }) =>
-    !value.displayValue && value.valueElm ? htmlToText(value.valueElm) : value.value ?? ''
-  const parts = [
-    tag.titleElm ? htmlToText(tag.titleElm) : '',
-    isOperatorVisible.value ? (tag.operatorElm ? htmlToText(tag.operatorElm) : tag.operator ?? '') : '',
-    ...(tag.values ? tag.values.map(valueText) : [valueText(tag)]),
-  ]
-  return [appAriaLabels.value.removeTag, ...parts].filter((part) => part !== '').join(' ')
+  return [appAriaLabels.value.removeTag, tagToText(props.tag)].filter((part) => part !== '').join(' ')
+})
+
+// 就地編輯值的輸入框名稱，例如「Edit Age」
+const editLabel = computed(() => {
+  const title = props.tag.titleElm ? htmlToText(props.tag.titleElm) : ''
+  return [appAriaLabels.value.editTag, title].filter((part) => part !== '').join(' ')
 })
 
 // ============== METHODS ==============

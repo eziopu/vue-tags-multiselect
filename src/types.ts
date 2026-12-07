@@ -65,6 +65,12 @@ export interface AriaLabelsModel {
   removeTag: string
   /** 清除鈕 */
   clear: string
+  /** 新增 tag 時公告的開頭，後面接上 tag 的文字，例如「Added Country Taiwan」 */
+  tagAdded: string
+  /** 刪除 tag 時公告的開頭，例如「Removed Country Taiwan」 */
+  tagRemoved: string
+  /** 就地編輯 tag 的值時，輸入框的名稱；後面接上 tag 的標題，例如「Edit Age」 */
+  editTag: string
 }
 
 export interface KeydownModel {

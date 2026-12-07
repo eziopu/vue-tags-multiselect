@@ -61,15 +61,18 @@
         "finish": "Shown when every option is selected and no more tags can be added",
         "finish__notice": "Only used when the <code class='tag'>creatable</code> attribute is false",
         "tagValueRepeat": "Shown when an edited tag value duplicates another tag",
-        "tagValueRepeat__notice": "It flashes twice in the tag being edited, then disappears"
+        "tagValueRepeat__notice": "It flashes twice in the tag being edited, then disappears; screen readers announce it"
       },
       "ariaLabels": "Text for screen readers (not shown on screen)",
-      "ariaLabels__detail": "The input is a combobox and the dropdown a listbox: the option chosen with the arrow keys is announced while focus stays in the input. Only the input is in the Tab order; delete a tag with Backspace, or select it with the left/right arrow keys and press Backspace",
+      "ariaLabels__detail": "The input is a combobox and the dropdown a listbox: the option chosen with the arrow keys is announced while focus stays in the input. Only the input is in the Tab order; delete a tag with Backspace, or select it with the left/right arrow keys and press Backspace. Added and removed tags, and a value that is already added, are announced while the user is using the component (setting v-model from outside is not announced)",
       "ariaLabels__keys": {
         "input": "Name of the input (the placeholder changes with the state and can be empty, so it is not used as the name)",
         "listbox": "Name of the dropdown",
         "removeTag": "Delete button of a tag; the tag's text is appended, e.g. \"Remove Country Taiwan\"",
-        "clear": "Clear button"
+        "clear": "Clear button",
+        "tagAdded": "Announced when a tag is added, followed by the tag's text, e.g. \"Added Country Taiwan\"",
+        "tagRemoved": "Announced when a tag is removed, e.g. \"Removed Country Taiwan\"",
+        "editTag": "Name of the input that edits a tag value, followed by the tag's title, e.g. \"Edit Age\""
       }
     },
     "slots": {
@@ -455,7 +458,7 @@
             "1": "Operators: <code class='tag'>operators</code> on <code class='tag'>&lt;v-tag-dropdown&gt;</code> (or on a dropdown object in <code class='tag'>options</code>) adds a step to choose an operator such as &gt; or &lt; between the key and the value",
             "2": "<code class='tag'>v-model</code> is two-way: setting it from outside updates the tags, and values whose options load later are applied when they arrive",
             "3": "The <code class='tag'>tag-value</code> slot lets you render tag values yourself",
-            "4": "The <code class='tag'>aria-labels</code> prop, and WAI-ARIA combobox / listbox roles for screen readers",
+            "4": "The <code class='tag'>aria-labels</code> prop, WAI-ARIA combobox / listbox roles, and screen-reader announcements of added and removed tags",
             "5": "After choosing a title, typing searches that dropdown's values",
             "6": "Faster with large option lists",
             "7": "Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc)",

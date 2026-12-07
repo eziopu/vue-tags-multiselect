@@ -23,6 +23,9 @@ export function getAriaLabelsModel(item: Partial<AriaLabelsModel> = {}): AriaLab
     listbox: item.listbox ?? 'Options',
     removeTag: item.removeTag ?? 'Remove',
     clear: item.clear ?? 'Clear',
+    tagAdded: item.tagAdded ?? 'Added',
+    tagRemoved: item.tagRemoved ?? 'Removed',
+    editTag: item.editTag ?? 'Edit',
   }
 }
 

@@ -10,6 +10,8 @@ import {
   appIsActiveToFalseKey,
   isActiveElementContainAppKey,
   appConsumePassTagInputBlurKey,
+  appAnnounceKey,
+  appPlaceholdersKey,
 } from "../../../../injectionKeys";
 import type { TagValueProps, UseInputDeps } from "./types";
 
@@ -93,7 +95,12 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     inputValue.value = props.tag.value ?? "";
   };
 
+  // 提示只閃一下、而且是出現（不是內容改變），本身當 live region 念不出來；改由元件唯一的 live region 念
+  const appAnnounce = inject(appAnnounceKey)!;
+  const appPlaceholders = inject(appPlaceholdersKey)!;
+
   const valueRepeatFlashing = () => {
+    appAnnounce(appPlaceholders.value.tagValueRepeat);
     isInputValueRepeat.value = true;
     safeClear(flashTimer);
     flashTimer = safeTimeout(() => {

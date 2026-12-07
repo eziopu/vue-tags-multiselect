@@ -9,7 +9,7 @@
     tabindex="-1"
     @click="handleClick"
   >
-    <div v-if="editByInput && isInputValueRepeat" class="v-tag__value--warning">
+    <div v-if="editByInput && isInputValueRepeat" :id="warningId" class="v-tag__value--warning">
       {{ appPlaceholders.tagValueRepeat }}
     </div>
 
@@ -38,6 +38,9 @@
       v-show="editByInput"
       v-model="inputValue"
       ref="elInput"
+      :aria-label="inputLabel || undefined"
+      :aria-invalid="isInputValueRepeat ? 'true' : 'false'"
+      :aria-describedby="editByInput && isInputValueRepeat ? warningId : undefined"
       :style="{ width: inputWidth }"
       @keydown="handleKeydown"
       @keyup="handleKeyup"
@@ -55,6 +58,7 @@ import useDelete from './composables/useDelete'
 import useInput from './composables/useInput'
 import useValue from './composables/useValue'
 import useKeyboard from './composables/useKeyboard'
+import useUniqueId from '../../../composables/useUniqueId'
 
 defineOptions({ name: 'VTagValue' })
 
@@ -63,7 +67,15 @@ const props = defineProps({
     type: Object as PropType<TagValueComponentProp>,
     default: () => ({}),
   },
+  /** 就地編輯輸入框的名稱（螢幕閱讀器），由 tag 組好傳進來，例如「Edit Age」 */
+  inputLabel: {
+    type: String,
+    default: '',
+  },
 })
+
+// 重複提示的 id：提示顯示時由輸入框的 aria-describedby 指過來
+const warningId = useUniqueId('v-tag-value-warning')
 
 const { deleteTag } = useDelete(props)
 const { elInput, inputValue, inputWidth, isInputValueRepeat, nextWillDelete, valueRepeatFlashing, isDuplicateValue, commitInput, revertInput, elInputFocus, elInputBlur, blur } = useInput(props, { deleteTag })

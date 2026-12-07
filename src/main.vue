@@ -164,6 +164,9 @@
         </div>
       </div>
     </div>
+
+    <!-- 螢幕閱讀器公告（tag 新增／刪除、值重複）；畫面上看不到。元件只有這一個 live region -->
+    <div class="v-tags-multiselect__live" role="status" aria-live="polite" aria-atomic="true">{{ announcement }}</div>
   </div>
 </template>
 
@@ -197,6 +200,7 @@ import useExposeSetTag from './composables/useExposeSetTag'
 import useExpose from './composables/useExpose'
 import useClearable from './composables/useClearable'
 import useAria from './composables/useAria'
+import useAnnouncer from './composables/useAnnouncer'
 import useSyncTagHtml from './composables/useSyncTagHtml'
 
 defineOptions({ name: 'VTagsMultiselect' })
@@ -261,6 +265,8 @@ useStatus(props, emit, { elInputValue, isEditMode, isElDropdownVisible, appIsFin
 const { handleKeydown, keyboardActiveOption } = useKeyboard(props, { focusApp, tags, conjunction: appConjunction, isORChosen, keydown, elInputValue, isEditMode, stashTag, setTagToTags, elDropdown, elTags, appIsLock, setStashTag, deleteTags, log, init, isPassTagInputBlur, isActiveElementContainApp, focusReInit, editTagId, isUndoOptionVisible, isORConjunctionOptionVisible, elOptionUndo, elOptionORConjunction, undoStashTag, isElDropdownVisible, dismissDropdown, reopenDropdown })
 
 const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardActiveOption })
+
+const { announcement } = useAnnouncer({ tags, isActive, ariaLabels })
 
 const { isClearableVisible, clear } = useClearable(props, emit, { tags, tagsGroupByTitle, elInputValue, isEditMode, init, log })
 
@@ -483,6 +489,19 @@ defineExpose(exposed)
   .slide-enter-from,
   .slide-leave-to {
     transform: scaleY(0);
+  }
+
+  // 只給螢幕閱讀器：畫面上看不到、但留在無障礙樹裡
+  .v-tags-multiselect__live {
+    position: absolute;
+    clip-path: inset(50%);
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
   }
 
   /* 隱藏 Chromium／Safari 內建的搜尋清除鈕（元件有自己的清除鈕） */
