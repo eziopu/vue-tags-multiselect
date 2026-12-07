@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # publish.yml runs the same checks before publishing
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # tests/browser/ runs in Chromium
+      - run: npx playwright install --with-deps chromium --only-shell
+
+      - run: npm run type-check
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+      - name: Check the published types (attw)
+        run: npx --yes @arethetypeswrong/cli@0.18.5 --pack . --exclude-entrypoints ./style.css ./dist/style.css
+
+      - name: Build the demo
+        run: npm run build:doc

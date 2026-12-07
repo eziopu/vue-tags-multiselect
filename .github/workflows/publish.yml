@@ -1,0 +1,47 @@
+name: Publish to npm
+
+# Publishing a GitHub Release (tag vX.Y.Z) stages that version on npm through trusted
+# publishing (OIDC, no token). It goes live only after a maintainer approves it with 2FA
+# on npmjs.com (Staged Packages) or with `npm stage approve`.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          # no cache in the release job
+          package-manager-cache: false
+
+      - name: The release tag must match package.json
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::Release tag $GITHUB_REF_NAME does not match package.json ($expected)"
+            exit 1
+          fi
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Stage on npm (approve on npmjs.com to publish)
+        run: npm stage publish
