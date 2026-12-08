@@ -181,6 +181,11 @@ export interface PushTagInput {
   custom?: boolean
   /** tag 顯示 value 的純文字，而不是 `html` */
   displayValue?: boolean
+  /**
+   * 強制模式：不看給使用者操作的限制（disabled、loading、dropdown-loading、`creatable`）照樣新增。
+   * 預設和使用者點選一樣受這些限制；重複的 tag、沒有值仍不新增
+   */
+  force?: boolean
 }
 
 // ====== Processed Options ======

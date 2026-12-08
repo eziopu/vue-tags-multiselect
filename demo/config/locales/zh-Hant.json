@@ -6,7 +6,8 @@
       "1": "先選類別再選值：每個 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 是一個 key，裡面的 option 是它的值（中間可以多一步選運算子）",
       "2": "選取後 tag 會原樣顯示 option 的內容，tag 可以顯示圖示、徽章、有格式的文字，甚至元件",
       "3": "*也可以用資料（<code class='tag'>options</code> prop）產生選項",
-      "4": "v-model 是依選取順序排列的 tag 陣列，每個 tag 為 <code class='tag'>{'{'} key, operator, value {'}'}</code>"
+      "4": "v-model 是依選取順序排列的 tag 陣列，每個 tag 為 <code class='tag'>{'{'} key, operator, value {'}'}</code>",
+      "5": "<code class='tag'>disabled</code>、<code class='tag'>loading</code>、<code class='tag'>creatable</code> 等限制只管使用者在畫面上的操作，不擋以程式做的改動（<code class='tag'>v-model</code>、props、方法），這些改動是否合理由使用端負責。<code class='tag'>pushTag()</code> 預設和使用者點選一樣受這些限制，給 <code class='tag'>force: true</code> 才略過"
     },
     "setup": {
       "global": "在 main.js 註冊成全域元件",
@@ -132,6 +133,7 @@
           "1": "有 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 的 value 與 key 相同時，用它完成 tag，不論是否在選取中 | 有相同的 key",
           "2": "沒有對應的 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 時，直接建立 tag | 沒有相同的 key"
         },
+        "not-added": "和使用者點選一樣，元件停用或載入中時、或要建立的 tag 沒有對應的 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 而 <code class='tag'>creatable</code> 為 false 時不新增；給 <code class='tag'>force: true</code> 就照樣新增。已經有的 tag 一律不再新增",
         "demo0": {
           "description": "在 <code class='tag'>&lt;v-tag-option&gt;</code> 裡放元件（選色器、日期選擇器等）時，要用這個方法送出它的值",
           "notice": "這個 <code class='tag'>&lt;v-tag-option&gt;</code> 的 value 請留空，點它時才不會被選取",
@@ -152,7 +154,8 @@
           "class": "加到 tag 上的 class（字串或陣列）",
           "custom": "完成後是否可以直接輸入改寫 tag 的值",
           "displayValue": "顯示原始的 value，而不是 HTML",
-          "operator": "標籤的運算子；沒給時使用該 dropdown 的第一個運算子"
+          "operator": "標籤的運算子；沒給時使用該 dropdown 的第一個運算子",
+          "force": "元件停用、載入中或 creatable 為 false 時也照樣新增（已經有的 tag 仍不新增）"
         }
       }
     },
@@ -514,7 +517,8 @@
             "6": "選項很多時速度更快",
             "7": "Esc 關閉選單，再按一次清掉輸入的字與還沒完成的 tag；編輯 tag 時按 Esc 取消編輯（1.x 不處理 Esc）",
             "8": "顏色改成 CSS 變數（<code class='tag'>--v-tags-multiselect__tag-background</code>、<code class='tag'>--v-tags-multiselect__dropdown-background</code>…），做主題不必再覆寫內部選擇器。<code class='tag'>--v-tags-multiselect__tag-spacing</code> 不再宣告在 :root，設定在元件或任何祖先元素上即可",
-            "9": "支援由右到左的版面（<code class='tag'>dir=\"rtl\"</code>）與減少動態的設定"
+            "9": "支援由右到左的版面（<code class='tag'>dir=\"rtl\"</code>）與減少動態的設定",
+            "10": "<code class='tag'>pushTag()</code> 可給 <code class='tag'>force: true</code>：元件停用、載入中或 <code class='tag'>creatable</code> 為 false 時也照樣新增 tag"
           }
         }
       }

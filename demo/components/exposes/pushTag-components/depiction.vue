@@ -40,6 +40,8 @@ const i18nHasKey = `${i18n}.has-key`;
         <li v-html="$t(`${i18nHasKey}.2`)"></li>
       </ul>
     </div>
+
+    <p class="depiction__not-added" v-html="$t(`${i18n}.not-added`)"></p>
   </div>
 </template>
 
@@ -55,5 +57,8 @@ const i18nHasKey = `${i18n}.has-key`;
 }
 .depiction__no-key {
   margin-top: 1rem;
+}
+.depiction__not-added {
+  margin-top: 0.6rem;
 }
 </style>

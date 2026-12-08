@@ -16,7 +16,7 @@ import ShowHtmlCode from '@tools/show-html-code/main.vue'
       <p>{{ $t(`package.main`) }}</p>
 
       <ul>
-        <li v-for="index in [1, 2, 3, 4]" :key="index">
+        <li v-for="index in [1, 2, 3, 4, 5]" :key="index">
           <p v-html="$t(`package.description.${index}`)"></p>
         </li>
       </ul>

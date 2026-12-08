@@ -6,7 +6,8 @@
       "1": "Pick a key, then its values: each <code class='tag'>&lt;v-tag-dropdown&gt;</code> is a key, and its options are the values (an operator step can be added in between)",
       "2": "A tag shows the option's content as it is, so tags can show icons, badges, formatted text and even components",
       "3": "*Options can also be generated from data (the <code class='tag'>options</code> prop)",
-      "4": "v-model is an array of tags in selection order, each <code class='tag'>{'{'} key, operator, value {'}'}</code>"
+      "4": "v-model is an array of tags in selection order, each <code class='tag'>{'{'} key, operator, value {'}'}</code>",
+      "5": "Restrictions such as <code class='tag'>disabled</code>, <code class='tag'>loading</code> and <code class='tag'>creatable</code> only apply to what the user does on screen, not to changes made from code (<code class='tag'>v-model</code>, props, methods); whether those changes make sense is up to your app. <code class='tag'>pushTag()</code> follows the restrictions like a click unless it gets <code class='tag'>force: true</code>"
     },
     "setup": {
       "global": "In main.js, register it as a global component",
@@ -132,6 +133,7 @@
           "1": "If a <code class='tag'>&lt;v-tag-dropdown&gt;</code> has that key, the tag is completed with it, whether or not something is being selected | Key found",
           "2": "If no <code class='tag'>&lt;v-tag-dropdown&gt;</code> has that key, the tag is created directly | Key not found"
         },
+        "not-added": "Like a click, nothing is added while the component is disabled or loading, or when the tag would have no matching <code class='tag'>&lt;v-tag-dropdown&gt;</code> and <code class='tag'>creatable</code> is false; pass <code class='tag'>force: true</code> to add it anyway. A tag that already exists is never added",
         "demo0": {
           "description": "To put components (color pickers, date pickers, …) inside <code class='tag'>&lt;v-tag-option&gt;</code>, send their value with this method",
           "notice": "Leave the value of that <code class='tag'>&lt;v-tag-option&gt;</code> empty, so that clicking it does not select it",
@@ -152,7 +154,8 @@
           "class": "Class names added to the tag (a string or an array)",
           "custom": "Whether the tag's value can be edited by typing afterwards",
           "displayValue": "Show the raw value instead of the HTML",
-          "operator": "The tag's operator; defaults to the dropdown's first operator"
+          "operator": "The tag's operator; defaults to the dropdown's first operator",
+          "force": "Add the tag even while the component is disabled or loading, or when creatable is false (a tag that already exists is still not added)"
         }
       }
     },
@@ -514,7 +517,8 @@
             "6": "Faster with large option lists",
             "7": "Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc)",
             "8": "Colors are CSS variables (<code class='tag'>--v-tags-multiselect__tag-background</code>, <code class='tag'>--v-tags-multiselect__dropdown-background</code>…), so a theme no longer has to override internal selectors. <code class='tag'>--v-tags-multiselect__tag-spacing</code> is no longer declared on :root; set it on the component or any ancestor",
-            "9": "Right-to-left layouts (<code class='tag'>dir=\"rtl\"</code>) and the reduced-motion preference are supported"
+            "9": "Right-to-left layouts (<code class='tag'>dir=\"rtl\"</code>) and the reduced-motion preference are supported",
+            "10": "<code class='tag'>pushTag()</code> takes <code class='tag'>force: true</code> to add a tag while the component is disabled or loading, or when <code class='tag'>creatable</code> is false"
           }
         }
       }

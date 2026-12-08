@@ -77,12 +77,13 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   let refocusKeepsState = false
 
   /**
-   * 程式把焦點移回主輸入框（選了 option、Undo、OR、運算子、刪除 tag 之後）。使用者還沒操作過元件時不搶焦點。
+   * 程式把焦點移回主輸入框（選了 option、Undo、OR、運算子、刪除 tag 之後）。使用者還沒操作過元件時不搶焦點；
+   * 停用時也不移（`pushTag({ force: true })` 在停用時仍會新增 tag，焦點不能因此進到停用的元件）。
    * 主輸入框的 focus 事件會重設進行中的狀態（暫存 tag、編輯、OR），keepState 時這一次不重設。
    * keepState 只在 focus() 這個同步呼叫內有效：焦點本來就在主輸入框時沒有 focus 事件，也不會留到之後別次的 focus
    */
   const refocus = ({ keepState = false }: { keepState?: boolean } = {}): void => {
-    if (isEnable.value == false) {
+    if (isEnable.value == false || props.disabled == true) {
       return
     }
     refocusKeepsState = keepState

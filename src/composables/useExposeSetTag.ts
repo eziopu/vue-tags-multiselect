@@ -101,8 +101,13 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
   const addTag = (item: PushTagInput): PushTagResult => {
     const input = getTagModel(toTagFields(item))
 
+    // force：不看給使用者操作的限制（disabled、loading、creatable），程式化的新增照樣生效
+    const isForced = item.force == true
+
     if (input.value == null) return fail('value is empty')
-    if (appIsLock.value == true) return fail('app is lock')
+    if (appIsLock.value == true && !isForced) {
+      return fail('app is lock (use force: true to add anyway)')
+    }
 
     const targetKey = input.key == null && stashTag.key != null ? stashTag.key : input.key
 
@@ -158,8 +163,8 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
       return done('select the title and merge the value')
     }
 
-    if (props.creatable == false) {
-      return fail('key not found and props creatable is false')
+    if (props.creatable == false && !isForced) {
+      return fail('key not found and props creatable is false (use force: true to add anyway)')
     }
     setTagToTags({ ...input, ...resolveOperator(input.key, requestedOperator) })
     setStashTag()

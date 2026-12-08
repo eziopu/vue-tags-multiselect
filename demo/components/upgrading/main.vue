@@ -42,7 +42,7 @@ const lists = {
   why: 7,
   events: 4,
   behavior: 10,
-  new: 9
+  new: 10
 }
 </script>
 
