@@ -88,24 +88,16 @@ export default function useModelValue(
       return null
     }
 
+    // 沒有 key 的 tag 照收：creatable 只管使用者從輸入框建立，程式給的不擋。
+    // 運算子照給的值，沒有 dropdown 提供 label，以純文字顯示（同 pushTag()）
     if (key == null) {
-      if (props.creatable == false) {
-        warn(`ignored "${value}": a tag without key needs props creatable to be true`)
-        return null
-      }
-      if (token.operator != null && token.operator !== DEFAULT_OPERATOR) {
-        warn(
-          `ignored "${value}": a tag without key only supports the default operator "${DEFAULT_OPERATOR}"`
-        )
-        return null
-      }
       return {
         key: null,
         value,
         valueElm: null,
         displayValue: true,
-        operator: DEFAULT_OPERATOR,
-        operatorElm: DEFAULT_OPERATOR
+        operator: token.operator ?? DEFAULT_OPERATOR,
+        operatorElm: null
       }
     }
 

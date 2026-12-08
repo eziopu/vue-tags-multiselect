@@ -88,3 +88,59 @@ describe('pushTag() 的強制模式（force）', () => {
     expect(ms.tags()).toEqual(['Country Taiwan', 'free'])
   })
 })
+
+describe('外部設 v-model：沒有 key 的 tag', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('creatable 為 false 也照收（creatable 只管從輸入框建立）', async () => {
+    ms = mountMultiselect(
+      DROPDOWNS,
+      { creatable: false },
+      { model: [{ key: null, operator: '=', value: 'free' }] }
+    )
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['free'])
+  })
+
+  it('帶運算子：照收，運算子以純文字顯示在值前面', async () => {
+    const operator = '<i id="injected">!=</i>'
+    ms = mountMultiselect(
+      DROPDOWNS,
+      {},
+      {
+        model: [
+          { key: null, operator: '!=', value: 'free' },
+          { key: null, operator, value: 'x' }
+        ]
+      }
+    )
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['!= free', `${operator} x`])
+    expect(ms.wrapper.find('#injected').exists()).toBe(false)
+  })
+
+  it('同值不同運算子是兩個 tag；使用者改動後輸出保留運算子', async () => {
+    ms = mountMultiselect(
+      DROPDOWNS,
+      {},
+      {
+        model: [
+          { key: null, operator: '=', value: 'free' },
+          { key: null, operator: '!=', value: 'free' }
+        ]
+      }
+    )
+    await ms.focus()
+    await ms.type('more')
+    await ms.press('Enter')
+
+    expect(ms.model).toEqual([
+      { key: null, operator: '=', value: 'free', custom: true },
+      { key: null, operator: '!=', value: 'free', custom: true },
+      { key: null, operator: '=', value: 'more', custom: true }
+    ])
+  })
+})
