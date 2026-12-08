@@ -1,7 +1,6 @@
-import { ref, watch, provide } from 'vue'
+import { ref, watch } from 'vue'
 import tagToText from '../utils/tagToText'
 import { ANNOUNCE_DELAY } from '../timeouts'
-import { appAnnounceKey } from '../injectionKeys'
 import useSafeTimeout from './useSafeTimeout'
 import type { UseAnnouncerDeps } from './types'
 
@@ -52,9 +51,8 @@ export default function useAnnouncer(dep: UseAnnouncerDeps) {
     { immediate: true }
   )
 
-  provide(appAnnounceKey, announce)
-
   return {
+    announce,
     announcement
   }
 }

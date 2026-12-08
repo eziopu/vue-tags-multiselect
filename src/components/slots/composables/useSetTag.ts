@@ -1,24 +1,12 @@
-import { ref, computed, inject } from 'vue'
+import { ref, computed } from 'vue'
 
 import { getTagModel } from '../../../models'
 import type { OperatorOption, TagModel, VOptionPropsType } from '../../../types'
 
 import clearHTML from '../../../utils/clearHTML'
 import useDomVersion from '../../../composables/useDomVersion'
-import normalizeOperators from '../../../utils/operators'
-
-import {
-  appPropsKey,
-  appStashTagKey,
-  appApplyOptionTagKey,
-  dropdownPropsKey,
-  dropdownClassListKey,
-  dropdownGetTitleInnerHTMLKey,
-  dropdownOperatorsKey,
-  dropdownContentVersionKey
-} from '../../../injectionKeys'
-
-import { defaultDropdownProps } from '../models'
+import { injectAppContext } from '../../../composables/appContext'
+import { injectDropdownContext } from './dropdownContext'
 
 export default function useSetTag(
   props: Readonly<VOptionPropsType>,
@@ -30,23 +18,13 @@ export default function useSetTag(
 
   // ============== INJECTs ================
 
-  const appProps = inject(appPropsKey)!
-  const appApplyOptionTag = inject(appApplyOptionTagKey)!
+  const app = injectAppContext('v-tag-option')
+  const appProps = app.props
+  const appStashTag = app.state.stashTag
 
-  const dropdownProps = inject(dropdownPropsKey, defaultDropdownProps)
-  const dropdownClassList = inject(
-    dropdownClassListKey,
-    computed(() => [] as string[])
-  )
-  const dropdownGetTitleInnerHTML = inject(
-    dropdownGetTitleInnerHTMLKey,
-    computed((): string | null => '')
-  )
-  const dropdownOperators = inject(
-    dropdownOperatorsKey,
-    computed(() => normalizeOperators([]))
-  )
-  const appStashTag = inject(appStashTagKey)!
+  const dropdown = injectDropdownContext()
+  const dropdownProps = dropdown.props
+  const dropdownState = dropdown.state
 
   // ============== COMPUTED ==============
 
@@ -60,17 +38,17 @@ export default function useSetTag(
   // option 的內容（slot 渲染出的 HTML）：掛載後才有；之後內容改變（例如切換語系）也會重算，
   // 搜尋、註冊名稱與新 tag 的 HTML 都讀它。已經建立的 tag 保留建立當時的 HTML。
   // 變動由所屬 dropdown 的 observer 計數（大量 option 時不必各掛一個）；不在 dropdown 裡才自己觀察
-  const contentVersion =
-    inject(dropdownContentVersionKey, null) ??
-    useDomVersion(
-      elOption,
-      { childList: true, subtree: true, characterData: true, attributes: true },
-      // 只有 option 自己的屬性變了（hover、hidden 等 class）不影響內容
-      (mutations) =>
-        mutations.some(
-          (mutation) => mutation.type !== 'attributes' || mutation.target !== elOption.value
-        )
-    )
+  const contentVersion = dropdown.inDropdown
+    ? computed(() => dropdownState.contentVersion)
+    : useDomVersion(
+        elOption,
+        { childList: true, subtree: true, characterData: true, attributes: true },
+        // 只有 option 自己的屬性變了（hover、hidden 等 class）不影響內容
+        (mutations) =>
+          mutations.some(
+            (mutation) => mutation.type !== 'attributes' || mutation.target !== elOption.value
+          )
+      )
   const innerHTML = computed(() => {
     void contentVersion.value
     if (elOption.value == null) {
@@ -85,25 +63,25 @@ export default function useSetTag(
     if (appStashTag.key == dropdownProps.value && appStashTag.operator != null) {
       return { value: appStashTag.operator, label: appStashTag.operatorElm ?? appStashTag.operator }
     }
-    return dropdownOperators.value[0]
+    return dropdownState.operators[0]
   })
 
   const prototypeStashTag = computed(() => {
     const result = Object.seal({ ...getTagModel() })
     result.custom = dropdownProps.custom
-    result.classList = dropdownClassList.value
+    result.classList = [...dropdownState.classList]
     result.displayValue = props.displayValue
 
     if (props.title) {
       result.key = dropdownProps.value
       result.titleElm = innerHTML.value
       // 有多個運算子時先留空（null），由使用者在下一步選；只有一個就直接帶入
-      const operators = dropdownOperators.value
+      const operators = dropdownState.operators
       result.operator = operators.length > 1 ? null : operators[0].value
       result.operatorElm = operators.length > 1 ? null : operators[0].label
     } else {
       result.key = dropdownProps.value
-      result.titleElm = dropdownGetTitleInnerHTML.value
+      result.titleElm = dropdownState.titleHtml
       result.value = props.value
       result.valueElm = innerHTML.value
       result.operator = currentOperator.value.value
@@ -114,7 +92,7 @@ export default function useSetTag(
 
   /** pushTag() 指定運算子時，用它取代目前的運算子（找不到就維持原樣） */
   const withOperator = (tag: TagModel, operator: string | null | undefined): TagModel => {
-    const matched = dropdownOperators.value.find((item) => item.value === operator)
+    const matched = dropdownState.operators.find((item) => item.value === operator)
     return matched ? { ...tag, operator: matched.value, operatorElm: matched.label } : tag
   }
 
@@ -132,7 +110,7 @@ export default function useSetTag(
       : withOperator(prototypeStashTag.value, operator)
 
     // 編輯中、標題、值各走主元件的哪一步，由 useFlow 決定
-    appApplyOptionTag(tag)
+    app.actions.applyOptionTag(tag)
   }
 
   // 使用者操作（滑鼠點擊、鍵盤 Enter 會呼叫 option.click()）才擋 disabled

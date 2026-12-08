@@ -1,6 +1,5 @@
-import { ref, shallowRef, computed, nextTick, watch, provide } from 'vue'
+import { ref, shallowRef, nextTick, watch } from 'vue'
 import isImeKeydown from '../utils/isImeKeydown'
-import { appHandleKeydownKey, appKeyboardActiveOptionKey } from '../injectionKeys'
 import type { AppProps } from '../types'
 import type { UseKeyboardDeps } from './types'
 
@@ -363,13 +362,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       flow.chooseOR()
     }
   }
-
-  // ============== PROVIDE ==============
-  provide(appHandleKeydownKey, handleKeydown)
-  provide(
-    appKeyboardActiveOptionKey,
-    computed(() => keyboardActiveOption.value)
-  )
 
   return {
     handleKeydown,

@@ -1,4 +1,4 @@
-import type { DeepReadonly, InjectionKey, Ref } from 'vue'
+import type { DeepReadonly, InjectionKey } from 'vue'
 import type {
   TagModel,
   TagValueComponentProp,
@@ -12,113 +12,116 @@ import type {
   AppProps,
   VDropdownPropsType
 } from './types'
+import type { Phase } from './composables/useFlow'
 
-// === useLog ===
-export const logKey: InjectionKey<(...args: string[]) => void> = Symbol('log')
-export const log2Key: InjectionKey<(content: string) => void> = Symbol('log2')
-export const log3Key: InjectionKey<(content: string, parameter: unknown) => void> = Symbol('log3')
+// 主元件給子元件（dropdown、option、tag）的東西只有一個 context；dropdown 給自己的 option 另一個。
+// 子元件讀 state（唯讀，直接改會在 dev 印警告），要改狀態一律呼叫 actions
 
-// 子元件只讀的狀態一律以 readonly 提供；要改狀態請呼叫主元件提供的函式（直接改會在 dev 印警告）
+// ============== 主元件 → 子元件 ==============
 
-// === useTag ===
-export const appTagsKey: InjectionKey<DeepReadonly<TagModel[]>> = Symbol('appTags')
-export const appStashTagKey: InjectionKey<DeepReadonly<TagModel>> = Symbol('appStashTag')
-/** 更新編輯中的 tag（暫存 tag 會跟著同步） */
-export const appUpdateTagKey: InjectionKey<(item: Partial<TagModel>, id?: number) => boolean> =
-  Symbol('appUpdateTag')
-export const appDeleteTagsKey: InjectionKey<(ids: number[]) => void> = Symbol('appDeleteTags')
-export const appIsDuplicateTagKey: InjectionKey<
-  (keyName: string | null, value: string | null, operator?: string | null) => boolean
-> = Symbol('appIsDuplicateTag')
-export const appIsDuplicateTagByKeyKey: InjectionKey<(keyName: string) => boolean> =
-  Symbol('appIsDuplicateTagByKey')
-/** 編輯中 tag 的 id；-1 = 沒有在編輯 */
-export const appEditTagIdKey: InjectionKey<Readonly<Ref<number>>> = Symbol('appEditTagId')
+/** 子元件讀得到的主元件狀態（provide 時是 readonly reactive，ref 已展開，直接讀值） */
+export interface AppState {
+  tags: TagModel[]
+  /** 已選標題、還沒選完的 tag；編輯中時是編輯中的 tag */
+  stashTag: TagModel
+  /** 編輯中 tag 的 id；-1 = 沒有在編輯 */
+  editTagId: number
+  phase: Phase
+  /** '' | 'OR' | 'AND'：props 的 conjunction，或使用者在系統選單點的 OR */
+  conjunction: string
+  /** 使用者在系統選單點了 OR（conjunction 為 null 時）；props 固定的 OR 不算 */
+  isORChosen: boolean
+  keydown: KeydownModel
+  /** 主輸入框的字（搜尋用） */
+  inputValue: string
+  /** 使用者操作過元件（之後程式才會把焦點移回主輸入框） */
+  isEnable: boolean
+  /** disabled、loading 或 dropdown-loading */
+  isLock: boolean
+  /** 父層 v-model 有值：option 的 selected 不生效（比照原生 `<select v-model>`） */
+  hasModelValue: boolean
+  placeholders: PlaceholdersModel
+  ariaLabels: AriaLabelsModel
+  isUndoOptionVisible: boolean
+  isORConjunctionOptionVisible: boolean
+  /** 鍵盤上下選到的 option 元素；option 依此顯示 hover 樣式 */
+  keyboardActiveOption: HTMLElement | null
+}
 
-// === useApp ===
-export const appPropsKey: InjectionKey<Readonly<AppProps>> = Symbol('appProps')
-export const appConjunctionKey: InjectionKey<Readonly<Ref<string>>> = Symbol('appConjunction')
-/** 使用者在系統選單點了 OR（conjunction 為 null 時）；props 固定的 OR 不算 */
-export const appIsORChosenKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsORChosen')
-export const appKeydownKey: InjectionKey<DeepReadonly<KeydownModel>> = Symbol('appKeydown')
-export const appElInputValueKey: InjectionKey<Readonly<Ref<string>>> = Symbol('appElInputValue')
-export const appIsEnableKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsEnable')
-export const appIsActiveToFalseKey: InjectionKey<() => void> = Symbol('appIsActiveToFalse')
-export const appEnableKey: InjectionKey<() => void> = Symbol('appEnable')
-export const appReFocusKey: InjectionKey<(from?: string) => void> = Symbol('appReFocus')
-export const appBlurKey: InjectionKey<() => void> = Symbol('appBlur')
-export const isActiveElementContainAppKey: InjectionKey<() => boolean> = Symbol(
-  'isActiveElementContainApp'
-)
+/** 子元件改主元件狀態的入口 */
+export interface AppActions {
+  /** 點了一個 option：編輯中改寫 tag、標題成為暫存 tag、值完成 tag（useFlow） */
+  applyOptionTag: (tag: TagModel) => void
+  /** 正在用 option 改寫編輯中的 tag（tag 輸入框這時失焦不寫回） */
+  isApplyingOptionToEdit: () => boolean
+  /** 點 tag 的值進入編輯 */
+  startEdit: (tag: TagValueComponentProp) => void
+  /** 改 tag 的值；預設改編輯中的 tag（暫存 tag 會跟著同步） */
+  updateTag: (item: Partial<TagModel>, id?: number) => boolean
+  deleteTags: (ids: number[]) => void
+  isDuplicateTag: (
+    keyName: string | null,
+    value: string | null,
+    operator?: string | null
+  ) => boolean
+  isDuplicateTagByKey: (keyName: string) => boolean
+  /** 程式把焦點移回主輸入框（會重設進行中的狀態） */
+  refocus: () => void
+  /** 主元件的失焦檢查（延遲後焦點不在元件內就關閉、重設） */
+  blur: () => void
+  /** 元件不再是操作中（關閉選單），不重設狀態 */
+  deactivate: () => void
+  /** 焦點在元件內 */
+  isFocusInside: () => boolean
+  /** 主元件的鍵盤處理；fromTagInput：tag 輸入框的游標已到頭，把左右鍵轉給主元件切換 tag */
+  handleKeydown: (event: KeyboardEvent, options?: { fromTagInput?: boolean }) => Promise<void>
+  /** option 註冊自己的選取函式；回傳取消註冊 */
+  registerOption: (handle: OptionHandle) => () => void
+  /** 請指定的 option 選取（與使用者點選相同）；找不到回傳 false */
+  selectOption: (key: string, value: string, operator?: string | null) => boolean
+  /** 透過元件的 live region 念一段文字給螢幕閱讀器 */
+  announce: (message: string) => void
+}
 
-// === useFlow ===
-/** 點了一個 option：編輯中改寫 tag、標題成為暫存 tag、值完成 tag */
-export const appApplyOptionTagKey: InjectionKey<(tag: TagModel) => void> =
-  Symbol('appApplyOptionTag')
-/** 正在用 option 改寫編輯中的 tag（tag 輸入框這時失焦不寫回） */
-export const appIsApplyingOptionToEditKey: InjectionKey<() => boolean> = Symbol(
-  'appIsApplyingOptionToEdit'
-)
-/** 點 tag 的值進入編輯 */
-export const appStartEditTagKey: InjectionKey<(tag: TagValueComponentProp) => void> =
-  Symbol('appStartEditTag')
+export interface AppLogger {
+  log: (...args: string[]) => void
+  log2: (content: string) => void
+  log3: (content: string, parameter: unknown) => void
+}
 
-// === usePreprocessedData ===
-/** 各 dropdown 以 value 為 key 註冊自己的狀態；每個 dropdown 只寫自己那一筆 */
-export const appDropdownStatusKey: InjectionKey<DropdownStatusMap> = Symbol('appDropdownStatus')
-export const appIsLockKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsLock')
+export interface AppContext {
+  props: Readonly<AppProps>
+  state: DeepReadonly<AppState>
+  /** 各 dropdown 以 value 為 key 註冊自己的狀態；每個 dropdown 只寫自己那一筆 */
+  dropdownStatus: DropdownStatusMap
+  actions: AppActions
+  logger: AppLogger
+}
 
-// === useOptionRegistry ===
-export const appRegisterOptionKey: InjectionKey<(handle: OptionHandle) => () => void> =
-  Symbol('appRegisterOption')
-/** 請指定的 option 選取（與使用者點選相同）；找不到回傳 false */
-export const appSelectOptionKey: InjectionKey<
-  (key: string, value: string, operator?: string | null) => boolean
-> = Symbol('appSelectOption')
+export const appContextKey: InjectionKey<AppContext> = Symbol('vTagsMultiselect')
 
-// === useModelValue ===
-/** 父層 v-model 有值：option 的 selected 不生效（比照原生 `<select v-model>`，以 v-model 為準） */
-export const appHasModelValueKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appHasModelValue')
+// ============== dropdown → 自己的 option ==============
 
-// === useElInput ===
-export const appPlaceholdersKey: InjectionKey<Readonly<Ref<PlaceholdersModel>>> =
-  Symbol('appPlaceholders')
+export interface DropdownState {
+  /** 這個 dropdown 選完了（沒有可再選的值） */
+  isDown: boolean
+  /** 不必搜尋就列出值（沒有標題的 dropdown 一律是） */
+  displayAll: boolean
+  /** 標題 option 的 HTML；沒有標題時為 null */
+  titleHtml: string | null
+  /** 使用者加在 dropdown 上的 class（新 tag 會帶上） */
+  classList: string[]
+  /** dropdown 裡的內容（option 的 slot 內容）每變動一次加 1；option 的 innerHTML 讀它，不必每個 option 各掛一個 MutationObserver */
+  contentVersion: number
+  isAnyOptionBeSearched: boolean
+  operators: OperatorOption[]
+}
 
-// === useAria ===
-export const appAriaLabelsKey: InjectionKey<Readonly<Ref<AriaLabelsModel>>> =
-  Symbol('appAriaLabels')
-/** 透過元件的 live region 念一段文字給螢幕閱讀器（useAnnouncer） */
-export const appAnnounceKey: InjectionKey<(message: string) => void> = Symbol('appAnnounce')
+export interface DropdownContext {
+  props: Readonly<VDropdownPropsType>
+  state: DeepReadonly<DropdownState>
+  /** 各 option 寫入自己的狀態 */
+  optionStatus: OptionStatusMap
+}
 
-// === useSystemOption ===
-export const appIsUndoOptionVisibleKey: InjectionKey<Readonly<Ref<boolean>>> =
-  Symbol('appIsUndoOptionVisible')
-export const appIsORConjunctionOptionVisibleKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol(
-  'appIsORConjunctionOptionVisible'
-)
-
-// === useKeyboard ===
-/** fromTagInput：tag 輸入框的游標已到頭，把左右鍵轉給主元件切換 tag */
-export const appHandleKeydownKey: InjectionKey<
-  (event: KeyboardEvent, options?: { fromTagInput?: boolean }) => Promise<void>
-> = Symbol('appHandleKeydown')
-/** 鍵盤上下選到的 option 元素；option 依此顯示 hover 樣式 */
-export const appKeyboardActiveOptionKey: InjectionKey<Readonly<Ref<HTMLElement | null>>> =
-  Symbol('appKeyboardActiveOption')
-
-// === v-dropdown composable ===
-export const dropdownPropsKey: InjectionKey<Readonly<VDropdownPropsType>> = Symbol('dropdownProps')
-export const dropdownIsDownKey: InjectionKey<Ref<boolean>> = Symbol('dropdownIsDown')
-export const dropdownDisplayAllKey: InjectionKey<Ref<boolean>> = Symbol('dropdownDisplayAll')
-export const dropdownGetTitleInnerHTMLKey: InjectionKey<Ref<string | null>> = Symbol(
-  'dropdownGetTitleInnerHTML'
-)
-export const dropdownClassListKey: InjectionKey<Ref<string[]>> = Symbol('dropdownClassList')
-// dropdown 裡的內容（option 的 slot 內容）每變動一次加 1；option 的 innerHTML 讀它，不必每個 option 各掛一個 MutationObserver
-export const dropdownContentVersionKey: InjectionKey<Readonly<Ref<number>>> =
-  Symbol('dropdownContentVersion')
-export const dropdownIsAnyOptionBeSearchedKey: InjectionKey<Ref<boolean>> = Symbol(
-  'dropdownIsAnyOptionBeSearched'
-)
-export const dropdownOptionStatusKey: InjectionKey<OptionStatusMap> = Symbol('dropdownOptionStatus')
-export const dropdownOperatorsKey: InjectionKey<Ref<OperatorOption[]>> = Symbol('dropdownOperators')
+export const dropdownContextKey: InjectionKey<DropdownContext> = Symbol('vTagDropdown')

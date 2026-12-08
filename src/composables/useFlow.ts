@@ -1,11 +1,6 @@
-import { computed, provide, watch } from 'vue'
+import { computed, watch } from 'vue'
 import type { OperatorOption, TagModel, TagValueComponentProp } from '../types'
 import type { UseFlowDeps } from './types'
-import {
-  appApplyOptionTagKey,
-  appIsApplyingOptionToEditKey,
-  appStartEditTagKey
-} from '../injectionKeys'
 
 /**
  * 選取流程目前在哪一步：
@@ -170,10 +165,6 @@ export default function useFlow(dep: UseFlowDeps) {
     }
   }
 
-  provide(appApplyOptionTagKey, applyOptionTag)
-  provide(appIsApplyingOptionToEditKey, () => isApplyingOptionToEdit)
-  provide(appStartEditTagKey, startEdit)
-
   return {
     phase,
     isPicking,
@@ -182,6 +173,7 @@ export default function useFlow(dep: UseFlowDeps) {
     pickOperator,
     finishTag,
     applyOptionTag,
+    isApplyingOptionToEdit: (): boolean => isApplyingOptionToEdit,
 
     back,
     undo,

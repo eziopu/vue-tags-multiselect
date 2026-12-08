@@ -1,7 +1,6 @@
-import { computed, provide, readonly } from 'vue'
+import { computed } from 'vue'
 import type { DropdownStatusMap, OperatorOption } from '../types'
 import type { UseSystemOptionDeps } from './types'
-import { appIsUndoOptionVisibleKey, appIsORConjunctionOptionVisibleKey } from '../injectionKeys'
 
 /** 系統選單（Undo、運算子、OR）要列出哪些項目；點了之後的動作在 useFlow */
 export default function useSystemOption(dep: UseSystemOptionDeps) {
@@ -52,11 +51,6 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
       return status != undefined && status.isDown == false && status.isSelectable == true
     })
   }
-
-  // ============== PROVIDE ==============
-
-  provide(appIsUndoOptionVisibleKey, readonly(isUndoOptionVisible))
-  provide(appIsORConjunctionOptionVisibleKey, readonly(isORConjunctionOptionVisible))
 
   return {
     isUndoOptionVisible,

@@ -1,22 +1,9 @@
-import { ref, reactive, watch, computed, provide, readonly } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
 import type { KeydownModel, AppProps, AppEmit } from '../types'
 import type { UseAppDeps } from './types'
 import { getKeydownModel } from '../models'
 import { APP_INPUT_BLUR } from '../timeouts'
 import useSafeTimeout from './useSafeTimeout'
-import {
-  appPropsKey,
-  appConjunctionKey,
-  appIsORChosenKey,
-  appKeydownKey,
-  appElInputValueKey,
-  appIsEnableKey,
-  appIsActiveToFalseKey,
-  appEnableKey,
-  appReFocusKey,
-  appBlurKey,
-  isActiveElementContainAppKey
-} from '../injectionKeys'
 
 export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: UseAppDeps) {
   // ============== REFS ================
@@ -158,27 +145,8 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
     }
   })
 
-  // ============== PROVIDE ==============
-
   // 使用者在系統選單點了 OR：只列出已用過的 key，讓同一個 key 再加一個值。props 固定的 OR 不算（一律全部列出）
   const isORChosen = computed(() => conjunction.value == 'OR' && props.conjunction != 'OR')
-
-  provide(appPropsKey, props)
-  provide(appConjunctionKey, readonly(conjunction))
-  provide(appIsORChosenKey, isORChosen)
-
-  provide(appKeydownKey, readonly(keydown))
-  provide(appElInputValueKey, readonly(elInputValue))
-
-  provide(appIsEnableKey, readonly(isEnable))
-  provide(appIsActiveToFalseKey, () => {
-    isActive.value = false
-  })
-  provide(appEnableKey, appEnable)
-  provide(appReFocusKey, () => refocus())
-  provide(appBlurKey, elInputBlur)
-
-  provide(isActiveElementContainAppKey, isActiveElementContainApp)
 
   return {
     elApp,

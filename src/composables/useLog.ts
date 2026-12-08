@@ -1,6 +1,4 @@
-import { provide } from 'vue'
 import type { LogType, AppProps } from '../types'
-import { logKey, log2Key, log3Key } from '../injectionKeys'
 
 export default function useLog(props: Readonly<AppProps>) {
   const types: Record<LogType, string> = {
@@ -79,12 +77,6 @@ export default function useLog(props: Readonly<AppProps>) {
     }
     return []
   }
-
-  // ============== PROVIDE ==============
-
-  provide(logKey, log)
-  provide(log2Key, log2)
-  provide(log3Key, log3)
 
   return {
     log,

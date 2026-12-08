@@ -1,6 +1,4 @@
-import { provide } from 'vue'
 import type { OptionHandle } from '../types'
-import { appRegisterOptionKey, appSelectOptionKey } from '../injectionKeys'
 
 /**
  * option 註冊表：主元件要「請某個 option 自己選取」時（pushTag()、tag 輸入框按 Enter 對到既有 option）
@@ -41,10 +39,8 @@ export default function useOptionRegistry() {
     return true
   }
 
-  provide(appRegisterOptionKey, registerOption)
-  provide(appSelectOptionKey, selectOption)
-
   return {
+    registerOption,
     findTitleOption,
     selectOption
   }

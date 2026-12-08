@@ -1,6 +1,5 @@
-import { reactive, computed, provide, readonly } from 'vue'
+import { reactive, computed } from 'vue'
 import type { AppProps, DropdownStatusMap } from '../types'
-import { appDropdownStatusKey, appIsLockKey } from '../injectionKeys'
 import createDict from '../utils/createDict'
 
 export default function usePreprocessedData(props: Readonly<AppProps>) {
@@ -8,10 +7,6 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
   // ============== DATA ================
 
   const dropdownStatus: DropdownStatusMap = reactive(createDict())
-
-  // ============== PROVIDE ==============
-
-  provide(appDropdownStatusKey, dropdownStatus)
 
   // ============== COMPUTED ================
   const isAllDropdownIsDown = computed(() => {
@@ -38,10 +33,6 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
       Object.keys(dropdownStatus).length > 0
     )
   })
-
-  // ============== PROVIDE ==============
-
-  provide(appIsLockKey, readonly(appIsLock))
 
   return {
     dropdownStatus,

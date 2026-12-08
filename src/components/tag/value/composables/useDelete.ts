@@ -1,16 +1,11 @@
-import { inject } from 'vue'
-
-import { appDeleteTagsKey, appReFocusKey, logKey } from '../../../../injectionKeys'
+import { injectAppContext } from '../../../../composables/appContext'
 import type { TagValueProps } from './types'
 
 export default function useDelete(props: Readonly<TagValueProps>) {
   // ============== INJECT ================
 
-  const appDeleteTags = inject(appDeleteTagsKey)!
-
-  const appReFocus = inject(appReFocusKey)!
-
-  const log = inject(logKey)!
+  const app = injectAppContext('v-tag')
+  const { log } = app.logger
 
   // ============== METHODS ==============
 
@@ -20,8 +15,8 @@ export default function useDelete(props: Readonly<TagValueProps>) {
       `method available${where != '' ? ', called by ' + where : ''}
       ${reason != '' ? ', ' + reason : ''}`
     )
-    appDeleteTags([props.tag.id])
-    appReFocus()
+    app.actions.deleteTags([props.tag.id])
+    app.actions.refocus()
   }
 
   return {

@@ -2,13 +2,14 @@ import {
   ref,
   shallowRef,
   reactive,
+  readonly,
   watch,
   watchEffect,
   computed,
   provide,
-  inject,
   onBeforeUnmount
 } from 'vue'
+import type { DeepReadonly } from 'vue'
 
 import clearHTML from '../../../utils/clearHTML'
 import useDomVersion from '../../../composables/useDomVersion'
@@ -31,27 +32,9 @@ const CLASS_BLACKLIST = new Set([
   'hover'
 ])
 
-import {
-  appTagsKey,
-  appStashTagKey,
-  appEditTagIdKey,
-  appIsDuplicateTagByKeyKey,
-  appIsUndoOptionVisibleKey,
-  appIsORConjunctionOptionVisibleKey,
-  appConjunctionKey,
-  appDropdownStatusKey,
-  logKey,
-  log2Key,
-  dropdownPropsKey,
-  dropdownIsDownKey,
-  dropdownDisplayAllKey,
-  dropdownGetTitleInnerHTMLKey,
-  dropdownClassListKey,
-  dropdownContentVersionKey,
-  dropdownIsAnyOptionBeSearchedKey,
-  dropdownOptionStatusKey,
-  dropdownOperatorsKey
-} from '../../../injectionKeys'
+import { dropdownContextKey } from '../../../injectionKeys'
+import { injectAppContext } from '../../../composables/appContext'
+import type { DropdownState } from '../../../injectionKeys'
 
 export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // ============== DATA ================
@@ -64,9 +47,8 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
   // ============== INJECT DATA ================
 
-  const appStashTag = inject(appStashTagKey)!
-
-  const appEditTagId = inject(appEditTagIdKey)!
+  const app = injectAppContext('v-tag-dropdown')
+  const appState = app.state
 
   // ============== COMPUTED ================
 
@@ -108,28 +90,26 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   })
 
   const isSelecting = computed(() => {
-    return appStashTag.key == props.value
+    return appState.stashTag.key == props.value
   })
 
   const isChildEditing = computed(() => {
-    if (appStashTag.key == props.value && appEditTagId.value != -1) {
+    if (appState.stashTag.key == props.value && appState.editTagId != -1) {
       return true
     }
     return false
   })
-
-  const appIsDuplicateTagByKey = inject(appIsDuplicateTagByKeyKey)!
 
   const isHidden = computed(() => {
     if (props.system == true) {
       return isHiddenBySystem()
     }
 
-    if (props.hidden == true || (appEditTagId.value == -1 && isDown.value == true)) {
+    if (props.hidden == true || (appState.editTagId == -1 && isDown.value == true)) {
       return true
     }
 
-    if (appEditTagId.value != -1) {
+    if (appState.editTagId != -1) {
       if (isChildEditing.value == false) {
         return true
       }
@@ -146,7 +126,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       if (hasVNodeTitle.value == false || isChildEditing.value == true) {
         return true
       }
-      if (appConjunction.value != 'OR' && isOpenEnded.value != true) {
+      if (appState.conjunction != 'OR' && isOpenEnded.value != true) {
         return true
       }
     }
@@ -173,15 +153,11 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
   // == System hidden ==============
 
-  const appIsUndoOptionVisible = inject(appIsUndoOptionVisibleKey)!
-  const appIsORConjunctionOptionVisible = inject(appIsORConjunctionOptionVisibleKey)!
   const isHiddenBySystem = (): boolean => {
-    return !(appIsUndoOptionVisible.value || appIsORConjunctionOptionVisible.value)
+    return !(appState.isUndoOptionVisible || appState.isORConjunctionOptionVisible)
   }
 
   // == IsDown ==============
-
-  const appConjunction = inject(appConjunctionKey)!
 
   // 已註冊的值 option（不含標題）的內容。只讀內容欄位，選取／隱藏／搜尋狀態改變時不重算
   const valueOptions = computed(() =>
@@ -194,21 +170,19 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       }))
   )
 
-  const appTags = inject(appTagsKey)!
-
   // 依 tag 判斷（與 option 的 isSelected 同一個條件），不讀各 option 寫回的狀態：
   // 每個 option 的 isHidden 都會讀 isDown，若它依賴 option 逐一寫回的狀態，大量 option 時會變成 O(N²)
   const selectedValuesOf = (operator: string): Set<string | null> =>
     new Set(
-      appTags
+      appState.tags
         .filter((tag) => tag.key == props.value && (tag.operator ?? DEFAULT_OPERATOR) == operator)
         .map((tag) => tag.value)
     )
 
   const isAllOptionSelected = computed(() => {
     const operator =
-      appStashTag.key == props.value && appStashTag.operator != null
-        ? appStashTag.operator
+      appState.stashTag.key == props.value && appState.stashTag.operator != null
+        ? appState.stashTag.operator
         : operators.value[0].value
     const selected = selectedValuesOf(operator)
     return valueOptions.value.every((option) => selected.has(option.value))
@@ -247,7 +221,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
   const isDown = computed(() => {
     // AND 模式下 key 只能用一次，custom／多運算子的 dropdown 也一樣，要先於 isOpenEnded 判斷
-    if (appConjunction.value == 'AND' && appIsDuplicateTagByKey(props.value) == true) {
+    if (appState.conjunction == 'AND' && app.actions.isDuplicateTagByKey(props.value) == true) {
       return true
     }
 
@@ -264,9 +238,8 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // 同 value 的 dropdown 只有先註冊的那個寫入（後來的印警告、不寫），卸載時也只刪自己註冊的那筆；
   // 先註冊的卸載後，由還在的那個接手
 
-  const appDropdownStatus = inject(appDropdownStatusKey)!
-  const log = inject(logKey, () => {})
-  const log2 = inject(log2Key, () => {})
+  const appDropdownStatus = app.dropdownStatus
+  const { log, log2 } = app.logger
 
   // 自己註冊的那筆；沒註冊（沒有 value、或同 value 已被別的 dropdown 註冊）時為 null
   const ownStatus = shallowRef<DropdownStatusEntry | null>(null)
@@ -356,23 +329,20 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
 
   // ============== PROVIDE ==============
 
-  provide(dropdownPropsKey, props)
-
-  provide(dropdownIsDownKey, isDown)
-
-  provide(dropdownDisplayAllKey, myDisplayAll)
-
-  provide(dropdownGetTitleInnerHTMLKey, getTitleInnerHTML)
-
-  provide(dropdownClassListKey, classList)
-
-  provide(dropdownContentVersionKey, contentVersion)
-
-  provide(dropdownIsAnyOptionBeSearchedKey, isAnyOptionBeSearched)
-
-  provide(dropdownOptionStatusKey, optionStatus)
-
-  provide(dropdownOperatorsKey, operators)
+  const state: DropdownState = reactive({
+    isDown,
+    displayAll: myDisplayAll,
+    titleHtml: getTitleInnerHTML,
+    classList,
+    contentVersion,
+    isAnyOptionBeSearched,
+    operators
+  })
+  provide(dropdownContextKey, {
+    props,
+    state: readonly(state) as DeepReadonly<DropdownState>,
+    optionStatus
+  })
 
   return {
     elDropdown,

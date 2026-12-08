@@ -1,18 +1,7 @@
-import { ref, computed, watch, inject } from 'vue'
+import { ref, computed, watch } from 'vue'
 import useSafeTimeout from '../../../../composables/useSafeTimeout'
 
-import {
-  appIsEnableKey,
-  appIsDuplicateTagKey,
-  appEditTagIdKey,
-  appUpdateTagKey,
-  appBlurKey,
-  appIsActiveToFalseKey,
-  isActiveElementContainAppKey,
-  appIsApplyingOptionToEditKey,
-  appAnnounceKey,
-  appPlaceholdersKey
-} from '../../../../injectionKeys'
+import { injectAppContext } from '../../../../composables/appContext'
 import type { TagValueProps, UseInputDeps } from './types'
 
 export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDeps) {
@@ -40,17 +29,16 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   const { safeTimeout, safeClear } = useSafeTimeout()
   let timer: ReturnType<typeof setTimeout> | null = null
   let flashTimer: ReturnType<typeof setTimeout> | null = null
-  const appIsEnable = inject(appIsEnableKey)!
-  const appIsDuplicateTag = inject(appIsDuplicateTagKey)!
-  const appEditTagId = inject(appEditTagIdKey)!
+  const app = injectAppContext('v-tag')
+  const appState = app.state
 
   const editMyself = computed(() => {
-    return appEditTagId.value == props.tag.id
+    return appState.editTagId == props.tag.id
   })
 
   // 打字中途不寫回 tag（v-model 只在確認時更新一次），只即時提示重複
   watch(inputValue, (newValue) => {
-    if (editMyself.value == false || appIsEnable.value == false || props.tag.custom == false) {
+    if (editMyself.value == false || appState.isEnable == false || props.tag.custom == false) {
       return
     }
     if (isDuplicateValue(newValue)) {
@@ -65,11 +53,14 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   // ============== METHODS ==============
 
   // 主元件的 updateTag 會一併同步暫存 tag
-  const updateTag = inject(appUpdateTagKey)!
+  const updateTag = app.actions.updateTag
 
   /** 輸入的值和別的 tag（同 key、同運算子）重複；和自己原本的值相同不算 */
   const isDuplicateValue = (value: string): boolean => {
-    return value != props.tag.value && appIsDuplicateTag(props.tag.key, value, props.tag.operator)
+    return (
+      value != props.tag.value &&
+      app.actions.isDuplicateTag(props.tag.key, value, props.tag.operator)
+    )
   }
 
   /**
@@ -91,11 +82,9 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   }
 
   // 提示只閃一下、而且是出現（不是內容改變），本身當 live region 念不出來；改由元件唯一的 live region 念
-  const appAnnounce = inject(appAnnounceKey)!
-  const appPlaceholders = inject(appPlaceholdersKey)!
 
   const valueRepeatFlashing = () => {
-    appAnnounce(appPlaceholders.value.tagValueRepeat)
+    app.actions.announce(appState.placeholders.tagValueRepeat)
     isInputValueRepeat.value = true
     safeClear(flashTimer)
     flashTimer = safeTimeout(() => {
@@ -111,24 +100,19 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     }
   }
 
-  const appBlur = inject(appBlurKey)!
-  const appIsActiveToFalse = inject(appIsActiveToFalseKey)!
-  const isActiveElementContainApp = inject(isActiveElementContainAppKey)!
-
   const blur = () => {
     safeTimeout(() => {
-      if (isActiveElementContainApp() == false) {
-        appIsActiveToFalse()
+      if (app.actions.isFocusInside() == false) {
+        app.actions.deactivate()
       }
-      appBlur()
+      app.actions.blur()
     }, 50)
   }
 
   const deleteTag = dep.deleteTag
-  const appIsApplyingOptionToEdit = inject(appIsApplyingOptionToEditKey)!
   const elInputBlur = () => {
     // 選了 option 改寫這個 tag（鍵盤 Enter、輸入的值對到 option）時焦點移走：option 已經寫回，打的字不再寫回
-    if (appIsApplyingOptionToEdit()) {
+    if (app.actions.isApplyingOptionToEdit()) {
       return
     }
 

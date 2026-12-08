@@ -1,4 +1,4 @@
-import { ref, reactive, provide, computed, watch, readonly } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import type { TagModel, TagsGroupByKeyModel, AppEmit, SelectingTag } from '../types'
 import type { UseTagDeps } from './types'
 import createDict from '../utils/createDict'
@@ -9,15 +9,6 @@ import {
   getTagsGroupByKeyModel,
   getTagsGroupByKeyValueModel
 } from '../models'
-import {
-  appTagsKey,
-  appStashTagKey,
-  appUpdateTagKey,
-  appDeleteTagsKey,
-  appIsDuplicateTagKey,
-  appIsDuplicateTagByKeyKey,
-  appEditTagIdKey
-} from '../injectionKeys'
 
 export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   // ============== DATA ==============
@@ -204,19 +195,6 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     return tags.some((tag) => tag.key === keyName)
   }
 
-  // ============== PROVIDE ==============
-
-  provide(appTagsKey, readonly(tags))
-  provide(appStashTagKey, readonly(stashTag))
-
-  provide(appUpdateTagKey, updateTag)
-  provide(appDeleteTagsKey, deleteTags)
-
-  provide(appIsDuplicateTagKey, isDuplicateTag)
-  provide(appIsDuplicateTagByKeyKey, isDuplicateTagByKey)
-
-  provide(appEditTagIdKey, readonly(editTagId))
-
   // ============== EMIT ==============
 
   // 只送純值（同 v-model 的元素）：custom 的意思也和 v-model 相同（值是使用者自行輸入的）
@@ -246,6 +224,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     deleteTags,
     setStashTag,
     setTagToTags,
-    isDuplicateTag
+    isDuplicateTag,
+    isDuplicateTagByKey
   }
 }

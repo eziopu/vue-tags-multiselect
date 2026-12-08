@@ -1,8 +1,7 @@
-import { ref, computed, provide, readonly, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { AppEmit, AppProps } from '../types'
 import type { UseElInputDeps } from './types'
 import { getPlaceholdersModel } from '../models'
-import { appPlaceholdersKey } from '../injectionKeys'
 
 export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep: UseElInputDeps) {
   // ============== REFS ================
@@ -65,10 +64,6 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
     return ''
   })
 
-  // ============== PROVIDE ==============
-
-  provide(appPlaceholdersKey, readonly(placeholders))
-
   // 選了標題就清掉輸入框：剛才用來找標題的字不能拿去搜尋這個 dropdown 的值（鍵盤 Enter 選標題時也會清）
   watch(
     () => stashTag.key,
@@ -86,6 +81,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
   })
 
   return {
+    placeholders,
     elInput,
     elInputValue,
     elInputMaxlength,

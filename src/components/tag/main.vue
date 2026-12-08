@@ -56,19 +56,12 @@ import type { PropType } from 'vue'
 import ValueRender from './value/index.vue'
 import PartialClose from '../partial/close.vue'
 
-import { computed, inject } from 'vue'
+import { computed } from 'vue'
 import { DEFAULT_OPERATOR } from '../../models'
 import htmlToText from '../../utils/htmlToText'
 import tagToText from '../../utils/tagToText'
 import type { TagComponentProp, TagValueComponentProp } from '../../types'
-import {
-  appPropsKey,
-  appIsLockKey,
-  appEditTagIdKey,
-  appDeleteTagsKey,
-  appAriaLabelsKey,
-  logKey
-} from '../../injectionKeys'
+import { injectAppContext } from '../../composables/appContext'
 
 defineOptions({ name: 'VTag' })
 
@@ -81,22 +74,20 @@ const props = defineProps({
 
 // ============== INJECT ================
 
-const appProps = inject(appPropsKey)!
-const appIsLock = inject(appIsLockKey)!
-const appEditTagId = inject(appEditTagIdKey)!
-const appDeleteTags = inject(appDeleteTagsKey)!
-const log = inject(logKey)!
-const appAriaLabels = inject(appAriaLabelsKey)!
+const app = injectAppContext('v-tag')
+const appProps = app.props
+const appState = app.state
+const { log } = app.logger
 
 // ============== COMPUTED ==============
 
 const childrenEditing = computed(() => {
-  if (appEditTagId.value == -1) return false
+  if (appState.editTagId == -1) return false
 
   const tag = props.tag
   const ids = tag.values ? tag.values.map((t) => t.id) : [tag.id ?? -1]
 
-  return ids.includes(appEditTagId.value)
+  return ids.includes(appState.editTagId)
 })
 
 // 預設的「等於」不顯示，維持 1.x 的外觀
@@ -125,7 +116,7 @@ const isDeleteVisible = computed(() => {
 
 // 刪除鈕的名稱接上 tag 的文字（標題、運算子、值），螢幕閱讀器才知道刪的是哪一個
 const removeLabel = computed(() => {
-  return [appAriaLabels.value.removeTag, tagToText(props.tag)]
+  return [appState.ariaLabels.removeTag, tagToText(props.tag)]
     .filter((part) => part !== '')
     .join(' ')
 })
@@ -133,21 +124,21 @@ const removeLabel = computed(() => {
 // 就地編輯值的輸入框名稱，例如「Edit Age」
 const editLabel = computed(() => {
   const title = props.tag.titleElm ? htmlToText(props.tag.titleElm) : ''
-  return [appAriaLabels.value.editTag, title].filter((part) => part !== '').join(' ')
+  return [appState.ariaLabels.editTag, title].filter((part) => part !== '').join(' ')
 })
 
 // ============== METHODS ==============
 
 const deletes = (event: Event) => {
   event.preventDefault()
-  if (appIsLock.value == true) {
+  if (appState.isLock == true) {
     log('tag delete', 'method is not available while the app is locked', 'warning')
     return
   }
 
   const tag = props.tag
   const ids = tag.values ? tag.values.map((value) => value.id) : [tag.id ?? -1]
-  appDeleteTags(ids)
+  app.actions.deleteTags(ids)
   return
 }
 

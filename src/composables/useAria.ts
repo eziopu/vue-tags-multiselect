@@ -1,8 +1,7 @@
-import { computed, provide } from 'vue'
+import { computed } from 'vue'
 import type { AppProps } from '../types'
 import type { UseAriaDeps } from './types'
 import { getAriaLabelsModel } from '../models'
-import { appAriaLabelsKey } from '../injectionKeys'
 import useUniqueId from './useUniqueId'
 
 /**
@@ -15,8 +14,6 @@ export default function useAria(props: Readonly<AppProps>, dep: UseAriaDeps) {
   const ariaLabels = computed(() => getAriaLabelsModel(props.ariaLabels))
 
   const activeDescendant = computed(() => dep.keyboardActiveOption.value?.id || undefined)
-
-  provide(appAriaLabelsKey, ariaLabels)
 
   return {
     listboxId,

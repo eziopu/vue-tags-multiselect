@@ -1,8 +1,7 @@
-import { computed, inject } from 'vue'
+import { computed } from 'vue'
 
-import { appPropsKey, appElInputValueKey, dropdownPropsKey } from '../../../injectionKeys'
-
-import { defaultDropdownProps } from '../models'
+import { injectAppContext } from '../../../composables/appContext'
+import { injectDropdownContext } from './dropdownContext'
 import htmlToText from '../../../utils/htmlToText'
 import type { VOptionPropsType } from '../../../types'
 import type { UseSearchDeps } from './types'
@@ -10,10 +9,10 @@ import type { UseSearchDeps } from './types'
 export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSearchDeps) {
   // ============== INJECT ================
 
-  const appProps = inject(appPropsKey)!
-  const appElInputValue = inject(appElInputValueKey)!
+  const app = injectAppContext('v-tag-option')
+  const appProps = app.props
 
-  const dropdownProps = inject(dropdownPropsKey) || defaultDropdownProps
+  const dropdownProps = injectDropdownContext().props
 
   // ============== DATA ================
 
@@ -32,7 +31,7 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
   // v-tag-option 沒有 system prop（原本的 `props.system == false` 恆為 false），
   // 所以條件等同「有開 search 且輸入框有值」
   const isCanSearch = computed(() => {
-    return appProps.searchable == true && appElInputValue.value != ''
+    return appProps.searchable == true && app.state.inputValue != ''
   })
 
   const isSearchable = computed(() => {
@@ -41,7 +40,7 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
     }
 
     // 字面文字、不分大小寫比對（不用正則，輸入 "(" 之類的字元也不會出錯）
-    const keyword = appElInputValue.value.toLowerCase()
+    const keyword = app.state.inputValue.toLowerCase()
     const isValueMatched = String(value.value).toLowerCase().includes(keyword)
     const isContentMatched =
       strippedInnerHTML.value != null && strippedInnerHTML.value.toLowerCase().includes(keyword)

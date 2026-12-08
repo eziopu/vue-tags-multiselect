@@ -207,6 +207,7 @@ import useClearable from './composables/useClearable'
 import useAria from './composables/useAria'
 import useAnnouncer from './composables/useAnnouncer'
 import useSyncTagHtml from './composables/useSyncTagHtml'
+import { provideAppContext } from './composables/appContext'
 
 defineOptions({ name: 'VTagsMultiselect' })
 
@@ -258,7 +259,8 @@ const {
   deleteTags,
   setStashTag,
   setTagToTags,
-  isDuplicateTag
+  isDuplicateTag,
+  isDuplicateTagByKey
 } = useTag(emit, { log, log2, log3 })
 
 // merge 時同 key＋運算子的值合併成一個 tag
@@ -269,17 +271,28 @@ const displayTags = computed<(TagModel | TagsGroupByKeyModel)[]>(() =>
 const tagKey = (tag: TagModel | TagsGroupByKeyModel): number =>
   'values' in tag ? tag.values[0].id : tag.id
 
-useModelValue(props, emit, { tags, tagsGroupByKey, setTagToTags, editTagId, dropdownStatus, log })
+const { hasModelValue } = useModelValue(props, emit, {
+  tags,
+  tagsGroupByKey,
+  setTagToTags,
+  editTagId,
+  dropdownStatus,
+  log
+})
 
 useSyncTagHtml({ tags, stashTag, dropdownStatus })
 
-const { elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(props, emit, {
-  tags,
-  stashTag,
-  appIsLock,
-  appIsFinish,
-  isAllDropdownIsDown
-})
+const { placeholders, elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(
+  props,
+  emit,
+  {
+    tags,
+    stashTag,
+    appIsLock,
+    appIsFinish,
+    isAllDropdownIsDown
+  }
+)
 
 const {
   elApp,
@@ -400,7 +413,7 @@ const { handleKeydown, keyboardActiveOption } = useKeyboard(props, {
 
 const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardActiveOption })
 
-const { announcement } = useAnnouncer({ tags, isActive, ariaLabels })
+const { announce, announcement } = useAnnouncer({ tags, isActive, ariaLabels })
 
 const { isClearableVisible, clear } = useClearable(props, emit, {
   tags,
@@ -411,7 +424,7 @@ const { isClearableVisible, clear } = useClearable(props, emit, {
   log
 })
 
-const { selectOption, findTitleOption } = useOptionRegistry()
+const { registerOption, selectOption, findTitleOption } = useOptionRegistry()
 
 const { pushTag } = useExposeSetTag(props, {
   appIsLock,
@@ -440,6 +453,50 @@ const { elAppKeyForRerender, exposed } = useExpose({
   pushTag
 })
 defineExpose(exposed)
+
+// 給子元件（dropdown、option、tag）的唯一 context：讀得到的狀態與能呼叫的動作都列在這裡
+provideAppContext({
+  props,
+  state: {
+    tags,
+    stashTag,
+    editTagId,
+    phase: flow.phase,
+    conjunction: appConjunction,
+    isORChosen,
+    keydown,
+    inputValue: elInputValue,
+    isEnable,
+    isLock: appIsLock,
+    hasModelValue,
+    placeholders,
+    ariaLabels,
+    isUndoOptionVisible,
+    isORConjunctionOptionVisible,
+    keyboardActiveOption
+  },
+  dropdownStatus,
+  actions: {
+    applyOptionTag: flow.applyOptionTag,
+    isApplyingOptionToEdit: flow.isApplyingOptionToEdit,
+    startEdit: flow.startEdit,
+    updateTag,
+    deleteTags,
+    isDuplicateTag,
+    isDuplicateTagByKey,
+    refocus: () => refocus(),
+    blur: elInputBlur,
+    deactivate: () => {
+      isActive.value = false
+    },
+    isFocusInside: isActiveElementContainApp,
+    handleKeydown,
+    registerOption,
+    selectOption,
+    announce
+  },
+  logger: { log, log2, log3 }
+})
 </script>
 
 <style lang="scss">

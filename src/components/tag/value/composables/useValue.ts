@@ -1,14 +1,8 @@
-import { ref, inject, computed, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { TAG_INPUT_FOCUS } from '../../../../timeouts'
 import useSafeTimeout from '../../../../composables/useSafeTimeout'
 
-import {
-  appPropsKey,
-  appIsLockKey,
-  appEditTagIdKey,
-  appPlaceholdersKey,
-  appStartEditTagKey
-} from '../../../../injectionKeys'
+import { injectAppContext } from '../../../../composables/appContext'
 import type { TagValueProps, UseValueDeps } from './types'
 
 export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDeps) {
@@ -25,10 +19,9 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
 
   // ============== INJECT ================
 
-  const appProps = inject(appPropsKey)!
-  const appIsLock = inject(appIsLockKey)!
-  const appEditTagId = inject(appEditTagIdKey)!
-  const appPlaceholders = inject(appPlaceholdersKey)!
+  const app = injectAppContext('v-tag')
+  const appProps = app.props
+  const appState = app.state
 
   // ============== COMPUTED ==============
 
@@ -41,11 +34,11 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     ) {
       return true
     }
-    return !appIsLock.value
+    return !appState.isLock
   })
 
   const editMyself = computed(() => {
-    return appEditTagId.value == props.tag.id
+    return appState.editTagId == props.tag.id
   })
 
   const editByInput = computed(() => {
@@ -82,21 +75,18 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
 
   // ============== METHODS ==============
 
-  const appStartEditTag = inject(appStartEditTagKey)!
-
   const handleClick = (event: Event) => {
     event.preventDefault()
     if (isEditVisible.value == false) return
 
     if (editMyself.value == false) {
-      appStartEditTag(props.tag)
+      app.actions.startEdit(props.tag)
     }
   }
 
   return {
     appProps,
-    appIsLock,
-    appPlaceholders,
+    appPlaceholders: appState.placeholders,
     isEditVisible,
     inputValue,
     elTagValueContent,

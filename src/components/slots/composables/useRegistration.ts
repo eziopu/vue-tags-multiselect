@@ -1,16 +1,8 @@
-import { ref, computed, watch, watchEffect, inject, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, watchEffect, onBeforeUnmount } from 'vue'
 
-import type { OptionStatusMap, VOptionPropsType } from '../../../types'
-
-import {
-  appRegisterOptionKey,
-  dropdownPropsKey,
-  dropdownOptionStatusKey,
-  logKey,
-  log2Key
-} from '../../../injectionKeys'
-
-import { defaultDropdownProps } from '../models'
+import type { VOptionPropsType } from '../../../types'
+import { injectAppContext } from '../../../composables/appContext'
+import { injectDropdownContext } from './dropdownContext'
 import type { UseRegistrationDeps } from './types'
 
 /**
@@ -23,10 +15,11 @@ export default function useRegistration(
 ) {
   // ============== INJECT ================
 
-  const dropdownProps = inject(dropdownPropsKey) || defaultDropdownProps
-  const dropdownOptionStatus = inject(dropdownOptionStatusKey) || ({} as OptionStatusMap)
-  const log = inject(logKey, () => {})
-  const log2 = inject(log2Key, () => {})
+  const app = injectAppContext('v-tag-option')
+  const dropdown = injectDropdownContext()
+  const dropdownProps = dropdown.props
+  const dropdownOptionStatus = dropdown.optionStatus
+  const { log, log2 } = app.logger
 
   // ============== DATA ================
 
@@ -105,9 +98,8 @@ export default function useRegistration(
   // ============== OPTION REGISTRY ================
   // 讓主元件能直接請這個 option 選取（pushTag()、tag 輸入框按 Enter 對到既有 option）
 
-  const registerOption = inject(appRegisterOptionKey, undefined)
-  if (registerOption != undefined && dropdownProps.system != true) {
-    const unregisterHandle = registerOption({
+  if (dropdownProps.system != true) {
+    const unregisterHandle = app.actions.registerOption({
       key: () => dropdownProps.value,
       value: () => props.value,
       isTitle: () => props.title,

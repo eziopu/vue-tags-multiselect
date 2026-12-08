@@ -1,8 +1,7 @@
-import { computed, watch, onMounted, nextTick, provide } from 'vue'
+import { computed, watch, onMounted, nextTick } from 'vue'
 import type { AppEmit, AppProps, ModelValue, TagModel, TagToken } from '../types'
 import { DEFAULT_OPERATOR } from '../models'
 import toTagToken from '../utils/toTagToken'
-import { appHasModelValueKey } from '../injectionKeys'
 import type { UseModelValueDeps } from './types'
 
 /**
@@ -203,7 +202,6 @@ export default function useModelValue(
   const hasModelValue = computed(
     () => props.modelValue != null && toTokens(props.modelValue).length > 0
   )
-  provide(appHasModelValueKey, hasModelValue)
 
   // 子元件（dropdown／option）都掛載完才能比對 option；dropdown 把 option 資訊寫進
   // dropdownStatus 是 watchEffect，要等下一次 flush，所以先 nextTick。
@@ -222,6 +220,7 @@ export default function useModelValue(
   )
 
   return {
-    tagTokens
+    tagTokens,
+    hasModelValue
   }
 }
