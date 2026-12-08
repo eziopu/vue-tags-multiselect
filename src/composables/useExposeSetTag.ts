@@ -63,13 +63,17 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     const newTag: Partial<TagModel> = {
       value: input.value,
       valueElm: input.valueElm || null,
+      // 值不是來自 option（pushTag() 給的 HTML 或純文字）
+      valueContent: null,
       // 沒指定 class 時沿用暫存 tag 的（dropdown 給的 class），不要蓋成空陣列
       classList: input.classList?.length ? input.classList : stashTag.classList,
       // 暫存 tag 可能還在「選運算子」階段（operator 為 null），這裡一定要決定出運算子
       ...resolveOperator(stashTag.key, input.operator ?? stashTag.operator)
     }
+    // 指定了 titleHtml 就用它，不渲染標題 option 的內容
     if (input.titleElm) {
       newTag.titleElm = input.titleElm
+      newTag.titleContent = null
     }
     dep.finishTag({
       ...stashTag,

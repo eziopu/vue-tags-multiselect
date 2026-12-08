@@ -2,8 +2,9 @@
 /// <reference types="@vitest/browser-playwright" />
 import { afterEach, describe, expect, it } from 'vitest'
 import { cdp, page, userEvent } from 'vitest/browser'
-import { flushPromises } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from '../unit/helpers'
+import ScopedOption from './fixtures/scoped-option.vue'
 
 // jsdom 不算 CSS（變數、媒體查詢），也沒有無障礙樹。這裡在 Chromium 裡確認
 
@@ -90,5 +91,23 @@ describe('螢幕閱讀器（真瀏覽器）', () => {
     await userEvent.click(ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').element)
     await flushPromises()
     await expect.element(page.getByRole('textbox', { name: 'Edit Age' })).toBeVisible()
+  })
+})
+
+describe('使用端的 scoped style 套用到 tag（真瀏覽器）', () => {
+  let wrapper: ReturnType<typeof mount> | undefined
+  afterEach(() => wrapper?.unmount())
+
+  // tag 直接渲染 option 的 slot，元素帶著使用端元件的 scope 屬性；以前複製 HTML 時拿掉了 data-v-*，scoped style 套不到
+  it('option 內容的 scoped style 在 tag 上也生效', async () => {
+    wrapper = mount(ScopedOption, { attachTo: document.body })
+    await userEvent.click(wrapper.find('input').element)
+    await userEvent.click(page.getByRole('option', { name: 'Country' }))
+    await userEvent.click(page.getByRole('option', { name: 'TW Taiwan' }))
+    await flushPromises()
+
+    const flag = wrapper.find('.v-tags-multiselect__tags .flag')
+    expect(flag.exists()).toBe(true)
+    expect(getComputedStyle(flag.element).color).toBe('rgb(200, 0, 0)')
   })
 })

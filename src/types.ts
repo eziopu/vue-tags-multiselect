@@ -1,12 +1,28 @@
+import type { VNode } from 'vue'
+
 // ====== Core Data Models ======
+
+/**
+ * option 的內容（default slot）：tag 直接渲染它，使用端的 scoped style、元件與事件都和 option 一樣。
+ * option 卸載後仍可渲染最後一次的內容（slot 屬於父層，父層還在就能用）
+ */
+export interface OptionContent {
+  render: () => VNode[]
+}
 
 export interface TagModel {
   /** 穩定的 id（建立順序遞增，刪除不會重排）；也是畫面上 tag 的 :key */
   id: number
   key: string | null
   value: string | null
+  /** 值 option 的 HTML 快照：判斷是否為 custom、念給螢幕閱讀器，沒有 valueContent 時直接顯示 */
   valueElm: string | null
+  /** 標題 option 的 HTML 快照（同 valueElm） */
   titleElm: string | null
+  /** 值 option 的內容；tag 優先渲染它。pushTag() 給的 HTML、使用者輸入的值沒有 */
+  valueContent: OptionContent | null
+  /** 標題 option 的內容 */
+  titleContent: OptionContent | null
   classList: string[]
   custom: boolean
   displayValue: boolean
@@ -22,6 +38,7 @@ export interface TagsGroupByKeyModel {
   operatorElm: string | null
   values: TagsGroupByKeyValueModel[]
   titleElm: string | null
+  titleContent: OptionContent | null
   classList: string[]
 }
 
@@ -32,6 +49,7 @@ export interface TagsGroupByKeyValueModel {
   custom: boolean
   value: string | null
   valueElm: string | null
+  valueContent: OptionContent | null
   displayValue: boolean
 }
 
@@ -125,6 +143,8 @@ export interface OptionHandle {
   isUsable: () => boolean
   /** 與使用者點選相同的選取流程；operator 為 pushTag() 指定的運算子 */
   select: (operator?: string | null) => void
+  /** option 的內容（default slot），tag 直接渲染它 */
+  content: OptionContent
 }
 
 // ====== v-model ======
@@ -299,6 +319,8 @@ export interface TagComponentProp {
   value?: string | null
   valueElm?: string | null
   titleElm: string | null
+  titleContent?: OptionContent | null
+  valueContent?: OptionContent | null
   classList: string[]
   custom?: boolean
   displayValue?: boolean
@@ -314,6 +336,7 @@ export interface TagValueComponentProp {
   operator: string | null
   value: string | null
   valueElm: string | null
+  valueContent: OptionContent | null
   custom: boolean
   displayValue: boolean
 }

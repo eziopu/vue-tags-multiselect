@@ -271,12 +271,16 @@ const displayTags = computed<(TagModel | TagsGroupByKeyModel)[]>(() =>
 const tagKey = (tag: TagModel | TagsGroupByKeyModel): number =>
   'values' in tag ? tag.values[0].id : tag.id
 
+// option 註冊表：v-model 組 tag 時要找 option 的內容，所以放在 useModelValue 之前
+const { registerOption, findOptionContent, selectOption, findTitleOption } = useOptionRegistry()
+
 const { hasModelValue } = useModelValue(props, emit, {
   tags,
   tagsGroupByKey,
   setTagToTags,
   editTagId,
   dropdownStatus,
+  findOptionContent,
   log
 })
 
@@ -390,6 +394,7 @@ useStatus(props, emit, {
 const { handleKeydown, keyboardActiveOption } = useKeyboard(props, {
   flow,
   refocus,
+  elApp,
   tags,
   isORChosen,
   keydown,
@@ -423,8 +428,6 @@ const { isClearableVisible, clear } = useClearable(props, emit, {
   init,
   log
 })
-
-const { registerOption, selectOption, findTitleOption } = useOptionRegistry()
 
 const { pushTag } = useExposeSetTag(props, {
   appIsLock,
@@ -492,6 +495,7 @@ provideAppContext({
     isFocusInside: isActiveElementContainApp,
     handleKeydown,
     registerOption,
+    findOptionContent,
     selectOption,
     announce
   },

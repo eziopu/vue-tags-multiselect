@@ -71,7 +71,10 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     if (inputValue.value == props.tag.value) {
       return
     }
-    updateTag({ value: inputValue.value, valueElm: null, displayValue: true }, props.tag.id)
+    updateTag(
+      { value: inputValue.value, valueElm: null, valueContent: null, displayValue: true },
+      props.tag.id
+    )
   }
 
   /** 放棄這次編輯：輸入框退回 tag 原本的值、收起重複提示（Esc、失焦時值重複） */

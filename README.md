@@ -25,7 +25,7 @@ A normal multiselect has one level: you pick values. Here each tag has a structu
 ]
 ```
 
-- **Options are HTML.** An option's content (icons, badges, formatted text) is copied into the tag as it is.
+- **Options are HTML.** A tag shows the option's content as it is: icons, badges, formatted text, even components.
 - **Custom values.** A dropdown can let users type their own value, and the value can be edited inside the tag later.
 - **Operators.** A dropdown can add a step to choose an operator such as `!=` or `>`.
 - **Keyboard.** Arrow keys choose options and tags, Backspace goes back one step, Esc closes and clears.
@@ -148,7 +148,7 @@ const filters = ref<TagToken[]>([])
 Choosing Status → Open, Priority → is not → P1, then Assignee and typing `carol` + Enter gives the array at the top of this page. The default operator `=` is not shown on the tag; other operators appear between the key and the value.
 
 - A dropdown's `value` is the tag's `key`. The `title` option is the key's label; until it is chosen, the other options stay hidden.
-- An option's content is copied into the tag. Put `class="v-hidden-in-dropdown"` or `class="v-hidden-in-tag"` on part of it to show that part in only one place.
+- The tag renders the option's content again. Put `class="v-hidden-in-dropdown"` or `class="v-hidden-in-tag"` on part of it to show that part in only one place.
 - By default (`conjunction` null) a key that is used disappears from the list, and an **OR** option lets the user add another value to it. `conjunction="OR"` always lists every key; `conjunction="AND"` never lets a key be used twice. What two tags with the same key mean (and or or) is up to your app: it is not in the `v-model` output.
 - `merge` (on by default) shows the values of one key and operator in one tag, separated by commas.
 
@@ -267,7 +267,7 @@ A `class` on `<v-tag-dropdown>` is also added to the tags created from it.
 
 ### `<v-tag-option>` props
 
-The option's content is what the dropdown shows and what the tag copies.
+The option's content (its default slot) is what the dropdown shows, and the tag renders it again.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -412,7 +412,7 @@ The layout follows `dir="rtl"`. When the user prefers reduced motion, the dropdo
 
 Where the browser supports the Popover API, the dropdown opens in the top layer: an ancestor with `overflow: hidden` does not cut it off, and it needs no `z-index`. It sits under the input (or under the tag value being edited) with CSS anchor positioning, or with JavaScript where anchor positioning is missing, and moves above the input or lines up with its end edge when there is no room. Without the Popover API it stays inside the component. Its maximum width is the width of the input row, which the dropdown gets as `--v-tags-multiselect__input-width`; use that variable to size it, for example `.v-tags-multiselect__main--dropdowns { min-width: var(--v-tags-multiselect__input-width); }`.
 
-A tag is a copy of the option's HTML without Vue's scoped-style attributes, so the scoped styles of your component do not reach it. Style option content with global CSS, or with `:deep()` under an element of your component (`.filters :deep(.dot)`).
+A tag renders the option's content from your component, so your component's scoped styles apply to it in the tag as they do in the dropdown.
 
 ## Accessibility
 
@@ -448,14 +448,14 @@ Screen-reader texts can be changed with `aria-labels`:
 
 ## Server-side rendering
 
-The component renders with Vue's server renderer (Nuxt, Vite SSR) without errors, and its ids come from Vue's `useId()`, so they match when the page hydrates. The server HTML has no tags: a tag is a copy of an option's rendered HTML, so tags from `v-model` appear once the component mounts in the browser. If that is visible on your page, wrap the component in `<ClientOnly>` (Nuxt) and give it a placeholder of the same height.
+The component renders with Vue's server renderer (Nuxt, Vite SSR) without errors, and its ids come from Vue's `useId()`, so they match when the page hydrates. The server HTML has no tags: tags from `v-model` are matched to options once the options are mounted, so they appear when the component mounts in the browser. If that is visible on your page, wrap the component in `<ClientOnly>` (Nuxt) and give it a placeholder of the same height.
 
 With several Vue apps on one page, give each a different `app.config.idPrefix`.
 
 ## Limitations
 
-- A tag is a snapshot of the option's HTML. Components and event listeners inside the option are not carried into the tag; use the `tag-value` slot for interactive values.
-- Every option is rendered in the dropdown, because the tag copies its HTML, so there is no virtual scrolling. Two dropdowns of 1,000 options each stay responsive; for more, search on the server: listen to `input-value`, show `dropdown-loading`, and replace the options.
+- The tag renders the option's content a second time, so a component inside an option exists twice (once in the dropdown, once in the tag), each with its own state, and runs its setup (for example a request) twice. Clicking a button, link or input inside a tag uses that element and does not start editing the tag; keys pressed in it are left to it. After the option is removed (for example when search results are replaced), the tag keeps rendering its last content.
+- Every option is rendered in the dropdown (the component reads each option's content, and registers it, when it mounts), so there is no virtual scrolling. Two dropdowns of 1,000 options each stay responsive; for more, search on the server: listen to `input-value`, show `dropdown-loading`, and replace the options.
 - Search compares text literally, ignoring case only. To match full-width or accented input, put those characters in the option's value or content.
 
 ## TypeScript Support
@@ -545,6 +545,7 @@ Why:
 - Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are `<button>`s with an accessible name.
 - The dropdown stops growing at 300px and scrolls; the arrow keys scroll the chosen option into view. Change the height with the CSS variable `--v-tags-multiselect__dropdown-max-height`. The options now sit in an inner `.v-tags-multiselect__main--dropdowns__list` element, which is the listbox.
 - The dropdown opens in the top layer (Popover API), so ancestors with `overflow: hidden` no longer cut it off, and near the bottom of the window it moves above the input. Its `z-index` no longer matters, and CSS that placed or sized it relative to the component (`top`, `left`, `width: 100%`) no longer applies; size it with `--v-tags-multiselect__input-width`, the width of the input row (see [Styling](#styling)).
+- A tag renders the option's content (its slot) instead of copying its HTML. Your component's scoped styles now apply to tags (remove `:deep()` workarounds if they now style tags twice), components and event listeners inside an option work in the tag, and a component inside an option is created twice (dropdown and tag). Clicking a button, link or input inside a tag no longer starts editing it. Tag HTML now carries Vue's `data-v-*` attributes; tests that compare tag HTML may need updating. Values from `pushTag()`'s `html` and the `options` data's `html` are still inserted as HTML.
 
 ### New in 2.0
 

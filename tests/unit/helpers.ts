@@ -1,6 +1,7 @@
 import { defineComponent, ref } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import type { DOMWrapper, VueWrapper } from '@vue/test-utils'
+import type { Component } from 'vue'
 import { vTagsMultiselect, vTagDropdown, vTagOption } from '@/index'
 import type { AppProps, ModelValue, PushTagInput } from '@/types'
 
@@ -10,6 +11,7 @@ import type { AppProps, ModelValue, PushTagInput } from '@/types'
  * `state` 傳入 reactive 物件時，slot 可用 `state.xxx` 讀取，測試改它就能模擬選項之後才載入。
  * `errors` 傳入陣列時，Vue 攔到的錯誤（watcher、生命週期等）會放進去，用來確認沒有丟例外。
  * `attachTo` 指定掛載的位置（預設 document.body），例如放進 `<dialog>` 測 Esc。
+ * `components` 讓 slot 裡能用自訂元件（例如放進 option 的元件）。
  */
 export function mountMultiselect(
   slot: string,
@@ -19,10 +21,11 @@ export function mountMultiselect(
     state?: Record<string, unknown>
     errors?: unknown[]
     attachTo?: Element
+    components?: Record<string, Component>
   } = {}
 ) {
   const Harness = defineComponent({
-    components: { vTagsMultiselect, vTagDropdown, vTagOption },
+    components: { vTagsMultiselect, vTagDropdown, vTagOption, ...options.components },
     setup() {
       return {
         model: ref<ModelValue | undefined>(options.model),

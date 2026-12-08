@@ -35,10 +35,8 @@ defineOptions({ name: 'VTagOption' })
 
 const props = defineProps(vOptionProps())
 const emit = defineEmits<{ click: [event?: Event] }>()
-const { elOption, innerHTML, isDisabled, handleClick, selectOption, currentOperator } = useSetTag(
-  props,
-  emit
-)
+const { elOption, innerHTML, content, isDisabled, handleClick, selectOption, currentOperator } =
+  useSetTag(props, emit)
 const { isCanSearch, isSearchable } = useSearch(props, { innerHTML })
 const optionId = useUniqueId('v-tag-option')
 const { isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, {
@@ -50,6 +48,7 @@ const { isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, 
 })
 const { isDuplicateOption } = useRegistration(props, {
   innerHTML,
+  content,
   selectOption,
   isHidden,
   isSearchable,

@@ -4,7 +4,7 @@
     "main": "Vue 3 的複雜多層選擇器。",
     "description": {
       "1": "先選類別再選值：每個 <code class='tag'>&lt;v-tag-dropdown&gt;</code> 是一個 key，裡面的 option 是它的值（中間可以多一步選運算子）",
-      "2": "選取後 option 的 HTML 會原樣複製到 tag 上，tag 可以顯示圖示、徽章或有格式的文字",
+      "2": "選取後 tag 會原樣顯示 option 的內容，tag 可以顯示圖示、徽章、有格式的文字，甚至元件",
       "3": "*也可以用資料（<code class='tag'>options</code> prop）產生選項",
       "4": "v-model 是依選取順序排列的 tag 陣列，每個 tag 為 <code class='tag'>{'{'} key, operator, value {'}'}</code>"
     },
@@ -251,7 +251,7 @@
           "title": "只在下拉選單或 tag 中隱藏",
           "mains": {
             "1": "在 <code class='tag'>&lt;v-tag-option&gt;</code> 內的元素加上以下 class，就能只在其中一處隱藏",
-            "2": "因為 option 的 HTML 會複製到 tag 上，也可以加入自己的樣式"
+            "2": "因為 tag 渲染的是 option 的內容，也可以加入自己的樣式（scoped style 也會套用）"
           },
           "v-hidden-in-dropdown": "只在下拉選單中隱藏",
           "v-hidden-in-tag": "只在 tag 中隱藏"
@@ -499,7 +499,8 @@
             "6": "Backspace（和「返回」選項）一次退一步：運算子 → 標題 → 使用者選的 OR → 最後一個值。開啟 <code class='tag'>merge</code> 時只刪一個值，不是整組",
             "7": "只有輸入框在 Tab 順序裡（根元素與 tag 的值不在），刪除鈕改為有名稱的 <code class='tag'>&lt;button&gt;</code>",
             "8": "下拉選單最高 300px，超過就捲動；用上下鍵選到的 option 會自動捲進看得到的範圍。高度用 CSS 變數 <code class='tag'>--v-tags-multiselect__dropdown-max-height</code> 調整。選項改放在內層的 <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code>（也就是 listbox）",
-            "9": "下拉選單改放進 top layer（Popover API）：祖先元素的 <code class='tag'>overflow: hidden</code> 不會再把它裁掉，靠近視窗底部時會翻到輸入框上方。<code class='tag'>z-index</code> 不再有作用，以元件為基準定位或設定寬度的 CSS（<code class='tag'>top</code>、<code class='tag'>left</code>、<code class='tag'>width: 100%</code>）也不再適用；寬度請用 <code class='tag'>--v-tags-multiselect__input-width</code>（輸入框那一列的寬度）"
+            "9": "下拉選單改放進 top layer（Popover API）：祖先元素的 <code class='tag'>overflow: hidden</code> 不會再把它裁掉，靠近視窗底部時會翻到輸入框上方。<code class='tag'>z-index</code> 不再有作用，以元件為基準定位或設定寬度的 CSS（<code class='tag'>top</code>、<code class='tag'>left</code>、<code class='tag'>width: 100%</code>）也不再適用；寬度請用 <code class='tag'>--v-tags-multiselect__input-width</code>（輸入框那一列的寬度）",
+            "10": "tag 改成直接渲染 option 的內容（slot），不再複製 option 的 HTML。元件的 scoped style 現在會套用到 tag（原本為了 tag 寫的 <code class='tag'>:deep()</code> 如果變成重複套用就拿掉）；option 裡的元件與事件在 tag 裡也會運作，而 option 裡的元件會建立兩份（選單與 tag 各一）。點 tag 裡的按鈕、連結或輸入框不再進入編輯。tag 的 HTML 現在帶有 Vue 的 <code class='tag'>data-v-*</code> 屬性，比對 tag HTML 的測試可能要更新。<code class='tag'>pushTag()</code> 的 <code class='tag'>html</code> 與 <code class='tag'>options</code> 資料的 <code class='tag'>html</code> 照樣以 HTML 插入"
           }
         },
         "new": {

@@ -129,6 +129,7 @@ export default function useModelValue(
       key,
       value,
       titleElm: status.titleElm,
+      titleContent: dep.findOptionContent(key, null),
       classList: status.classList,
       custom: status.custom,
       operator: operator.value,
@@ -137,7 +138,12 @@ export default function useModelValue(
 
     const option = status.options[value]
     if (option != undefined) {
-      return { ...base, valueElm: option.valueElm, displayValue: option.displayValue }
+      return {
+        ...base,
+        valueElm: option.valueElm,
+        valueContent: dep.findOptionContent(key, value),
+        displayValue: option.displayValue
+      }
     }
 
     if (status.custom) {

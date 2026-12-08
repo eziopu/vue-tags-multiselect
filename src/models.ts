@@ -53,6 +53,8 @@ export function getTagModel(item: Partial<TagModel> = {}): TagModel {
     value: item.value || null,
     valueElm: item.valueElm || null,
     titleElm: item.titleElm || null,
+    valueContent: item.valueContent ?? null,
+    titleContent: item.titleContent ?? null,
     classList: item.classList || [],
     custom: item.custom || false,
     displayValue: item.displayValue || false,
@@ -71,6 +73,7 @@ export function getTagsGroupByKeyModel(
     operatorElm: item.operatorElm ?? null,
     values: item.values || [],
     titleElm: item.titleElm || getTagModel().titleElm,
+    titleContent: item.titleContent ?? null,
     classList: item.classList || getTagModel().classList
   }
 }
@@ -85,6 +88,7 @@ export function getTagsGroupByKeyValueModel(
     custom: item.custom || getTagModel().custom,
     value: item.value || getTagModel().value,
     valueElm: item.valueElm || getTagModel().valueElm,
+    valueContent: item.valueContent ?? null,
     displayValue: item.displayValue || getTagModel().displayValue
   }
 }

@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref } from 'vue'
-import type { OperatorOption } from '../../../types'
+import type { OperatorOption, OptionContent } from '../../../types'
 
 export interface UseSearchDeps {
   innerHTML: ComputedRef<string | null>
@@ -15,6 +15,7 @@ export interface UseOptionDeps {
 
 export interface UseRegistrationDeps {
   innerHTML: ComputedRef<string | null>
+  content: OptionContent
   selectOption: (event?: Event, operator?: string | null) => void
   isHidden: ComputedRef<boolean>
   isSearchable: ComputedRef<boolean>

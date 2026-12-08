@@ -111,15 +111,27 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const init = dep.init
 
-  /** 事件來自 option 裡內嵌的元素（例如 pushTag 搭配的 DatePicker 輸入框）：按鍵交給該元素自己處理 */
-  const isFromOptionContent = (event: KeyboardEvent): boolean => {
+  /**
+   * 事件來自 option 或 tag 裡內嵌的元素（例如 pushTag 搭配的 DatePicker 輸入框；tag 直接渲染 option 的內容，
+   * 裡面的輸入框、按鈕也在）：按鍵交給該元素自己處理
+   */
+  const isFromEmbeddedContent = (event: KeyboardEvent): boolean => {
     const target = event.target
     if (!(target instanceof Element)) {
       return false
     }
     const option = target.closest('.v-option')
     // 只看自己選單裡的 option：本元件被放在別的元件的 option 裡時，自己的輸入框照常處理
-    return option != null && option !== target && elDropdown.value?.contains(option) == true
+    if (option != null && option !== target && elDropdown.value?.contains(option) == true) {
+      return true
+    }
+    // tag 的標題與值的內容（不含內容本身：就地編輯非 custom 的值時焦點在它上面，上下鍵要照常選 option）
+    const content = target.closest('.v-tag__value--content, .v-tag__title')
+    return (
+      content != null &&
+      content !== target &&
+      content.closest('.v-tags-multiselect') === dep.elApp.value
+    )
   }
 
   /** 事件來自 tag 的值輸入框（就地編輯 custom 值）：Enter、Backspace、左右鍵由那個輸入框自己處理 */
@@ -134,7 +146,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     event: KeyboardEvent,
     options: { fromTagInput?: boolean } = {}
   ): Promise<void> => {
-    if (isFromOptionContent(event)) {
+    if (isFromEmbeddedContent(event)) {
       return
     }
 

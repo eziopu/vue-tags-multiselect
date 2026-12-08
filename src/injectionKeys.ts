@@ -9,6 +9,7 @@ import type {
   OptionHandle,
   OptionStatusMap,
   OperatorOption,
+  OptionContent,
   AppProps,
   VDropdownPropsType
 } from './types'
@@ -77,6 +78,8 @@ export interface AppActions {
   handleKeydown: (event: KeyboardEvent, options?: { fromTagInput?: boolean }) => Promise<void>
   /** option 註冊自己的選取函式；回傳取消註冊 */
   registerOption: (handle: OptionHandle) => () => void
+  /** 某個 option 的內容（value 為 null 時是標題 option）；找不到為 null */
+  findOptionContent: (key: string, value: string | null) => OptionContent | null
   /** 請指定的 option 選取（與使用者點選相同）；找不到回傳 false */
   selectOption: (key: string, value: string, operator?: string | null) => boolean
   /** 透過元件的 live region 念一段文字給螢幕閱讀器 */

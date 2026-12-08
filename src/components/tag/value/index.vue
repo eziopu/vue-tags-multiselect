@@ -26,8 +26,12 @@
     >
       <!-- 沒給 tag-value slot、或 slot 對這個 tag 沒渲染任何東西時，顯示預設內容 -->
       <slot name="tag-value" :tag="slotTag">
-        <!-- 只有 option 的內容（開發者寫的 HTML）用 v-html；value 可能來自使用者輸入或外部 v-model，一律純文字 -->
-        <span v-if="valueHtml != null" class="v-tag__value--html" v-html="valueHtml" />
+        <!-- option 的內容直接渲染它的 slot；沒有時（pushTag() 的 html）才用 HTML 快照。
+             value 可能來自使用者輸入或外部 v-model，一律純文字 -->
+        <span v-if="valueContent != null" class="v-tag__value--html">
+          <OptionContent :content="valueContent" />
+        </span>
+        <span v-else-if="valueHtml != null" class="v-tag__value--html" v-html="valueHtml" />
         <template v-else>{{ tag.value }}</template>
       </slot>
     </div>
@@ -58,6 +62,7 @@ import useDelete from './composables/useDelete'
 import useInput from './composables/useInput'
 import useValue from './composables/useValue'
 import useKeyboard from './composables/useKeyboard'
+import OptionContent from '../option-content'
 import useUniqueId from '../../../composables/useUniqueId'
 
 defineOptions({ name: 'VTagValue' })
@@ -124,6 +129,7 @@ const valueHtml = computed(() => {
   const tag = props.tag
   return tag.displayValue || !tag.valueElm ? null : tag.valueElm
 })
+const valueContent = computed(() => (valueHtml.value == null ? null : props.tag.valueContent))
 
 const slotTag = computed(() => toTagToken(props.tag))
 </script>

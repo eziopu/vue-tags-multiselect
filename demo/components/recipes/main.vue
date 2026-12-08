@@ -26,7 +26,7 @@ const i18n = 'ui.page.recipes'
 </template>
 
 <style lang="scss">
-// 不用 scoped：tag 複製的是 option 的 HTML（不帶 data-v-*），scoped 樣式套不到 tag 上
+// 不用 scoped：樣式給底下四個範例元件共用（scoped 只套用到本元件自己 template 裡的元素）
 #recipes {
   .recipes-output {
     margin: 6px 0 12px;

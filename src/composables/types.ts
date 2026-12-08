@@ -36,6 +36,7 @@ export type UseModelValueDeps = Pick<
   'tags' | 'tagsGroupByKey' | 'setTagToTags' | 'editTagId'
 > &
   Pick<PreprocessedApi, 'dropdownStatus'> &
+  Pick<OptionRegistryApi, 'findOptionContent'> &
   Pick<LogApi, 'log'>
 
 export type UseElInputDeps = Pick<TagApi, 'tags' | 'stashTag'> &
@@ -73,7 +74,7 @@ export type UseStatusDeps = Pick<ElInputApi, 'elInputValue'> &
 
 export type UseKeyboardDeps = { flow: FlowApi } & Pick<
   AppApi,
-  'refocus' | 'isORChosen' | 'keydown' | 'elTags' | 'init' | 'isActiveElementContainApp'
+  'refocus' | 'isORChosen' | 'keydown' | 'elApp' | 'elTags' | 'init' | 'isActiveElementContainApp'
 > &
   Pick<TagApi, 'tags' | 'stashTag' | 'setTagToTags' | 'deleteTags' | 'editTagId'> &
   Pick<ElInputApi, 'elInputValue'> &

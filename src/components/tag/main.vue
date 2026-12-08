@@ -8,14 +8,11 @@
       }
     ]"
   >
-    <div
-      v-if="tag.titleElm"
-      v-html="tag.titleElm"
-      :class="{
-        'v-tag__title': true,
-        'no-value': !tag.values && !tag.value
-      }"
-    />
+    <!-- 標題：有 option 的內容就直接渲染它（使用端的 scoped style、元件都帶得過來），否則用 HTML 快照（pushTag() 的 titleHtml） -->
+    <div v-if="tag.titleContent" :class="titleClass">
+      <OptionContent :content="tag.titleContent" />
+    </div>
+    <div v-else-if="tag.titleElm" :class="titleClass" v-html="tag.titleElm" />
     <!-- operatorElm 是 dropdown 設定的 label（開發者寫的 HTML）；沒有時是 pushTag() 指定的運算子，用純文字 -->
     <div
       v-if="isOperatorVisible && tag.operatorElm != null"
@@ -54,6 +51,7 @@
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import ValueRender from './value/index.vue'
+import OptionContent from './option-content'
 import PartialClose from '../partial/close.vue'
 
 import { computed } from 'vue'
@@ -144,6 +142,11 @@ const deletes = (event: Event) => {
 
 // TagComponentProp.id 為 optional，但 ValueRender 需要 TagValueComponentProp（id required）
 // v-if="tag.valueElm || tag.value" 條件下 tag 必為有 id 的完整 tag
+const titleClass = computed(() => ({
+  'v-tag__title': true,
+  'no-value': !props.tag.values && !props.tag.value
+}))
+
 const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponentProp
 </script>
 

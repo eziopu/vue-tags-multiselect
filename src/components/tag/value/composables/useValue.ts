@@ -4,6 +4,7 @@ import useSafeTimeout from '../../../../composables/useSafeTimeout'
 
 import { injectAppContext } from '../../../../composables/appContext'
 import type { TagValueProps, UseValueDeps } from './types'
+import isInsideInteractive from '../../../../utils/isInsideInteractive'
 
 export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDeps) {
   // props.tag 不能先存成變數：merge 時 tag 物件每次重算都是新的，存起來會讀到舊的 tag
@@ -76,6 +77,8 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
   // ============== METHODS ==============
 
   const handleClick = (event: Event) => {
+    // 點到 tag 內容裡的按鈕、連結、輸入框等（option 的內容渲染過來的）：交給該元素處理，不進入編輯，也不擋預設行為
+    if (isInsideInteractive(event.target, elTagValueContent.value)) return
     event.preventDefault()
     if (isEditVisible.value == false) return
 

@@ -104,7 +104,8 @@ export default function useRegistration(
       value: () => props.value,
       isTitle: () => props.title,
       isUsable: () => !isDuplicateOption.value,
-      select: (operator) => dep.selectOption(undefined, operator)
+      select: (operator) => dep.selectOption(undefined, operator),
+      content: dep.content
     })
     onBeforeUnmount(unregisterHandle)
   }

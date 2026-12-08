@@ -1,7 +1,7 @@
-import { ref, computed } from 'vue'
+import { ref, computed, markRaw, onBeforeUnmount, useSlots } from 'vue'
 
 import { getTagModel } from '../../../models'
-import type { OperatorOption, TagModel, VOptionPropsType } from '../../../types'
+import type { OperatorOption, OptionContent, TagModel, VOptionPropsType } from '../../../types'
 
 import clearHTML from '../../../utils/clearHTML'
 import useDomVersion from '../../../composables/useDomVersion'
@@ -66,6 +66,24 @@ export default function useSetTag(
     return dropdownState.operators[0]
   })
 
+  // tag 直接渲染 option 的 default slot（使用端的 scoped style、元件、事件都帶得過去）。
+  // slot 裡讀到的響應式資料（例如 $t() 的語系）由 tag 的渲染自己追蹤；另外讀 innerHTML，
+  // 父層換掉 slot 的內容（例如 v-for 的資料換了一份）時 option 重繪、innerHTML 改變，tag 也跟著重繪。
+  // option 卸載後 innerHTML 不會再變，只渲染最後一次的 slot（slot 屬於父層，父層還在就能用）
+  const slots = useSlots()
+  let isUnmounted = false
+  onBeforeUnmount(() => {
+    isUnmounted = true
+  })
+  const content: OptionContent = markRaw({
+    render: () => {
+      if (!isUnmounted) {
+        void innerHTML.value
+      }
+      return slots.default?.() ?? []
+    }
+  })
+
   const prototypeStashTag = computed(() => {
     const result = Object.seal({ ...getTagModel() })
     result.custom = dropdownProps.custom
@@ -105,9 +123,14 @@ export default function useSetTag(
       return
     }
 
-    const tag = props.title
-      ? prototypeStashTag.value
-      : withOperator(prototypeStashTag.value, operator)
+    // 標題的內容在選取時才找：註冊表不是響應式的，放進 computed 會留著還沒註冊時的結果
+    const tag: TagModel = props.title
+      ? { ...prototypeStashTag.value, titleContent: content }
+      : {
+          ...withOperator(prototypeStashTag.value, operator),
+          valueContent: content,
+          titleContent: app.actions.findOptionContent(dropdownProps.value, null)
+        }
 
     // 編輯中、標題、值各走主元件的哪一步，由 useFlow 決定
     app.actions.applyOptionTag(tag)
@@ -125,6 +148,7 @@ export default function useSetTag(
     selectOption,
     currentOperator,
     innerHTML,
+    content,
     handleClick
   }
 }

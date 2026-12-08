@@ -4,7 +4,7 @@
     "main": "A complex multi-selector for Vue 3.",
     "description": {
       "1": "Pick a key, then its values: each <code class='tag'>&lt;v-tag-dropdown&gt;</code> is a key, and its options are the values (an operator step can be added in between)",
-      "2": "The option's HTML is copied into the tag as is, so tags can show icons, badges and formatted text",
+      "2": "A tag shows the option's content as it is, so tags can show icons, badges, formatted text and even components",
       "3": "*Options can also be generated from data (the <code class='tag'>options</code> prop)",
       "4": "v-model is an array of tags in selection order, each <code class='tag'>{'{'} key, operator, value {'}'}</code>"
     },
@@ -251,7 +251,7 @@
           "title": "Hide content in the dropdown or the tag only",
           "mains": {
             "1": "Add these class names to elements inside <code class='tag'>&lt;v-tag-option&gt;</code> to hide them in one place only",
-            "2": "Since the option's HTML is copied into the tag, you can also add your own styles"
+            "2": "Since the tag renders the option's content, you can also add your own styles (scoped styles apply too)"
           },
           "v-hidden-in-dropdown": "Hidden only in the dropdown",
           "v-hidden-in-tag": "Hidden only in the tag"
@@ -499,7 +499,8 @@
             "6": "Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With <code class='tag'>merge</code>, it deletes one value, not the whole group",
             "7": "Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are <code class='tag'>&lt;button&gt;</code>s with an accessible name",
             "8": "The dropdown stops growing at 300px and scrolls; the arrow keys scroll the chosen option into view. Change the height with the CSS variable <code class='tag'>--v-tags-multiselect__dropdown-max-height</code>. The options now sit in an inner <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code> element, which is the listbox",
-            "9": "The dropdown opens in the top layer (Popover API), so ancestors with <code class='tag'>overflow: hidden</code> no longer cut it off, and near the bottom of the window it moves above the input. Its <code class='tag'>z-index</code> no longer matters, and CSS that placed or sized it relative to the component (<code class='tag'>top</code>, <code class='tag'>left</code>, <code class='tag'>width: 100%</code>) no longer applies; size it with <code class='tag'>--v-tags-multiselect__input-width</code>, the width of the input row"
+            "9": "The dropdown opens in the top layer (Popover API), so ancestors with <code class='tag'>overflow: hidden</code> no longer cut it off, and near the bottom of the window it moves above the input. Its <code class='tag'>z-index</code> no longer matters, and CSS that placed or sized it relative to the component (<code class='tag'>top</code>, <code class='tag'>left</code>, <code class='tag'>width: 100%</code>) no longer applies; size it with <code class='tag'>--v-tags-multiselect__input-width</code>, the width of the input row",
+            "10": "A tag renders the option's content (its slot) instead of copying its HTML. Your component's scoped styles now apply to tags (remove <code class='tag'>:deep()</code> workarounds if they now style tags twice), components and event listeners inside an option work in the tag, and a component inside an option is created twice (dropdown and tag). Clicking a button, link or input inside a tag no longer starts editing it. Tag HTML now carries Vue's <code class='tag'>data-v-*</code> attributes; tests that compare tag HTML may need updating. Values from <code class='tag'>pushTag()</code>'s <code class='tag'>html</code> and the <code class='tag'>options</code> data's <code class='tag'>html</code> are still inserted as HTML"
           }
         },
         "new": {

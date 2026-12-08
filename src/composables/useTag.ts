@@ -45,7 +45,8 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
               operatorElm: item.operatorElm,
               classList: item.classList,
               values: [getTagsGroupByKeyValueModel(item)],
-              titleElm: item.titleElm
+              titleElm: item.titleElm,
+              titleContent: item.titleContent
             } as Partial<TagsGroupByKeyModel>)
           )
         }
@@ -151,11 +152,13 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     const oldValue = tag.value
     tag.value = item.value || null
     tag.valueElm = item.valueElm || null
+    tag.valueContent = item.valueContent ?? null
     tag.displayValue = !!item.displayValue
     // 編輯中的 tag 同時也是暫存 tag（進入編輯時 setStashTag），保持一致
     if (tag.id === editTagId.value && stashTag.key === tag.key) {
       stashTag.value = tag.value
       stashTag.valueElm = tag.valueElm
+      stashTag.valueContent = tag.valueContent
       stashTag.displayValue = tag.displayValue
     }
     log(`${tag.key} tag update`, `success`)
