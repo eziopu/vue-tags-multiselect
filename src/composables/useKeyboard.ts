@@ -7,17 +7,13 @@ import type { UseKeyboardDeps } from './types'
 export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardDeps) {
   // ============== DEPENDENCIES ==============
 
-  const focusApp = dep.focusApp
+  const { flow, refocus } = dep
 
   const tags = dep.tags
-
-  const conjunction = dep.conjunction
 
   const keydown = dep.keydown
 
   const elInputValue = dep.elInputValue
-
-  const isEditMode = dep.isEditMode
 
   const stashTag = dep.stashTag
 
@@ -55,7 +51,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const horizontalClickEnable = ref(true)
   const isActiveElementContainApp = dep.isActiveElementContainApp
-  const focusReInit = dep.focusReInit
   watch(
     () => keydown.horizontalIndex,
     async (value: number) => {
@@ -68,9 +63,9 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       if (value != -1) {
         ;(tagValues[tagValues.length - 1 - value] as HTMLElement | undefined)?.click()
       } else {
+        // 左右鍵離開最右邊的 tag：回到主輸入框（結束編輯）
         if (isActiveElementContainApp() == true) {
-          focusReInit.value = true
-          focusApp()
+          refocus()
         }
       }
     }
@@ -99,8 +94,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   // ============== METHODS ==============
 
-  const setStashTag = dep.setStashTag
-
   const deleteTags = dep.deleteTags
 
   // 這兩個常在 await nextTick() 之後呼叫，元件可能已卸載：沒有元素就當成空的
@@ -118,7 +111,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   }
 
   const init = dep.init
-  const isPassTagInputBlur = dep.isPassTagInputBlur
 
   /** 事件來自 option 裡內嵌的元素（例如 pushTag 搭配的 DatePicker 輸入框）：按鍵交給該元素自己處理 */
   const isFromOptionContent = (event: KeyboardEvent): boolean => {
@@ -183,7 +175,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
               handleSystemOption()
             } else {
               log(`click option`)
-              isPassTagInputBlur.value = true
               option!.click()
             }
             keydown.verticalIndex = -1
@@ -200,23 +191,18 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
           }
 
           // 同一個值（含運算子）已經有 tag 時 setTagToTags 不會再建一個，其餘照建立成功處理（清掉輸入）
-          if (props.creatable == true && stashTag.key == null && isEditMode.value == false) {
+          if (props.creatable == true && flow.phase.value == 'key') {
             setTagToTags(newTag)
             log(`initialize`)
             init()
           }
 
-          if (
-            stashTag.key != null &&
-            stashTag.value == null &&
-            stashTag.operator != null &&
-            stashTag.custom == true
-          ) {
-            setTagToTags({
+          // custom dropdown 選完標題（與運算子）後輸入自己的值
+          if (flow.phase.value == 'value' && stashTag.custom == true) {
+            flow.finishTag({
               ...stashTag,
               ...newTag
             })
-            setStashTag()
             log(`initialize`)
             init()
           }
@@ -308,13 +294,12 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       event.stopPropagation()
     }
 
-    if (editTagId.value != -1) {
+    if (flow.phase.value == 'editing') {
       log(`cancel editing the tag`)
       consume()
       dep.dismissDropdown()
       init()
-      focusReInit.value = true
-      focusApp()
+      refocus()
       return
     }
 
@@ -326,32 +311,26 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       return
     }
 
-    if (elInputValue.value != '' || stashTag.key != null || dep.isORChosen.value == true) {
+    if (elInputValue.value != '' || flow.isPicking.value || dep.isORChosen.value == true) {
       log(`clear the input and the unfinished tag`)
       consume()
       init()
     }
   }
 
-  /** Backspace／Delete（輸入框沒有字時）：依序退回暫存 tag、刪除編輯中的 tag、取消 OR、刪除最後一個 tag */
-  // 一次退一步，順序與選取相反：運算子 → 標題 → 使用者選的 OR → 最後一個值
+  /**
+   * Backspace／Delete（輸入框沒有字時）：一次退一步，和系統選單的 Undo 相同（運算子 → 標題 → 使用者選的 OR）；
+   * 編輯中的 tag（非 custom）直接刪掉；沒有可退的就刪最後一個 tag
+   */
   const handleBackspace = (): void => {
-    if (stashTag.key != null && stashTag.value == null) {
-      dep.undoStashTag()
-      return
-    }
-
-    if (isEditMode.value == true && stashTag.custom == false) {
+    if (flow.phase.value == 'editing' && stashTag.custom == false) {
       log(`delete the tag`)
       deleteTags([editTagId.value])
-      focusApp()
+      refocus()
       return
     }
 
-    // 只清掉使用者透過系統 option 選的 OR；props 固定的 OR／AND 不受 Backspace 影響
-    if (dep.isORChosen.value == true) {
-      log(`clear conjunction`)
-      conjunction.value = ''
+    if (flow.back()) {
       return
     }
 
@@ -366,8 +345,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
 
   const isUndoOptionVisible = dep.isUndoOptionVisible
   const isORConjunctionOptionVisible = dep.isORConjunctionOptionVisible
-  const elOptionUndo = dep.elOptionUndo
-  const elOptionORConjunction = dep.elOptionORConjunction
 
   const isHoverSystemOption = (): boolean => {
     return (
@@ -380,10 +357,10 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   const handleSystemOption = (): void => {
     if (isUndoOptionVisible.value) {
       log(`click undo option`)
-      elOptionUndo()
+      flow.undo()
     } else if (isORConjunctionOptionVisible.value) {
       log(`click OR conjunction option`)
-      elOptionORConjunction()
+      flow.chooseOR()
     }
   }
 

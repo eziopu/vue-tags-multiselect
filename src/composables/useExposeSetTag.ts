@@ -15,7 +15,7 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
 
   // ============== METHODS ==============
 
-  const focusApp = dep.focusApp
+  const refocus = dep.refocus
 
   const updateTag = dep.updateTag
 
@@ -71,12 +71,10 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     if (input.titleElm) {
       newTag.titleElm = input.titleElm
     }
-    setTagToTags({
+    dep.finishTag({
       ...stashTag,
       ...newTag
     })
-    setStashTag()
-    focusApp()
   }
 
   /** 對外的參數名稱（html、titleHtml、class）轉成內部 tag 的欄位 */
@@ -131,7 +129,7 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
           valueElm: input.valueElm,
           classList: input.classList
         })
-        focusApp()
+        refocus()
         return isUpdated ? done('update tag') : fail('tag value is repeat')
       }
       // 用上面決定的運算子（getTagModel 會把 undefined 補成預設，不能用 input.operator）

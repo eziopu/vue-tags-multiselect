@@ -10,12 +10,7 @@ import normalizeOperators from '../../../utils/operators'
 import {
   appPropsKey,
   appStashTagKey,
-  appEditTagIdKey,
-  appUpdateTagKey,
-  appReFocusKey,
-  appNextReFocusDontInitKey,
-  appSetStashTagKey,
-  appSetTagToTagsKey,
+  appApplyOptionTagKey,
   dropdownPropsKey,
   dropdownClassListKey,
   dropdownGetTitleInnerHTMLKey,
@@ -36,12 +31,7 @@ export default function useSetTag(
   // ============== INJECTs ================
 
   const appProps = inject(appPropsKey)!
-  const appEditTagId = inject(appEditTagIdKey)!
-  const appUpdateTag = inject(appUpdateTagKey)!
-  const appReFocus = inject(appReFocusKey)!
-  const appNextReFocusDontInit = inject(appNextReFocusDontInitKey)!
-  const appSetStashTag = inject(appSetStashTagKey)!
-  const appSetTagToTags = inject(appSetTagToTagsKey)!
+  const appApplyOptionTag = inject(appApplyOptionTagKey)!
 
   const dropdownProps = inject(dropdownPropsKey, defaultDropdownProps)
   const dropdownClassList = inject(
@@ -141,21 +131,8 @@ export default function useSetTag(
       ? prototypeStashTag.value
       : withOperator(prototypeStashTag.value, operator)
 
-    // 編輯模式
-    if (appEditTagId.value != -1) {
-      appUpdateTag(tag)
-      appReFocus()
-      return
-    }
-
-    if (tag.valueElm != null) {
-      appSetTagToTags(tag)
-      appSetStashTag()
-    } else {
-      appSetStashTag(tag)
-      appNextReFocusDontInit()
-    }
-    appReFocus()
+    // 編輯中、標題、值各走主元件的哪一步，由 useFlow 決定
+    appApplyOptionTag(tag)
   }
 
   // 使用者操作（滑鼠點擊、鍵盤 Enter 會呼叫 option.click()）才擋 disabled

@@ -9,7 +9,7 @@ import {
   appBlurKey,
   appIsActiveToFalseKey,
   isActiveElementContainAppKey,
-  appConsumePassTagInputBlurKey,
+  appIsApplyingOptionToEditKey,
   appAnnounceKey,
   appPlaceholdersKey
 } from '../../../../injectionKeys'
@@ -125,9 +125,10 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   }
 
   const deleteTag = dep.deleteTag
-  const appConsumePassTagInputBlur = inject(appConsumePassTagInputBlurKey)!
+  const appIsApplyingOptionToEdit = inject(appIsApplyingOptionToEditKey)!
   const elInputBlur = () => {
-    if (appConsumePassTagInputBlur()) {
+    // 選了 option 改寫這個 tag（鍵盤 Enter、輸入的值對到 option）時焦點移走：option 已經寫回，打的字不再寫回
+    if (appIsApplyingOptionToEdit()) {
       return
     }
 

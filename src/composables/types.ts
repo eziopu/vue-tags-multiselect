@@ -7,6 +7,7 @@ import type useTag from './useTag'
 import type useElInput from './useElInput'
 import type useApp from './useApp'
 import type useSystemOption from './useSystemOption'
+import type useFlow from './useFlow'
 import type useElDropdown from './useElDropdown'
 import type useExposeSetTag from './useExposeSetTag'
 import type useOptionRegistry from './useOptionRegistry'
@@ -19,6 +20,7 @@ type TagApi = ReturnType<typeof useTag>
 type ElInputApi = ReturnType<typeof useElInput>
 type AppApi = ReturnType<typeof useApp>
 type SystemOptionApi = ReturnType<typeof useSystemOption>
+type FlowApi = ReturnType<typeof useFlow>
 type ElDropdownApi = ReturnType<typeof useElDropdown>
 type ExposeSetTagApi = ReturnType<typeof useExposeSetTag>
 type OptionRegistryApi = ReturnType<typeof useOptionRegistry>
@@ -43,14 +45,19 @@ export type UseAppDeps = Pick<ElInputApi, 'elInput' | 'elInputValue'> &
   Pick<TagApi, 'editTagId' | 'setStashTag'> &
   Pick<LogApi, 'log' | 'log2' | 'log3'>
 
-export type UseSystemOptionDeps = Pick<
+export type UseFlowDeps = Pick<
   TagApi,
-  'tags' | 'tagsGroupByTitle' | 'stashTag' | 'isEditMode' | 'tagsGroupByKey' | 'setStashTag'
+  'tags' | 'stashTag' | 'editTagId' | 'setStashTag' | 'setTagToTags' | 'updateTag'
 > &
-  Pick<AppApi, 'focusReInit' | 'conjunction' | 'isORChosen' | 'elAppFocus'> &
+  Pick<AppApi, 'conjunction' | 'isORChosen' | 'init' | 'refocus' | 'appEnable'> &
   Pick<ElInputApi, 'elInputValue'> &
-  Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown'> &
+  Pick<PreprocessedApi, 'dropdownStatus'> &
   Pick<LogApi, 'log'>
+
+export type UseSystemOptionDeps = Pick<TagApi, 'tagsGroupByTitle' | 'stashTag' | 'tagsGroupByKey'> &
+  Pick<AppApi, 'conjunction' | 'isORChosen'> &
+  Pick<FlowApi, 'phase' | 'isPicking'> &
+  Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown'>
 
 export type UseElDropdownDeps = Pick<AppApi, 'isActive' | 'elApp' | 'elControls'> &
   Pick<ElInputApi, 'elInputValue'> &
@@ -64,32 +71,15 @@ export type UseStatusDeps = Pick<ElInputApi, 'elInputValue'> &
   Pick<PreprocessedApi, 'appIsFinish' | 'isAllDropdownIsDown'> &
   Pick<LogApi, 'log'>
 
-export type UseKeyboardDeps = Pick<
+export type UseKeyboardDeps = { flow: FlowApi } & Pick<
   AppApi,
-  | 'focusApp'
-  | 'conjunction'
-  | 'isORChosen'
-  | 'keydown'
-  | 'elTags'
-  | 'init'
-  | 'isActiveElementContainApp'
-  | 'focusReInit'
+  'refocus' | 'isORChosen' | 'keydown' | 'elTags' | 'init' | 'isActiveElementContainApp'
 > &
-  Pick<
-    TagApi,
-    'tags' | 'isEditMode' | 'stashTag' | 'setTagToTags' | 'setStashTag' | 'deleteTags' | 'editTagId'
-  > &
+  Pick<TagApi, 'tags' | 'stashTag' | 'setTagToTags' | 'deleteTags' | 'editTagId'> &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<ElDropdownApi, 'elDropdown' | 'isElDropdownVisible' | 'dismissDropdown' | 'reopenDropdown'> &
-  Pick<PreprocessedApi, 'appIsLock' | 'isPassTagInputBlur'> &
-  Pick<
-    SystemOptionApi,
-    | 'isUndoOptionVisible'
-    | 'isORConjunctionOptionVisible'
-    | 'elOptionUndo'
-    | 'elOptionORConjunction'
-    | 'undoStashTag'
-  > &
+  Pick<PreprocessedApi, 'appIsLock'> &
+  Pick<SystemOptionApi, 'isUndoOptionVisible' | 'isORConjunctionOptionVisible'> &
   Pick<LogApi, 'log'>
 
 export type UseClearableDeps = Pick<TagApi, 'tags' | 'tagsGroupByTitle' | 'isEditMode'> &
@@ -102,7 +92,8 @@ export type UseExposeSetTagDeps = Pick<PreprocessedApi, 'appIsLock' | 'dropdownS
     TagApi,
     'isEditMode' | 'stashTag' | 'updateTag' | 'isDuplicateTag' | 'setStashTag' | 'setTagToTags'
   > &
-  Pick<AppApi, 'focusApp'> &
+  Pick<AppApi, 'refocus'> &
+  Pick<FlowApi, 'finishTag'> &
   Pick<OptionRegistryApi, 'selectOption' | 'findTitleOption'> &
   Pick<LogApi, 'log' | 'log3'>
 

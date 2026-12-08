@@ -1,5 +1,5 @@
 import { ref, reactive, watch, computed, provide, readonly } from 'vue'
-import type { KeydownModel, AppProps, AppEmit, TagValueComponentProp } from '../types'
+import type { KeydownModel, AppProps, AppEmit } from '../types'
 import type { UseAppDeps } from './types'
 import { getKeydownModel } from '../models'
 import { APP_INPUT_BLUR } from '../timeouts'
@@ -11,12 +11,10 @@ import {
   appKeydownKey,
   appElInputValueKey,
   appIsEnableKey,
-  appStartEditTagKey,
   appIsActiveToFalseKey,
   appEnableKey,
   appReFocusKey,
   appBlurKey,
-  appNextReFocusDontInitKey,
   isActiveElementContainAppKey
 } from '../injectionKeys'
 
@@ -34,8 +32,6 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   // ============== DATA ================
 
   const isEnable = ref(false)
-
-  const focusReInit = ref(true)
 
   const isActive = ref(false)
 
@@ -90,17 +86,23 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
     isEnable.value = true
   }
 
-  // 點 tag 的值進入編輯（子元件呼叫，不直接改這些狀態）
-  const startEditTag = (tag: TagValueComponentProp): void => {
-    editTagId.value = tag.id
-    elInputValue.value = ''
-    setStashTag(tag)
-    appEnable()
-  }
+  // refocus({ keepState: true }) 進行中：這次主輸入框的 focus 事件不重設狀態
+  let refocusKeepsState = false
 
-  const focusApp = (): void => {
-    if (isEnable.value == true) {
+  /**
+   * 程式把焦點移回主輸入框（選了 option、Undo、OR、運算子、刪除 tag 之後）。使用者還沒操作過元件時不搶焦點。
+   * 主輸入框的 focus 事件會重設進行中的狀態（暫存 tag、編輯、OR），keepState 時這一次不重設。
+   * keepState 只在 focus() 這個同步呼叫內有效：焦點本來就在主輸入框時沒有 focus 事件，也不會留到之後別次的 focus
+   */
+  const refocus = ({ keepState = false }: { keepState?: boolean } = {}): void => {
+    if (isEnable.value == false) {
+      return
+    }
+    refocusKeepsState = keepState
+    try {
       elInput.value?.focus()
+    } finally {
+      refocusKeepsState = false
     }
   }
 
@@ -127,10 +129,8 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
     dep.log(`InputFocus`, `available`)
     appEnable()
 
-    if (focusReInit.value == true) {
+    if (refocusKeepsState == false) {
       init('elInputFocus()')
-    } else {
-      focusReInit.value = true
     }
   }
 
@@ -171,16 +171,12 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   provide(appElInputValueKey, readonly(elInputValue))
 
   provide(appIsEnableKey, readonly(isEnable))
-  provide(appStartEditTagKey, startEditTag)
   provide(appIsActiveToFalseKey, () => {
     isActive.value = false
   })
   provide(appEnableKey, appEnable)
-  provide(appReFocusKey, focusApp)
+  provide(appReFocusKey, () => refocus())
   provide(appBlurKey, elInputBlur)
-  provide(appNextReFocusDontInitKey, () => {
-    focusReInit.value = false
-  })
 
   provide(isActiveElementContainAppKey, isActiveElementContainApp)
 
@@ -191,7 +187,6 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
     isActive,
     isEnable,
-    focusReInit,
 
     conjunction,
     isORChosen,
@@ -206,7 +201,8 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
     elInputFocus,
     elInputBlur,
 
-    focusApp,
+    appEnable,
+    refocus,
     elAppFocus,
     isActiveElementContainApp
   }

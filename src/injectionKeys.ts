@@ -23,10 +23,6 @@ export const log3Key: InjectionKey<(content: string, parameter: unknown) => void
 // === useTag ===
 export const appTagsKey: InjectionKey<DeepReadonly<TagModel[]>> = Symbol('appTags')
 export const appStashTagKey: InjectionKey<DeepReadonly<TagModel>> = Symbol('appStashTag')
-export const appSetStashTagKey: InjectionKey<(item?: Partial<TagModel>) => void> =
-  Symbol('appSetStashTag')
-export const appSetTagToTagsKey: InjectionKey<(item?: Partial<TagModel>) => boolean> =
-  Symbol('appSetTagToTags')
 /** 更新編輯中的 tag（暫存 tag 會跟著同步） */
 export const appUpdateTagKey: InjectionKey<(item: Partial<TagModel>, id?: number) => boolean> =
   Symbol('appUpdateTag')
@@ -47,26 +43,30 @@ export const appIsORChosenKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('ap
 export const appKeydownKey: InjectionKey<DeepReadonly<KeydownModel>> = Symbol('appKeydown')
 export const appElInputValueKey: InjectionKey<Readonly<Ref<string>>> = Symbol('appElInputValue')
 export const appIsEnableKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsEnable')
-/** 點 tag 的值進入編輯 */
-export const appStartEditTagKey: InjectionKey<(tag: TagValueComponentProp) => void> =
-  Symbol('appStartEditTag')
 export const appIsActiveToFalseKey: InjectionKey<() => void> = Symbol('appIsActiveToFalse')
 export const appEnableKey: InjectionKey<() => void> = Symbol('appEnable')
 export const appReFocusKey: InjectionKey<(from?: string) => void> = Symbol('appReFocus')
 export const appBlurKey: InjectionKey<() => void> = Symbol('appBlur')
-export const appNextReFocusDontInitKey: InjectionKey<() => void> = Symbol('appNextReFocusDontInit')
 export const isActiveElementContainAppKey: InjectionKey<() => boolean> = Symbol(
   'isActiveElementContainApp'
 )
+
+// === useFlow ===
+/** 點了一個 option：編輯中改寫 tag、標題成為暫存 tag、值完成 tag */
+export const appApplyOptionTagKey: InjectionKey<(tag: TagModel) => void> =
+  Symbol('appApplyOptionTag')
+/** 正在用 option 改寫編輯中的 tag（tag 輸入框這時失焦不寫回） */
+export const appIsApplyingOptionToEditKey: InjectionKey<() => boolean> = Symbol(
+  'appIsApplyingOptionToEdit'
+)
+/** 點 tag 的值進入編輯 */
+export const appStartEditTagKey: InjectionKey<(tag: TagValueComponentProp) => void> =
+  Symbol('appStartEditTag')
 
 // === usePreprocessedData ===
 /** 各 dropdown 以 value 為 key 註冊自己的狀態；每個 dropdown 只寫自己那一筆 */
 export const appDropdownStatusKey: InjectionKey<DropdownStatusMap> = Symbol('appDropdownStatus')
 export const appIsLockKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('appIsLock')
-/** 鍵盤 Enter 選 option 時，略過一次 tag 輸入框的 blur 檢查；回傳是否要略過並重設 */
-export const appConsumePassTagInputBlurKey: InjectionKey<() => boolean> = Symbol(
-  'appConsumePassTagInputBlur'
-)
 
 // === useOptionRegistry ===
 export const appRegisterOptionKey: InjectionKey<(handle: OptionHandle) => () => void> =

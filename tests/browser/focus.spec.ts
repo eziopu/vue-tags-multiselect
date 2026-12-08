@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { flushPromises } from '@vue/test-utils'
 import { mountMultiselect, type MultiselectDriver } from '../unit/helpers'
 
 // jsdom 沒有 Tab 的焦點移動，也不會因 Esc 關掉 <dialog>。這裡用真的按鍵在 Chromium 裡確認
@@ -89,5 +90,80 @@ describe('焦點與按鍵（真瀏覽器）', () => {
     await userEvent.click(outside)
     await expect.poll(expanded).toBe('false')
     expect(document.activeElement).toBe(outside)
+  })
+  // 回歸：用鍵盤選標題時焦點一直在輸入框，「下一次 focus 不重設」的旗標以前會留下來，
+  // 吃掉之後使用者點主輸入框的那次重設，編輯就結束不了（滑鼠選的焦點會移動，旗標當下就用掉）
+  for (const how of ['keyboard', 'mouse'] as const) {
+    it(`${how} 選完 tag、點 tag 進入編輯，再點主輸入框：結束編輯`, async () => {
+      ms = mountMultiselect(SLOT, { transition: false })
+      await userEvent.click(ms.input.element)
+      if (how == 'keyboard') {
+        await userEvent.keyboard('{ArrowDown}{Enter}')
+        await flushPromises()
+        // 選了標題後第一個是 Undo
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+      } else {
+        await userEvent.click(ms.option('Country').element)
+        await flushPromises()
+        await userEvent.click(ms.option('Taiwan').element)
+      }
+      await flushPromises()
+      expect(ms.tags()).toEqual(['Country Taiwan'])
+
+      const editing = () => ms.wrapper.find('.v-tag__value.editing').exists()
+      await userEvent.click(ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').element)
+      await flushPromises()
+      expect(editing()).toBe(true)
+
+      await userEvent.click(ms.input.element)
+      await flushPromises()
+      expect(editing()).toBe(false)
+    })
+  }
+  // 回歸：鍵盤 Enter 選 option 時設的「下一次 tag 輸入框失焦不寫回」旗標，以前只有編輯中才會被讀掉，
+  // 不是編輯時選的會留下來，吃掉之後編輯 custom tag 時失焦的那次寫回，改的值就不見了
+  it('鍵盤選過 option 後編輯 custom tag，點外面失焦：改的值有寫回', async () => {
+    const AGE_AND_COUNTRY = `
+      <v-tag-dropdown value="age" custom>
+        <v-tag-option title>Age</v-tag-option>
+        <v-tag-option value="18">18</v-tag-option>
+      </v-tag-dropdown>
+      ${SLOT}`
+    ms = mountMultiselect(AGE_AND_COUNTRY, { transition: false })
+    const outside = button('outside')
+
+    await userEvent.click(ms.input.element)
+    await userEvent.click(ms.option('Age').element)
+    await userEvent.keyboard('30{Enter}')
+    await flushPromises()
+
+    /** 按下鍵直到鍵盤選到指定的 option，再按 Enter */
+    const pick = async (text: string) => {
+      for (let i = 0; i < 10; i++) {
+        await userEvent.keyboard('{ArrowDown}')
+        await flushPromises()
+        const id = ms.input.attributes('aria-activedescendant')
+        if (id && document.getElementById(id)?.textContent?.trim() == text) {
+          await userEvent.keyboard('{Enter}')
+          await flushPromises()
+          return
+        }
+      }
+      throw new Error(`鍵盤選不到 ${text}`)
+    }
+    await pick('Country')
+    await pick('Taiwan')
+    expect(ms.tags()).toEqual(['Age 30', 'Country Taiwan'])
+
+    // 左鍵兩次：先到 Taiwan，再到 Age（custom，焦點進 tag 的輸入框）
+    await userEvent.keyboard('{ArrowLeft}')
+    await flushPromises()
+    await userEvent.keyboard('{ArrowLeft}')
+    const tagInput = () => ms.wrapper.find<HTMLInputElement>('.v-tag__value--input').element
+    await expect.poll(() => document.activeElement === tagInput()).toBe(true)
+
+    await userEvent.fill(tagInput(), '31')
+    await userEvent.click(outside)
+    await expect.poll(() => ms.tags()).toEqual(['Age 31', 'Country Taiwan'])
   })
 })

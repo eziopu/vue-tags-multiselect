@@ -50,10 +50,7 @@
         </VTag>
       </div>
 
-      <div
-        class="v-tags-multiselect__main--stashTag"
-        v-if="stashTag.key != null && isEditMode == false"
-      >
+      <div class="v-tags-multiselect__main--stashTag" v-if="isPicking">
         <VTag :tag="stashTag"> </VTag>
       </div>
 
@@ -72,7 +69,7 @@
               {
                 loading: loading || dropdownLoading,
                 transition: transition,
-                stash: stashTag.key != null && isEditMode == false
+                stash: isPicking
               }
             ]"
           >
@@ -100,7 +97,7 @@
             >
               <VTagDropdown system>
                 <VTagOption v-if="isUndoOptionVisible" class="undo">
-                  <div @click="elOptionUndo()">
+                  <div @click="flow.undo()">
                     <slot name="option-undo"> <i class="v-option__undo--arrow-left"></i>Undo </slot>
                   </div>
                 </VTagOption>
@@ -109,12 +106,12 @@
                   v-for="operator in pendingOperators"
                   :key="`operator_${operator.value}`"
                   class="operator"
-                  @click="selectOperator(operator)"
+                  @click="flow.pickOperator(operator)"
                 >
                   <div v-html="operator.label"></div>
                 </VTagOption>
                 <VTagOption v-if="isORConjunctionOptionVisible" class="conjunction">
-                  <div @click="elOptionORConjunction()">
+                  <div @click="flow.chooseOR()">
                     <slot name="option-or">OR</slot>
                   </div>
                 </VTagOption>
@@ -200,6 +197,7 @@ import useElInput from './composables/useElInput'
 import useApp from './composables/useApp'
 import useElDropdown from './composables/useElDropdown'
 import useSystemOption from './composables/useSystemOption'
+import useFlow from './composables/useFlow'
 import useStatus from './composables/useStatus'
 import useKeyboard from './composables/useKeyboard'
 import useOptionRegistry from './composables/useOptionRegistry'
@@ -242,14 +240,8 @@ defineSlots<VTagsMultiselectSlots>()
 
 const { log, log2, log3 } = useLog(props)
 
-const {
-  dropdownStatus,
-  isAllDropdownIsDown,
-  isAllDropdownIsHidden,
-  isPassTagInputBlur,
-  appIsLock,
-  appIsFinish
-} = usePreprocessedData(props)
+const { dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, appIsLock, appIsFinish } =
+  usePreprocessedData(props)
 
 const { processedOptions } = useProcessOptions(props, { log })
 // default slot（使用端的 dropdown）由 SlotHost 渲染：主元件因自己的狀態重繪時不重跑它
@@ -295,7 +287,6 @@ const {
   elTags,
   isActive,
   isEnable,
-  focusReInit,
   conjunction: appConjunction,
   isORChosen,
   keydown,
@@ -304,34 +295,41 @@ const {
   init,
   elInputFocus,
   elInputBlur,
-  focusApp,
+  appEnable,
+  refocus,
   elAppFocus,
   isActiveElementContainApp
 } = useApp(props, emit, { elInput, editTagId, elInputValue, log, log2, log3, setStashTag })
 
-const {
-  isUndoOptionVisible,
-  isORConjunctionOptionVisible,
-  elOptionUndo,
-  elOptionORConjunction,
-  undoStashTag,
-  pendingOperators,
-  selectOperator
-} = useSystemOption({
+// 選取流程：目前在哪一步（phase）與步驟之間的轉換
+const flow = useFlow({
   tags,
-  tagsGroupByTitle,
   stashTag,
-  focusReInit,
-  elInputValue,
+  editTagId,
+  setStashTag,
+  setTagToTags,
+  updateTag,
   conjunction: appConjunction,
   isORChosen,
+  init,
+  refocus,
+  appEnable,
+  elInputValue,
   dropdownStatus,
-  isEditMode,
-  tagsGroupByKey,
-  isAllDropdownIsDown,
-  setStashTag,
-  elAppFocus,
   log
+})
+const { isPicking } = flow
+
+const { isUndoOptionVisible, isORConjunctionOptionVisible, pendingOperators } = useSystemOption({
+  tagsGroupByTitle,
+  tagsGroupByKey,
+  stashTag,
+  conjunction: appConjunction,
+  isORChosen,
+  phase: flow.phase,
+  isPicking,
+  dropdownStatus,
+  isAllDropdownIsDown
 })
 
 const {
@@ -377,31 +375,24 @@ useStatus(props, emit, {
 })
 
 const { handleKeydown, keyboardActiveOption } = useKeyboard(props, {
-  focusApp,
+  flow,
+  refocus,
   tags,
-  conjunction: appConjunction,
   isORChosen,
   keydown,
   elInputValue,
-  isEditMode,
   stashTag,
   setTagToTags,
   elDropdown,
   elTags,
   appIsLock,
-  setStashTag,
   deleteTags,
   log,
   init,
-  isPassTagInputBlur,
   isActiveElementContainApp,
-  focusReInit,
   editTagId,
   isUndoOptionVisible,
   isORConjunctionOptionVisible,
-  elOptionUndo,
-  elOptionORConjunction,
-  undoStashTag,
   isElDropdownVisible,
   dismissDropdown,
   reopenDropdown
@@ -427,7 +418,8 @@ const { pushTag } = useExposeSetTag(props, {
   dropdownStatus,
   isEditMode,
   stashTag,
-  focusApp,
+  refocus,
+  finishTag: flow.finishTag,
   updateTag,
   isDuplicateTag,
   setStashTag,

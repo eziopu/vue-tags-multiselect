@@ -12,8 +12,6 @@ import {
 import {
   appTagsKey,
   appStashTagKey,
-  appSetStashTagKey,
-  appSetTagToTagsKey,
   appUpdateTagKey,
   appDeleteTagsKey,
   appIsDuplicateTagKey,
@@ -210,8 +208,6 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
   provide(appTagsKey, readonly(tags))
   provide(appStashTagKey, readonly(stashTag))
-  provide(appSetStashTagKey, setStashTag)
-  provide(appSetTagToTagsKey, setTagToTags)
 
   provide(appUpdateTagKey, updateTag)
   provide(appDeleteTagsKey, deleteTags)

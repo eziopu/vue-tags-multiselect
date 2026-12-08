@@ -1,6 +1,6 @@
-import { ref, reactive, computed, provide, readonly } from 'vue'
+import { reactive, computed, provide, readonly } from 'vue'
 import type { AppProps, DropdownStatusMap } from '../types'
-import { appDropdownStatusKey, appIsLockKey, appConsumePassTagInputBlurKey } from '../injectionKeys'
+import { appDropdownStatusKey, appIsLockKey } from '../injectionKeys'
 import createDict from '../utils/createDict'
 
 export default function usePreprocessedData(props: Readonly<AppProps>) {
@@ -43,22 +43,10 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
 
   provide(appIsLockKey, readonly(appIsLock))
 
-  // ================= Tag custom edit input ====================
-  // 鍵盤 Enter 選 option 時設為 true（主元件的 useKeyboard），tag 輸入框的 blur 讀到後重設
-  const isPassTagInputBlur = ref(false)
-
-  // ============== PROVIDE ==============
-  provide(appConsumePassTagInputBlurKey, () => {
-    const isPass = isPassTagInputBlur.value
-    isPassTagInputBlur.value = false
-    return isPass
-  })
-
   return {
     dropdownStatus,
     isAllDropdownIsDown,
     isAllDropdownIsHidden,
-    isPassTagInputBlur,
 
     appIsLock,
     appIsFinish
