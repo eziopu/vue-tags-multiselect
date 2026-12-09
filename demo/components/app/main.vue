@@ -33,7 +33,7 @@ import AriaLabels from './aria-labels.vue'
 
     <DemoTemplate label="disabled" valueInversion></DemoTemplate>
     <DemoTemplate label="searchable"></DemoTemplate>
-    <DemoTemplate label="clearable" valueInversion selected></DemoTemplate>
+    <DemoTemplate label="clearable" selected></DemoTemplate>
 
     <DemoTemplate label="creatable" label2="searchable">
       <template #depiction>

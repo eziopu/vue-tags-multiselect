@@ -1,28 +1,47 @@
-export const ATTRIBUTES = {
-  disabled: false,
-  loading: false,
-  dropdownLoading: false,
-  searchable: true,
-  transition: true,
-  creatable: true,
-  clearable: false,
-  merge: true,
-  keyboard: true,
-  debugLog: false,
-  groupByKey: false,
-  options: {},
-  conjunction: 'null',
-  tagPosition: 'inline',
-  deleteIcon: 'always',
-  placeholder: '',
-  placeholders: {
-    initial: '',
-    loading: 'Loading…',
-    selectDone: 'All options selected',
-    finish: 'Nothing more to add',
-    tagValueRepeat: 'Already added'
-  }
+// 預設值一律從套件拿（元件執行期的 props 定義、src/models.ts），不在這裡另抄一份；
+// 這裡只決定 demo 列出哪些、順序，以及 demo 自己的寫法（例如 conjunction 的 null 在 radio 上寫成 'null'）
+import { VTagsMultiselect, VTagDropdown, VTagOption } from '../../../src/index'
+import { getAriaLabelsModel, getPlaceholdersModel } from '../../../src/models'
+
+/**
+ * 元件某個 prop 的預設值（物件、陣列的預設值是工廠函式，每次呼叫拿一份新的）
+ * @param {object} component - VTagsMultiselect、VTagDropdown、VTagOption
+ * @param {string} name - camelCase 的 prop 名稱
+ */
+function propDefault(component, name) {
+  const prop = component.props[name]
+  if (!prop) throw new Error(`[demo] ${component.name ?? component.__name} has no prop "${name}"`)
+  return typeof prop.default === 'function' ? prop.default() : prop.default
 }
+
+/** 從元件拿一組 prop 的預設值，保留 names 的順序 */
+const propDefaults = (component, names) =>
+  Object.fromEntries(names.map((name) => [name, propDefault(component, name)]))
+
+export const ATTRIBUTES = {
+  ...propDefaults(VTagsMultiselect, [
+    'disabled',
+    'loading',
+    'dropdownLoading',
+    'searchable',
+    'transition',
+    'creatable',
+    'clearable',
+    'merge',
+    'keyboard',
+    'debugLog',
+    'groupByKey',
+    'options'
+  ]),
+  // 預設值是 null；demo 的 radio 與屬性比對用字串 'null'
+  conjunction: propDefault(VTagsMultiselect, 'conjunction') ?? 'null',
+  ...propDefaults(VTagsMultiselect, ['tagPosition', 'deleteIcon', 'placeholder']),
+  // placeholders 的預設值在 prop 上是 {}，各欄的預設文字由 getPlaceholdersModel 補
+  placeholders: getPlaceholdersModel()
+}
+
+/** aria-labels 各欄的預設文字 */
+export const ARIA_LABELS = getAriaLabelsModel()
 
 export const ATTRIBUTE_ACCEPTED_VALUES = {
   deleteIcon: ['always', 'edit', 'none'],
@@ -59,7 +78,7 @@ export const EXPOSES = {
   clearInput: '() => void',
   clearTags: '() => void',
   initialize: '() => void',
-  pushTag: '(tag: object) => void'
+  pushTag: '(tag: PushTagInput) => boolean'
 }
 
 export const EXPOSES__PUSHTAG_PARAMETER = {
@@ -95,13 +114,15 @@ export const SLOTS = {
 
 export const V_DROPDOWN_PROPS = {
   isDisplayForDemo: true, // for show code
-  value: '',
-  disabled: false,
-  divided: false,
-  displayAll: false,
-  hidden: false,
-  custom: false,
-  operators: [],
+  ...propDefaults(VTagDropdown, [
+    'value',
+    'disabled',
+    'divided',
+    'displayAll',
+    'hidden',
+    'custom',
+    'operators'
+  ]),
   class: []
 }
 
@@ -112,11 +133,6 @@ export const V_DROPDOWN_PROPS = {
 export const V_OPTION_PROPS = {
   isDisplayForDemo: true, // for show code
   valueForDemo: '',
-  value: '',
-  title: false,
-  displayValue: false,
-  disabled: false,
-  divided: false,
-  selected: false,
+  ...propDefaults(VTagOption, ['value', 'title', 'displayValue', 'disabled', 'divided', 'selected']),
   class: []
 }

@@ -5,6 +5,8 @@ export default {
 </script>
 <script setup>
 import { inject } from 'vue'
+import { isPlainObject } from '../../../../utils.js'
+
 defineProps({
   keyName: String,
   attribute: Object
@@ -17,7 +19,7 @@ const appAttributes = inject('attributes')
 
 <template>
   <pre
-    v-if="attribute.default == '(tag: object) => void'"
+    v-if="isPlainObject(attribute.value)"
     :class="['data', getOperateMode(), framework, keyName]"
   ><!-- 
     -->{{ attribute.value || '{}' }}<!--

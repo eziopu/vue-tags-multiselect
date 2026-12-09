@@ -6,6 +6,7 @@ export default {
 <script setup>
 import { inject } from 'vue'
 import ValueTemplate from './components/value.vue'
+import { isPlainObject } from '../../../utils.js'
 
 const framework = inject('framework')
 const appEvents = inject('events')
@@ -23,7 +24,7 @@ const appEvents = inject('events')
       class="flex-between"
       v-for="(appEvent, key) in appEvents"
       :key="key"
-      :class="{ 'attribute-row': /object/.test(appEvent.default) }"
+      :class="{ 'attribute-row': isPlainObject(appEvent.value) }"
     >
       <span>{{ $toKebabCase(key) }}{{ appEvent.default }}</span>
       <ValueTemplate :keyName="key" :attribute="appEvent"></ValueTemplate>

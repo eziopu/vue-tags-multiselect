@@ -26,7 +26,7 @@ const attributes = computed(() => getLoadingAttributes())
         <LabelAndControls label="loading" v-model="attributes.loading" />
         <span
           style="padding-left: 12px"
-          v-html="$t(`ui.general.defaultIs__key`, { key: String('false') })"
+          v-html="$t(`ui.general.defaultIs__key`, { key: String(ATTRIBUTES.loading) })"
         ></span>
       </div>
       <LabelAndControls

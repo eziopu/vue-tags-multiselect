@@ -5,16 +5,9 @@ export default {
 </script>
 
 <script setup>
+import { ARIA_LABELS as defaults } from '@models/attributes/default.js'
+
 const i18nAppPath = 'attributes.app'
-const defaults = {
-  input: 'Search',
-  listbox: 'Options',
-  removeTag: 'Remove',
-  clear: 'Clear',
-  tagAdded: 'Added',
-  tagRemoved: 'Removed',
-  editTag: 'Edit'
-}
 const code = `<v-tags-multiselect :aria-labels="{ input: '篩選條件', removeTag: '刪除' }">`
 </script>
 

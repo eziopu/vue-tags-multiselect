@@ -23,3 +23,8 @@ export function toCamelCase(str = '') {
     return p1.toUpperCase();
   });
 }
+
+/** 一般物件（不含 null、陣列） */
+export function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
