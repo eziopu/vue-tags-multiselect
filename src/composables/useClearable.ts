@@ -9,8 +9,6 @@ export default function useClearable(
 ) {
   // ============== DATA ================
 
-  const tags = dep.tags
-
   const tagsGroupByTitle = dep.tagsGroupByTitle
 
   const elInputValue = dep.elInputValue
@@ -28,9 +26,7 @@ export default function useClearable(
   })
 
   const init = dep.init
-  const clearTags = (): void => {
-    tags.splice(0, tags.length)
-  }
+  const clearTags = dep.clearTags
 
   const clear = (): void => {
     if (props.disabled) {

@@ -1,5 +1,10 @@
 import { ref, computed, watch } from 'vue'
 import useSafeTimeout from '../../../../composables/useSafeTimeout'
+import {
+  TAG_INPUT_BLUR,
+  TAG_VALUE_REPEAT_DELAY,
+  TAG_VALUE_REPEAT_FLASH
+} from '../../../../timeouts'
 
 import { injectAppContext } from '../../../../composables/appContext'
 import type { TagValueProps, UseInputDeps } from './types'
@@ -44,7 +49,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     if (isDuplicateValue(newValue)) {
       timer = safeTimeout(() => {
         valueRepeatFlashing()
-      }, 500)
+      }, TAG_VALUE_REPEAT_DELAY)
     } else {
       safeClear(timer)
     }
@@ -92,7 +97,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     safeClear(flashTimer)
     flashTimer = safeTimeout(() => {
       isInputValueRepeat.value = false
-    }, 1000)
+    }, TAG_VALUE_REPEAT_FLASH)
   }
 
   const elInputFocus = (event: FocusEvent) => {
@@ -109,7 +114,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
         app.actions.deactivate()
       }
       app.actions.blur()
-    }, 50)
+    }, TAG_INPUT_BLUR)
   }
 
   const deleteTag = dep.deleteTag

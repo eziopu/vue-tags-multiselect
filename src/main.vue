@@ -261,6 +261,7 @@ const {
   tagsGroupByTitle,
   updateTag,
   deleteTags,
+  clearTags,
   setStashTag,
   setTagToTags,
   isDuplicateTag,
@@ -424,7 +425,7 @@ const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardAct
 const { announce, announcement } = useAnnouncer({ tags, isActive, ariaLabels })
 
 const { isClearableVisible, clear } = useClearable(props, emit, {
-  tags,
+  clearTags,
   tagsGroupByTitle,
   elInputValue,
   isEditMode,
@@ -456,7 +457,7 @@ const { elAppKeyForRerender, exposed } = useExpose({
   elAppFocus,
   isActiveElementContainApp,
   elInputValue,
-  tags,
+  clearTags,
   pushTag
 })
 defineExpose(exposed)

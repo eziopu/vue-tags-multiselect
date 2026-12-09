@@ -79,7 +79,7 @@ export type UseKeyboardDeps = { flow: FlowApi } & Pick<
   Pick<PreprocessedApi, 'appIsLock'> &
   Pick<LogApi, 'log'>
 
-export type UseClearableDeps = Pick<TagApi, 'tags' | 'tagsGroupByTitle' | 'isEditMode'> &
+export type UseClearableDeps = Pick<TagApi, 'clearTags' | 'tagsGroupByTitle' | 'isEditMode'> &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<AppApi, 'init'> &
   Pick<LogApi, 'log'>
@@ -114,5 +114,5 @@ export type UseExposeDeps = Pick<
   'init' | 'isActive' | 'elAppFocus' | 'isActiveElementContainApp'
 > &
   Pick<ElInputApi, 'elInputValue'> &
-  Pick<TagApi, 'tags'> &
+  Pick<TagApi, 'clearTags'> &
   Pick<ExposeSetTagApi, 'pushTag'>

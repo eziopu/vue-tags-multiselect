@@ -152,6 +152,11 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     return true
   }
 
+  /** 清空全部 tag（清除鈕、expose 的 clearTags()／initialize()） */
+  const clearTags = (): void => {
+    tags.splice(0, tags.length)
+  }
+
   const deleteTags = (ids: number[] = []): void => {
     if (ids.length == 0) {
       log(`deleteTags`, `no tag ids given`, `error`)
@@ -210,6 +215,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
     updateTag,
     deleteTags,
+    clearTags,
     setStashTag,
     setTagToTags,
     isDuplicateTag,

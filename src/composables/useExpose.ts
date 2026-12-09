@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue'
-import type { TagModel, VTagsMultiselectExpose } from '../types'
+import type { VTagsMultiselectExpose } from '../types'
 import type { UseExposeDeps } from './types'
 
 export default function useExpose(dep: UseExposeDeps) {
@@ -25,10 +25,7 @@ export default function useExpose(dep: UseExposeDeps) {
     elInputValue.value = ''
   }
 
-  const tags: TagModel[] = dep.tags
-  const clearTags = (): void => {
-    tags.splice(0, tags.length)
-  }
+  const clearTags = dep.clearTags
 
   const rerenderCount = ref(0)
   const initialize = (): void => {
