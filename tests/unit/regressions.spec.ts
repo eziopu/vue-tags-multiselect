@@ -2671,3 +2671,126 @@ describe('載入中時不能點進 tag 編輯', () => {
     }
   )
 })
+
+describe('選取或編輯中被程式鎖定：收尾進行中的狀態', () => {
+  const SLOT = `
+    <v-tag-dropdown value="size">
+      <v-tag-option title>Size</v-tag-option>
+      <v-tag-option value="S">S</v-tag-option>
+      <v-tag-option value="M">M</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="color" custom>
+      <v-tag-option title>Color</v-tag-option>
+    </v-tag-dropdown>
+  `
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const editingInput = () =>
+    ms.wrapper.find<HTMLInputElement>('.v-tags-multiselect__tags .v-tag__value--input')
+
+  /** 點 custom tag 的值進入編輯，打字但還沒確認 */
+  const typeInCustomTag = async (text: string) => {
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await sleep(50)
+    editingInput().element.focus()
+    await editingInput().setValue(text)
+  }
+
+  const blurTagInput = async () => {
+    editingInput().element.blur()
+    await sleep(100)
+    await flushPromises()
+  }
+
+  it('停用：編輯 custom 值打到一半，結束編輯；失焦、解除停用後再失焦都不寫回', async () => {
+    const props = reactive<Partial<AppProps>>({})
+    ms = mountMultiselect(SLOT, props, { model: [{ key: 'color', operator: '=', value: 'red' }] })
+    await ms.focus()
+    await typeInCustomTag('blue')
+
+    props.disabled = true
+    await flushPromises()
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(false)
+    await blurTagInput()
+    expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'red' }])
+
+    props.disabled = false
+    await flushPromises()
+    editingInput().element.focus()
+    await blurTagInput()
+    expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'red' }])
+    expect(ms.tags()).toEqual(['Color red'])
+  })
+
+  it('停用：編輯非 custom 值時，結束編輯、關閉選單', async () => {
+    const props = reactive<Partial<AppProps>>({})
+    ms = mountMultiselect(SLOT, props, { model: [{ key: 'size', operator: '=', value: 'M' }] })
+    await ms.focus()
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await flushPromises()
+    expect(ms.input.attributes('aria-expanded')).toBe('true')
+
+    props.disabled = true
+    await flushPromises()
+
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(false)
+    expect(ms.input.attributes('aria-expanded')).toBe('false')
+  })
+
+  it('停用：選了標題、還沒選值時，清掉暫存 tag 與輸入的字', async () => {
+    const props = reactive<Partial<AppProps>>({})
+    ms = mountMultiselect(SLOT, props)
+    await ms.focus()
+    await ms.clickOption('Color')
+    await ms.type('bl')
+    expect(ms.stash()).toBe('Color')
+
+    props.disabled = true
+    await flushPromises()
+
+    expect(ms.stash()).toBeNull()
+    expect(ms.input.element.value).toBe('')
+    expect(ms.tags()).toEqual([])
+  })
+
+  it.each(['loading', 'dropdownLoading'] as const)(
+    '%s：編輯 custom 值時輸入框唯讀，失焦不寫回',
+    async (lock) => {
+      const props = reactive<Partial<AppProps>>({})
+      ms = mountMultiselect(SLOT, props, {
+        model: [{ key: 'color', operator: '=', value: 'red' }]
+      })
+      await ms.focus()
+      await typeInCustomTag('blue')
+
+      props[lock] = true
+      await flushPromises()
+      expect(editingInput().element.readOnly).toBe(true)
+
+      await blurTagInput()
+      expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'red' }])
+      expect(ms.tags()).toEqual(['Color red'])
+    }
+  )
+
+  it.each(['loading', 'dropdownLoading'] as const)(
+    '%s：選了標題的暫存 tag 保留，結束後接著選值',
+    async (lock) => {
+      const props = reactive<Partial<AppProps>>({})
+      ms = mountMultiselect(SLOT, props)
+      await ms.focus()
+      await ms.clickOption('Size')
+
+      props[lock] = true
+      await flushPromises()
+      expect(ms.stash()).toBe('Size')
+
+      props[lock] = false
+      await flushPromises()
+      await ms.clickOption('S')
+      expect(ms.model).toEqual([{ key: 'size', operator: '=', value: 'S' }])
+    }
+  )
+})

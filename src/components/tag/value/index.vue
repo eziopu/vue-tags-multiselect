@@ -41,6 +41,7 @@
       :class="{ error: isInputValueRepeat }"
       v-show="editByInput"
       v-model="inputValue"
+      :readonly="isLocked"
       ref="elInput"
       :aria-label="inputLabel || undefined"
       :aria-invalid="isInputValueRepeat ? 'true' : 'false'"
@@ -86,6 +87,7 @@ const { deleteTag } = useDelete(props)
 const {
   elInput,
   inputValue,
+  isLocked,
   inputWidth,
   isInputValueRepeat,
   nextWillDelete,

@@ -41,6 +41,16 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
     return appState.editTagId == props.tag.id
   })
 
+  // 鎖定中（停用、loading、dropdown-loading）使用者不能改 tag：輸入框唯讀，失焦也不寫回
+  const isLocked = computed(() => appState.isLock == true)
+
+  // 鎖定中編輯被結束（被程式停用）：沒確認的字不留著，之後解鎖再失焦時才不會寫回
+  watch(editMyself, (value) => {
+    if (value == false && isLocked.value) {
+      revertInput()
+    }
+  })
+
   // 打字中途不寫回 tag（v-model 只在確認時更新一次），只即時提示重複
   watch(inputValue, (newValue) => {
     if (editMyself.value == false || appState.isEnable == false || props.tag.custom == false) {
@@ -124,6 +134,12 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
       return
     }
 
+    if (isLocked.value) {
+      revertInput()
+      blur()
+      return
+    }
+
     if (inputValue.value == '' || inputValue.value == null) {
       deleteTag('elInputBlur', 'value is empty')
     } else if (isDuplicateValue(inputValue.value)) {
@@ -138,6 +154,7 @@ export default function useInput(props: Readonly<TagValueProps>, dep: UseInputDe
   return {
     elInput,
     inputValue,
+    isLocked,
     inputWidth,
     isInputValueRepeat,
     nextWillDelete,

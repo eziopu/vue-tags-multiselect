@@ -166,6 +166,17 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
     }, APP_INPUT_BLUR)
   }
 
+  // 被程式停用：收掉進行中的狀態（暫存 tag、編輯中的 tag、OR、輸入的字），不移焦點。
+  // loading／dropdown-loading 是請求進行中的暫時鎖定，保留進行中的狀態，結束後接著選
+  watch(
+    () => props.disabled,
+    (value) => {
+      if (value) {
+        init('props.disabled')
+      }
+    }
+  )
+
   // ============== WATCH TO EMIT ==============
 
   watch(isActive, (value) => {
