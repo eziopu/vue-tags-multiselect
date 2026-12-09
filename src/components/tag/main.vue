@@ -101,11 +101,8 @@ const deleteWhere = computed(() => {
 const isDeleteVisible = computed(() => {
   if (props.tag.values.length == 0) return false
   if (deleteWhere.value == 'none') return false
-  if (deleteWhere.value == 'edit') {
-    return childrenEditing.value
-  }
-  if (deleteWhere.value == 'always') return true
-  return false
+  if (deleteWhere.value == 'edit') return childrenEditing.value
+  return true
 })
 
 // 刪除鈕的名稱接上 tag 的文字（標題、運算子、值），螢幕閱讀器才知道刪的是哪一個

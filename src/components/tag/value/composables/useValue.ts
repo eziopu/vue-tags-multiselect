@@ -26,16 +26,9 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
 
   // ============== COMPUTED ==============
 
+  // 停用、載入中時不能點進編輯；dropdown-loading 只鎖選單，tag 照樣可以編輯
   const isEditVisible = computed(() => {
-    // 例外狀況
-    if (
-      appProps.disabled == false &&
-      appProps.loading == false &&
-      appProps.dropdownLoading == true
-    ) {
-      return true
-    }
-    return !appState.isLock
+    return appProps.disabled == false && appProps.loading == false
   })
 
   const editMyself = computed(() => {

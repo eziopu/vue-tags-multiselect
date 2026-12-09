@@ -30,6 +30,43 @@ describe('焦點與按鍵（真瀏覽器）', () => {
   }
   const expanded = () => ms.input.attributes('aria-expanded')
 
+  it('在 <form> 裡：主輸入框與就地編輯 tag 的輸入框按 Enter 都不會送出表單', async () => {
+    const form = document.createElement('form')
+    let submits = 0
+    form.addEventListener('submit', (event) => {
+      event.preventDefault()
+      submits += 1
+    })
+    // 有送出鈕時，文字輸入框按 Enter 會隱式送出表單
+    const submit = document.createElement('button')
+    submit.type = 'submit'
+    form.append(submit)
+    document.body.append(form)
+    extra.push(form)
+    const host = document.createElement('div')
+    form.prepend(host)
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="age" custom><v-tag-option title>Age</v-tag-option></v-tag-dropdown>`,
+      {},
+      { attachTo: host, model: [{ key: 'age', operator: '=', value: '30' }] }
+    )
+    await flushPromises()
+
+    await userEvent.click(ms.input.element)
+    await userEvent.keyboard('free{Enter}')
+    await expect.poll(() => ms.tags()).toEqual(['Age 30', 'free'])
+    expect(submits).toBe(0)
+
+    await userEvent.click(ms.wrapper.find('.v-tag__value').element)
+    const tagInput = () => ms.wrapper.find<HTMLInputElement>('.v-tag__value--input').element
+    await expect.poll(() => document.activeElement === tagInput()).toBe(true)
+    await userEvent.fill(tagInput(), '31')
+    await userEvent.keyboard('{Enter}')
+    await expect.poll(() => ms.tags()).toEqual(['Age 31', 'free'])
+
+    expect(submits).toBe(0)
+  })
+
   it('在 <dialog> 裡：Esc 先關選單、再清輸入，沒事可做時才交給 dialog 關掉', async () => {
     const dialog = document.createElement('dialog')
     document.body.append(dialog)

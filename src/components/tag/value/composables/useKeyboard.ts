@@ -63,9 +63,18 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
       isOptionChosen: appState.keydown.verticalIndex != -1
     })
 
+    if (isIme || appProps.keyboard == false || appState.isLock == true) {
+      return
+    }
+
+    // Enter 在 keyup 才確認；預設行為要在 keydown 擋（keyup 時已經發生）：放在 <form> 裡時會隱式送出表單
+    if (event.key == 'Enter') {
+      event.preventDefault()
+    }
+
     // Esc 放棄這次編輯：要在 keydown 先退回原值。事件接著冒泡到主元件，由它結束編輯、把焦點移回主輸入框，
     // 這個輸入框失焦時會把值寫回 tag（值沒變就不動 tag）
-    if (event.key == 'Escape' && !isIme && appProps.keyboard != false && appState.isLock == false) {
+    if (event.key == 'Escape') {
       log(`get ${event.key}, revert the value`)
       dep.revertInput()
     }
@@ -102,7 +111,6 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
     switch (event.key) {
       case 'Backspace':
         log(`get ${event.key}`)
-        event.preventDefault()
         if (nextWillDelete.value == true) {
           log(`delete tag`)
           deleteTag('keyup Backspace')
@@ -115,7 +123,6 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
 
       case 'Enter':
         log(`get ${event.key}`)
-        event.preventDefault()
         if (pressed.isOptionChosen) {
           return
         }
@@ -125,7 +132,6 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
 
       case 'ArrowLeft':
         log(`get ${event.key}`)
-        event.preventDefault()
         await nextTick()
         if (getElInputSelectionStart() == 0) {
           handleKeydownVerticalBoundary(event)
@@ -135,7 +141,6 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
 
       case 'ArrowRight': {
         log(`get ${event.key}`)
-        event.preventDefault()
         await nextTick()
         if (getElInputSelectionStart() == inputValue.value.length) {
           handleKeydownVerticalBoundary(event)

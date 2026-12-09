@@ -28,8 +28,7 @@ export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSea
     return innerHTML.value == null ? null : htmlToText(innerHTML.value)
   })
 
-  // v-tag-option 沒有 system prop（原本的 `props.system == false` 恆為 false），
-  // 所以條件等同「有開 search 且輸入框有值」
+  // 正在搜尋：有開 searchable 且輸入框有字
   const isSearching = computed(() => {
     return appProps.searchable == true && app.state.inputValue != ''
   })
