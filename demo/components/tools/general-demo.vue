@@ -185,6 +185,21 @@
 import ShowHtmlCode from './show-html-code/main.vue'
 import PackageAttributes from './mixins/package-attributes.js'
 
+// 不需要打字的輸入框：焦點在這些上面時可以把焦點移回 demo
+const NON_TEXT_INPUT_TYPES = ['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file']
+
+/**
+ * 焦點正在用：在 demo 以外的文字輸入框（例如 slot 內容、placeholder 的輸入框），使用者正在打字，不能搶走；
+ * 或已經在 demo 裡面，不用再移
+ */
+function isFocusInUse(elDemo) {
+  const element = document.activeElement
+  if (!element || element === document.body) return false
+  if (elDemo.contains(element)) return true
+  if (element.isContentEditable || element.tagName === 'TEXTAREA') return true
+  return element.tagName === 'INPUT' && !NON_TEXT_INPUT_TYPES.includes(element.type)
+}
+
 export default {
   mixins: [PackageAttributes],
   props: {
@@ -240,7 +255,21 @@ export default {
     'remove-tag',
     'selecting-tag'
   ],
+  computed: {
+    /**
+     * 設定的內容（序列化）。頁面每次重繪都會傳新的物件字面值（例如 v-model 狀態一變，:dropdown="{ ... }" 就換一個），
+     * 只看物件會在失焦後又把焦點拉回來，所以比對內容
+     */
+    settingsSnapshot() {
+      return JSON.stringify([this.appAttributes, this.appSlots, this.appDropdown, this.appOption])
+    }
+  },
   watch: {
+    // 使用者切換了這個 demo 的控制項（開關、radio、select、按鈕），焦點被控制項拿走、選單關掉；把焦點放回 demo，選單重新打開，看得到設定的效果
+    settingsSnapshot() {
+      if (isFocusInUse(this.$el)) return
+      this.focusinApp()
+    },
     '$i18n.locale': {
       handler() {
         this.$nextTick(() => {
