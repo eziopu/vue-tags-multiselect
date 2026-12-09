@@ -47,7 +47,7 @@ export type UseFlowDeps = Pick<
   TagApi,
   'tags' | 'stashTag' | 'editTagId' | 'setStashTag' | 'setTagToTags' | 'updateTag'
 > &
-  Pick<AppApi, 'conjunction' | 'isORChosen' | 'init' | 'refocus' | 'appEnable'> &
+  Pick<AppApi, 'isORChosen' | 'init' | 'refocus' | 'appEnable'> &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<PreprocessedApi, 'dropdownStatus'> &
   Pick<LogApi, 'log'>

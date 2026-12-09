@@ -11,6 +11,7 @@ import type {
   OperatorOption,
   OptionContent,
   AppProps,
+  ConjunctionMode,
   VDropdownPropsType
 } from './types'
 import type { Phase } from './composables/useFlow'
@@ -28,8 +29,8 @@ export interface AppState {
   /** 編輯中 tag 的 id；-1 = 沒有在編輯 */
   editTagId: number
   phase: Phase
-  /** '' | 'OR' | 'AND'：props 的 conjunction，或使用者在系統選單點的 OR */
-  conjunction: string
+  /** props 的 conjunction（隨時生效），或使用者在系統選單點的 OR；'' = 預設 */
+  conjunction: ConjunctionMode
   /** 使用者在系統選單點了 OR（conjunction 為 null 時）；props 固定的 OR 不算 */
   isORChosen: boolean
   keydown: KeydownModel

@@ -1,5 +1,5 @@
 import { ref, reactive, watch, computed } from 'vue'
-import type { KeydownModel, AppProps, AppEmit } from '../types'
+import type { KeydownModel, AppProps, AppEmit, ConjunctionMode } from '../types'
 import type { UseAppDeps } from './types'
 import { getKeydownModel } from '../models'
 import { APP_INPUT_BLUR } from '../timeouts'
@@ -24,7 +24,32 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
 
   const keydown: KeydownModel = reactive(getKeydownModel())
 
-  const conjunction = ref('')
+  // props 的 conjunction 隨時生效（外部控制）；元件只記「使用者在系統選單點了 OR」，用一次就清掉。
+  // 1.x 的空字串與 null 都是預設
+  const propConjunction = computed<'OR' | 'AND' | null>(() =>
+    props.conjunction == 'OR' || props.conjunction == 'AND' ? props.conjunction : null
+  )
+  const isORPicked = ref(false)
+
+  /**
+   * 使用者在系統選單點了 OR：只列出已用過的 key，讓同一個 key 再加一個值。props 有設定時不算（以 props 為準）。
+   * 寫入只改「點了 OR」這件事（useFlow 的 chooseOR／leaveOR）
+   */
+  const isORChosen = computed<boolean>({
+    get: () => propConjunction.value == null && isORPicked.value,
+    set: (value) => {
+      isORPicked.value = value
+    }
+  })
+
+  const conjunction = computed<ConjunctionMode>(
+    () => propConjunction.value ?? (isORChosen.value ? 'OR' : '')
+  )
+
+  // 改了 props 就重來：之前點的 OR 不留到下一次變回預設時
+  watch(propConjunction, () => {
+    isORPicked.value = false
+  })
 
   const editTagId = dep.editTagId
 
@@ -64,8 +89,7 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   }
 
   const initConjunction = (): void => {
-    conjunction.value =
-      props.conjunction == 'OR' || props.conjunction == 'AND' ? props.conjunction : ''
+    isORPicked.value = false
   }
 
   const appEnable = (): void => {
@@ -145,9 +169,6 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
       emit('blur')
     }
   })
-
-  // 使用者在系統選單點了 OR：只列出已用過的 key，讓同一個 key 再加一個值。props 固定的 OR 不算（一律全部列出）
-  const isORChosen = computed(() => conjunction.value == 'OR' && props.conjunction != 'OR')
 
   return {
     elApp,

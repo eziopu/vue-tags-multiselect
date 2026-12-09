@@ -329,7 +329,6 @@ const flow = useFlow({
   setStashTag,
   setTagToTags,
   updateTag,
-  conjunction: appConjunction,
   isORChosen,
   init,
   refocus,

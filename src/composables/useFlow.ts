@@ -22,7 +22,7 @@ export type Phase = 'key' | 'operator' | 'value' | 'editing'
  * 滑鼠、鍵盤、子元件與 pushTag() 走同一組轉換
  */
 export default function useFlow(dep: UseFlowDeps) {
-  const { stashTag, editTagId, conjunction, isORChosen, elInputValue, dropdownStatus } = dep
+  const { stashTag, editTagId, isORChosen, elInputValue, dropdownStatus } = dep
 
   const phase = computed<Phase>(() => {
     if (editTagId.value != -1) return 'editing'
@@ -124,13 +124,13 @@ export default function useFlow(dep: UseFlowDeps) {
   const chooseOR = (): void => {
     dep.log('OR conjunction, reset input value refocus app')
     elInputValue.value = ''
-    conjunction.value = 'OR'
+    isORChosen.value = true
     dep.refocus({ keepState: true })
   }
 
   const leaveOR = (): void => {
     dep.log('leave the OR conjunction')
-    conjunction.value = ''
+    isORChosen.value = false
   }
 
   // 使用者選的 OR 只用一次：新增了 tag 就回到一般清單。

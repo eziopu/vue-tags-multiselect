@@ -52,7 +52,6 @@ const format = (value) => JSON.stringify(value, null, 2)
         <div class="demo-component relative">
           <v-tags-multiselect
             v-if="reloadByI18n"
-            :key="conjunction"
             v-model="ageResult"
             :conjunction="conjunction == 'null' ? null : conjunction"
           >
@@ -80,7 +79,6 @@ const format = (value) => JSON.stringify(value, null, 2)
         <div class="demo-component relative">
           <v-tags-multiselect
             v-if="reloadByI18n"
-            :key="conjunction"
             v-model="statusResult"
             :conjunction="conjunction == 'null' ? null : conjunction"
           >

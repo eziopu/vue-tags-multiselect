@@ -249,6 +249,9 @@ export interface DropdownInputObject {
 /** 同一個 key 能不能重複選：null（預設，點 OR 後才能）、'OR'（一律可以）、'AND'（一律不行）。1.x 的預設值空字串仍視同 null */
 export type Conjunction = 'OR' | 'AND' | null
 
+/** 元件內部目前的選項顯示模式：props 的 conjunction，或使用者在系統選單點的 OR；'' = 預設（null） */
+export type ConjunctionMode = '' | 'OR' | 'AND'
+
 /** tag 的刪除鈕：'always' 一律顯示、'edit' 編輯中才顯示、'none' 不顯示 */
 export type DeleteIconMode = 'always' | 'edit' | 'none'
 

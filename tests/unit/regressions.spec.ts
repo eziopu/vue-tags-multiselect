@@ -2069,3 +2069,81 @@ describe('沒有任何 dropdown 時不算選完', () => {
     expect(lastStatus()).toContain('select-done')
   })
 })
+
+describe('conjunction prop 隨時生效（外部控制）', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="name">
+      <v-tag-option title>Name</v-tag-option>
+      <v-tag-option value="amy">Amy</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const lastStatus = () => {
+    const events = ms.app.emitted('status')
+    return events ? (events[events.length - 1][0] as StatusValue[]) : []
+  }
+
+  it('掛載時就是 AND：每個 key 都有值時，還沒 focus 就顯示 All options selected、送 select-done', async () => {
+    ms = mountMultiselect(
+      SLOT,
+      { conjunction: 'AND' },
+      {
+        model: [
+          { key: 'country', operator: '=', value: 'tw' },
+          { key: 'name', operator: '=', value: 'amy' }
+        ]
+      }
+    )
+    await flushPromises()
+
+    expect(ms.input.attributes('placeholder')).toBe('All options selected')
+    expect(lastStatus()).toContain('select-done')
+  })
+
+  it('有焦點時改 prop：不用重新 focus 就生效', async () => {
+    const props = reactive<Partial<AppProps>>({ conjunction: null })
+    ms = mountMultiselect(SLOT, props)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    expect(ms.isHidden('Country')).toBe(true)
+
+    props.conjunction = 'OR'
+    await flushPromises()
+    expect(ms.isHidden('Country')).toBe(false)
+    expect(ms.wrapper.find('.v-option.conjunction').exists()).toBe(false)
+
+    props.conjunction = 'AND'
+    await flushPromises()
+    expect(ms.isHidden('Country')).toBe(true)
+    expect(ms.wrapper.find('.v-option.conjunction').exists()).toBe(false)
+  })
+
+  it('使用者點了 OR 後 prop 改變：以 prop 為準，改回 null 時不留著之前點的 OR', async () => {
+    const props = reactive<Partial<AppProps>>({ conjunction: null })
+    ms = mountMultiselect(SLOT, props)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.clickSystemOption('conjunction')
+    expect(ms.isHidden('Name')).toBe(true)
+
+    props.conjunction = 'AND'
+    await flushPromises()
+    expect(ms.isHidden('Name')).toBe(false)
+    expect(ms.isHidden('Country')).toBe(true)
+
+    props.conjunction = null
+    await flushPromises()
+    expect(ms.isHidden('Name')).toBe(false)
+    expect(ms.isHidden('Country')).toBe(true)
+    expect(ms.wrapper.find('.v-option.conjunction').exists()).toBe(true)
+  })
+})
