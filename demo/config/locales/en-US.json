@@ -21,7 +21,7 @@
       "loading": "Whether the component is loading",
       "debugLog": "Whether to log debug messages (including warnings) to the browser console",
       "groupByKey": "Output v-model in the 1.x format {'{'} key: values[] {'}'}",
-      "groupByKey__notice": "This format loses the order of the tags and their operators",
+      "groupByKey__notice": "This format loses the order of the tags and their operators; tags without a key are listed under \"null\"",
       "dropdownLoading": "Whether the dropdown is loading",
       "searchable": "Filter the options by the text in the input (matching the value and the shown text); after a title is selected, it filters that dropdown's values",
       "creatable": "Allow creating a tag from the text in the input (press Enter)",
@@ -361,7 +361,8 @@
             "1": "With <code class='tag'>groupByKey</code>, v-model uses the 1.x format <code class='tag'>{'{'} key: values[] {'}'}</code>, which makes upgrading from 1.x easier",
             "2": "Note: this format cannot tell the order of the tags. Values of the same key are grouped together, and the order between different keys is lost",
             "3": "Select in the same order on both sides and compare the outputs",
-            "4": "Operators are lost as well (this format only has keys and values)"
+            "4": "Operators are lost as well (this format only has keys and values)",
+            "5": "Tags without a key (created from the input) are listed under the key <code class='tag'>\"null\"</code>; a <code class='tag'>\"null\"</code> key set from outside is read back as tags without a key"
           }
         }
       },

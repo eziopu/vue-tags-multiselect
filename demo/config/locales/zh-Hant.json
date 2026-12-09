@@ -21,7 +21,7 @@
       "loading": "是否載入中",
       "debugLog": "是否在瀏覽器的 console 印出除錯訊息（含警告）",
       "groupByKey": "v-model 改用 1.x 的 {'{'} key: values[] {'}'} 格式輸出",
-      "groupByKey__notice": "此格式無法得知 tag 的順序，也會遺失運算子",
+      "groupByKey__notice": "此格式無法得知 tag 的順序，也會遺失運算子；沒有 key 的 tag 歸在 \"null\" 底下",
       "dropdownLoading": "下拉選單是否載入中",
       "searchable": "是否可用輸入框搜尋 option（比對 value 與畫面上的文字）；選完標題後也可搜尋該 dropdown 的值",
       "creatable": "是否可用輸入框建立 tag（按 Enter）",
@@ -361,7 +361,8 @@
             "1": "開啟 <code class='tag'>groupByKey</code> 後，v-model 改用 1.x 的 <code class='tag'>{'{'} key: values[] {'}'}</code> 格式，方便從 1.x 升級",
             "2": "注意：此格式無法得知 tag 的順序 —— 同一個 key 的值會被歸在一起，不同 key 之間的先後順序也會遺失",
             "3": "請在左右兩邊依相同順序選取，比較輸出的差異",
-            "4": "運算子資訊也會遺失（這個格式只有 key 與 value）"
+            "4": "運算子資訊也會遺失（這個格式只有 key 與 value）",
+            "5": "沒有 key 的 tag（從輸入框直接建立）歸在 <code class='tag'>\"null\"</code> 這個 key 底下；從外部設值時，<code class='tag'>\"null\"</code> 底下的值也會讀回成沒有 key 的 tag"
           }
         }
       },

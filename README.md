@@ -193,7 +193,7 @@ Only `html` is rendered as HTML. Plain strings and `value` are data (often from 
 - Otherwise the tag waits: when options are added later (for example after an API call), the value is applied then. `debug-log` prints a warning for it.
 - The component does not write unmatched values back to your `v-model`, like a native `<select v-model>`. Once the user changes the tags, `v-model` is set to the tags on screen.
 
-With `group-by-key`, `v-model` uses the 1.x format `{ key: values[] }`. That format cannot tell the order of the tags, and it loses the operators.
+With `group-by-key`, `v-model` uses the 1.x format `{ key: values[] }`. That format cannot tell the order of the tags, and it loses the operators. Tags without a key (created from the input) are listed under the key `"null"`, and a `"null"` key you set is read back as tags without a key.
 
 ### Custom tag values (`tag-value` slot)
 
@@ -217,7 +217,7 @@ Tag values are always rendered as plain text. To show HTML, put it in the option
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `v-model` | `TagToken[]` | | The tags in order: `{ key, operator, value, custom? }`. `key` is null for a tag created from the input; `custom` is true for a value the user typed. With `group-by-key`: `{ [key]: string[] }` |
+| `v-model` | `TagToken[]` | | The tags in order: `{ key, operator, value, custom? }`. `key` is null for a tag created from the input; `custom` is true for a value the user typed. With `group-by-key`: `{ [key]: string[] }` (tags without a key under `"null"`) |
 | `group-by-key` | `boolean` | `false` | Use the 1.x `{ key: values[] }` format for `v-model` (loses the order and the operators) |
 | `options` | `OptionsInput` | `{}` | Dropdowns as data, instead of (or with) `<v-tag-dropdown>` slots. See [Data mode](#data-mode-options) |
 | `searchable` | `boolean` | `true` | Typing filters the options by their value and shown text, ignoring case only (no accent or width folding). After a title is chosen, it filters that dropdown's values |

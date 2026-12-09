@@ -98,6 +98,7 @@ const byKey = ref({})
       <p v-html="$t(`${i18n}.groupByKey.mains.1`)"></p>
       <p class="v-model-notice">* {{ $t(`${i18n}.groupByKey.mains.2`) }}</p>
       <p class="v-model-notice">* {{ $t(`${i18n}.groupByKey.mains.4`) }}</p>
+      <p class="v-model-notice" v-html="`* ${$t(`${i18n}.groupByKey.mains.5`)}`"></p>
       <p>{{ $t(`${i18n}.groupByKey.mains.3`) }}</p>
     </div>
     <div class="v-model-compare">
