@@ -34,14 +34,35 @@ export default function useProcessOptions(props: Readonly<AppProps>, dep: UsePro
     ...extractDefaults(vDropdownProps()),
     values: [] as ProcessedOption[]
   }
-  const vOptionTemplate: ProcessedOption = { ...extractDefaults(vOptionProps()), html: undefined }
+  const vOptionTemplate = { ...extractDefaults(vOptionProps()), html: undefined }
 
   // 每次都讀 props.options：整個換掉（例如從 API 載入後重新指定）也會重新計算
   const processedOptions = computed<ProcessedDropdown[]>(() => convert(props.options ?? {}))
 
+  /**
+   * 補上 v-for 的 key：依 value（option 另外分標題與值），不用陣列位置。
+   * 伺服器搜尋換掉清單時，留下來的 option 沿用原本的元件，不會因為位置變了整批重新掛載；
+   * 同一份清單裡重複的 value 依出現順序加上序號，key 才不會相同
+   */
+  function withKeys<T extends object>(
+    items: T[],
+    idOf: (item: T) => string
+  ): (T & { key: string })[] {
+    const counts = new Map<string, number>()
+    return items.map((item) => {
+      const id = idOf(item)
+      const count = counts.get(id) ?? 0
+      counts.set(id, count + 1)
+      return { ...item, key: count == 0 ? id : `${id}#${count}` }
+    })
+  }
+
+  const convertOptions = (inputs: (string | OptionInputObject)[]): ProcessedOption[] =>
+    withKeys(inputs.map(convertOption), (option) => JSON.stringify([option.title, option.value]))
+
   // 只有 html 以 HTML 渲染（使用者明確要的 HTML）；字串簡寫與 value 是資料（常來自 API），
   // 沒有 html 時以純文字顯示，避免資料裡的標籤被當成 HTML 執行（XSS）
-  function convertOption(input: string | OptionInputObject): ProcessedOption {
+  function convertOption(input: string | OptionInputObject): Omit<ProcessedOption, 'key'> {
     if (Array.isArray(input)) {
       dep.log(
         `props options convert()`,
@@ -60,19 +81,21 @@ export default function useProcessOptions(props: Readonly<AppProps>, dep: UsePro
   function convert(input: OptionsInput): ProcessedDropdown[] {
     if (Array.isArray(input)) {
       // [{ value: 'country', disabled: true, values: ['Māre', 'Eldia'] }, ... ]
-      return input.map((item: DropdownInputObject) => ({
+      const dropdowns = input.map((item: DropdownInputObject) => ({
         ...vDropdownTemplate,
         ...item,
-        values: (item.values ?? []).map(convertOption)
+        values: convertOptions(item.values ?? [])
       }))
+      return withKeys(dropdowns, (dropdown) => JSON.stringify(dropdown.value))
     } else if (input !== null && typeof input === 'object') {
       // { country: ['Māre', 'Eldia'], remark: ['yes'] }
       // { country: [{ title: true, value: 'country' }, 'Māre', 'Eldia'], remark: ['yes'] }
-      return Object.keys(input).map((key: string) => ({
+      const dropdowns = Object.keys(input).map((key: string) => ({
         ...vDropdownTemplate,
         value: key,
-        values: (input[key] ?? []).map(convertOption)
+        values: convertOptions(input[key] ?? [])
       }))
+      return withKeys(dropdowns, (dropdown) => JSON.stringify(dropdown.value))
     }
     // 只記 log、不 throw：computed 在渲染時執行，throw 會讓整個元件渲染失敗
     dep.log('props options convert()', 'Invalid input format', 'error')

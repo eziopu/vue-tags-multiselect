@@ -2401,3 +2401,49 @@ describe('一個 dropdown 有上百個 option、上百個 dropdown', () => {
     expect(ms.tags()).toHaveLength(150)
   })
 })
+
+describe('data mode 換掉選項清單（伺服器搜尋）', () => {
+  let ms: MultiselectDriver
+  afterEach(() => {
+    ms?.unmount()
+    vi.restoreAllMocks()
+  })
+
+  it('留下來的 option 沿用原本的元素，不因位置改變而重新掛載', async () => {
+    const props = reactive<Partial<AppProps>>({
+      options: [{ value: 'a', values: [{ title: true, value: 'A' }, 'x', 'y', 'z'] }]
+    })
+    ms = mountMultiselect('', props)
+    await flushPromises()
+    const optionOf = (value: string) =>
+      ms.wrapper.findAll('.data-option').find((option) => option.text() == value)?.element
+    const z = optionOf('z')
+
+    props.options = [{ value: 'a', values: [{ title: true, value: 'A' }, 'y', 'z'] }]
+    await flushPromises()
+
+    expect(ms.wrapper.findAll('.data-option').map((option) => option.text())).toEqual([
+      'A',
+      'y',
+      'z'
+    ])
+    expect(optionOf('z')).toBe(z)
+  })
+
+  it('清單裡有重複的 value：不出現重複 key 的警告，照樣全部渲染', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    ms = mountMultiselect('', {
+      options: [
+        { value: 'a', values: [{ title: true, value: 'A' }, 'x', 'x'] },
+        { value: 'a', values: [{ title: true, value: 'A2' }, 'y'] }
+      ]
+    })
+    await flushPromises()
+
+    const duplicateKeyWarnings = warn.mock.calls.filter((call) =>
+      String(call[0]).includes('Duplicate keys')
+    )
+    expect(duplicateKeyWarnings).toEqual([])
+    expect(ms.wrapper.findAll('.data-option')).toHaveLength(5)
+  })
+})

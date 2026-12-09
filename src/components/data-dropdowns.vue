@@ -1,8 +1,8 @@
 <template>
   <VTagDropdown
-    v-for="(dropdown, key) in dropdowns"
+    v-for="dropdown in dropdowns"
     class="data-dropdown"
-    :key="`data_${key}_${dropdown.value}`"
+    :key="dropdown.key"
     :disabled="dropdown.disabled"
     :divided="dropdown.divided"
     :displayAll="dropdown.displayAll"
@@ -13,9 +13,9 @@
     :class="dropdown.class"
   >
     <VTagOption
-      v-for="(option, value_key) in dropdown.values"
+      v-for="option in dropdown.values"
       class="data-option"
-      :key="`data_${value_key}_${option.value}`"
+      :key="option.key"
       :title="option.title"
       :displayValue="option.displayValue"
       :disabled="option.disabled"

@@ -196,6 +196,8 @@ export interface PushTagInput {
 // ====== Processed Options ======
 
 export interface ProcessedDropdown {
+  /** v-for 的 key（見 useProcessOptions 的 withKeys） */
+  key: string
   disabled: boolean
   divided: boolean
   displayAll: boolean
@@ -208,6 +210,8 @@ export interface ProcessedDropdown {
 }
 
 export interface ProcessedOption {
+  /** v-for 的 key（見 useProcessOptions 的 withKeys） */
+  key: string
   title: boolean
   displayValue: boolean
   disabled: boolean
