@@ -163,13 +163,10 @@ export default function useModelValue(
       }
     }
 
-    // 編輯中的 tag 會跟著被換掉，由 useFlow 結束編輯
-    tags.splice(0, tags.length)
-    // 重複由 setTagToTags 擋：要等運算子解析完才比得出來（沒給運算子 = dropdown 的第一個）
-    for (const tag of resolved) {
-      if (dep.setTagToTags(tag) == false) {
-        warn(`ignored duplicate tag "${tag.value}" (key: ${tag.key})`)
-      }
+    // 編輯中的 tag 會跟著被換掉，由 useFlow 結束編輯。
+    // 重複要等運算子解析完才比得出來（沒給運算子 = dropdown 的第一個），由 replaceTags 擋
+    for (const tag of dep.replaceTags(resolved)) {
+      warn(`ignored duplicate tag "${tag.value}" (key: ${tag.key})`)
     }
     pendingModelValue = isWaiting ? input : null
     appliedOutput = JSON.stringify(output.value)

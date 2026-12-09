@@ -113,6 +113,30 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   }
 
   /**
+   * 整批換掉所有 tag（v-model 從外部設值）。重複的照 setTagToTags 的規則略過；
+   * 只改一次陣列：逐一 push 時每加一個 tag，所有讀 tags 的 option 都要被通知一次，上百個 tag × 上千個 option 會很慢
+   * @returns 因重複而略過的 tag
+   */
+  const replaceTags = (items: Partial<TagModel>[]): Partial<TagModel>[] => {
+    const next: TagModel[] = []
+    const seen = new Set<string>()
+    const skipped: Partial<TagModel>[] = []
+    for (const item of items) {
+      const tag = getTagModel({ ...item, operator: item.operator ?? DEFAULT_OPERATOR })
+      const signature = JSON.stringify([tag.key, tag.value, tag.operator])
+      if (seen.has(signature)) {
+        skipped.push(item)
+        continue
+      }
+      seen.add(signature)
+      next.push({ ...tag, id: nextTagId++ })
+    }
+    tags.splice(0, tags.length, ...next)
+    log(`replaceTags`, `${next.length} tag(s)`, `success`)
+    return skipped
+  }
+
+  /**
    * @param id 要改的 tag；預設是編輯中的 tag。就地編輯在失焦時才寫回，那時編輯對象可能已換成別的 tag（左右鍵切換），所以要指定
    */
   const updateTag = (item: Partial<TagModel> = {}, id: number = editTagId.value): boolean => {
@@ -224,6 +248,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     updateTag,
     deleteTags,
     clearTags,
+    replaceTags,
     setStashTag,
     setTagToTags,
     isDuplicateTag,

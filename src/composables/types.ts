@@ -31,7 +31,7 @@ export type UseProcessOptionsDeps = Pick<LogApi, 'log'>
 
 export type UseTagDeps = Pick<LogApi, 'log' | 'log2' | 'log3'>
 
-export type UseModelValueDeps = Pick<TagApi, 'tags' | 'tagsGroupByKey' | 'setTagToTags'> &
+export type UseModelValueDeps = Pick<TagApi, 'tags' | 'tagsGroupByKey' | 'replaceTags'> &
   Pick<PreprocessedApi, 'dropdownStatus'> &
   Pick<OptionRegistryApi, 'findOptionContent'> &
   Pick<LogApi, 'log'>

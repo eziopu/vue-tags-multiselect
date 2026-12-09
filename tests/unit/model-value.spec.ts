@@ -495,6 +495,18 @@ describe('v-model 與 option 的查找', () => {
   let ms: MultiselectDriver
   afterEach(() => ms?.unmount())
 
+  it('重複的 tag（同 key、值、運算子）只留第一個，其餘照順序', async () => {
+    const model = [
+      { key: 'country', operator: '=', value: 'tw' },
+      { key: 'country', operator: '=', value: 'jp' },
+      { key: 'country', operator: '=', value: 'tw' }
+    ]
+    ms = mountMultiselect(SLOT, { merge: false }, { model })
+    await flushPromises()
+
+    expect(ms.tags()).toEqual(['Country Taiwan', 'Country Japan'])
+  })
+
   it('option 沒重新掛載、只改了 value：v-model 與 pushTag() 都對得到新的值', async () => {
     const state = reactive({ value: 'tw' })
     ms = mountMultiselect(

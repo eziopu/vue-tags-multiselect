@@ -262,6 +262,7 @@ const {
   updateTag,
   deleteTags,
   clearTags,
+  replaceTags,
   setStashTag,
   setTagToTags,
   isDuplicateTag,
@@ -286,7 +287,7 @@ const { registerOption, findOptionContent, selectOption, findTitleOption } = use
 const { hasModelValue } = useModelValue(props, emit, {
   tags,
   tagsGroupByKey,
-  setTagToTags,
+  replaceTags,
   dropdownStatus,
   findOptionContent,
   log
