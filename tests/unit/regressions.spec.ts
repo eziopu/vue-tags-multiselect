@@ -2026,3 +2026,46 @@ describe('tag 的重複提示跟著 placeholders 更新', () => {
     expect(ms.wrapper.find('.v-tag__value--warning').text()).toBe('Duplicate')
   })
 })
+
+describe('沒有任何 dropdown 時不算選完', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const lastStatus = () => {
+    const events = ms.app.emitted('status')
+    return events ? (events[events.length - 1][0] as StatusValue[]) : []
+  }
+
+  it('純 tags-input（沒有 dropdown）：建立 tag 後不顯示 All options selected、不送 select-done', async () => {
+    ms = mountMultiselect('')
+    await ms.focus()
+    await ms.type('free')
+    await ms.press('Enter')
+
+    expect(ms.tags()).toEqual(['free'])
+    expect(ms.input.attributes('placeholder')).toBe('')
+    expect(lastStatus()).not.toContain('select-done')
+  })
+
+  it('選項還在載入（dropdown 之後才出現）：已有 tag 時不算選完，載入後照常', async () => {
+    const state = reactive({ loaded: false })
+    ms = mountMultiselect(
+      `<v-tag-dropdown v-if="state.loaded" value="country">
+        <v-tag-option title>Country</v-tag-option>
+        <v-tag-option value="tw">Taiwan</v-tag-option>
+      </v-tag-dropdown>`,
+      {},
+      { state, model: [{ key: null, operator: '=', value: 'free' }] }
+    )
+    await flushPromises()
+    expect(ms.input.attributes('placeholder')).toBe('')
+    expect(lastStatus()).not.toContain('select-done')
+
+    state.loaded = true
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    expect(ms.input.attributes('placeholder')).toBe('All options selected')
+    expect(lastStatus()).toContain('select-done')
+  })
+})
