@@ -121,6 +121,10 @@ export interface DropdownState {
   contentVersion: number
   isAnyOptionSearchMatched: boolean
   operators: OperatorOption[]
+  /** 這個 dropdown 已選的「運算子＋值」（`selectedSignature()`）；option 查它判斷自己有沒有被選，不必各自掃過全部 tag */
+  selectedTags: ReadonlySet<string>
+  /** 這個 dropdown 的 key 已經有 tag */
+  isKeyUsed: boolean
 }
 
 export interface DropdownContext {

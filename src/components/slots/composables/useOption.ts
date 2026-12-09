@@ -1,8 +1,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 
 import { injectAppContext } from '../../../composables/appContext'
-import { injectDropdownContext } from './dropdownContext'
-import { DEFAULT_OPERATOR } from '../../../models'
+import { injectDropdownContext, selectedSignature } from './dropdownContext'
 import type { VOptionPropsType } from '../../../types'
 import type { UseOptionDeps } from './types'
 
@@ -43,25 +42,12 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
   const { isSearching, isSearchMatched, currentOperator } = dep
 
   // 同一個值可以搭配不同運算子各成一個 tag，所以只看目前運算子下有沒有選過
-  const isSelected = computed(() => {
-    return appState.tags.find((tag) => {
-      return (
-        tag.key == dropdownProps.value &&
-        tag.value == props.value &&
-        (tag.operator ?? DEFAULT_OPERATOR) == currentOperator.value.value
-      )
-    })
-      ? true
-      : false
-  })
+  // 查 dropdown 算好的已選清單（見 useDropdown 的 selectedTags），不自己掃過全部 tag
+  const isSelected = computed(() =>
+    dropdownState.selectedTags.has(selectedSignature(currentOperator.value.value, props.value))
+  )
 
-  const isSelectedByKey = computed(() => {
-    return appState.tags.find((tag) => {
-      return tag.key == dropdownProps.value
-    })
-      ? true
-      : false
-  })
+  const isSelectedByKey = computed(() => dropdownState.isKeyUsed)
 
   const isHidden = computed(() => {
     if (dropdownProps.system == true) {

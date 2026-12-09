@@ -7,6 +7,7 @@ import {
   watchEffect,
   computed,
   provide,
+  markRaw,
   onBeforeUnmount
 } from 'vue'
 import type { DeepReadonly } from 'vue'
@@ -36,6 +37,7 @@ const CLASS_BLACKLIST = new Set([
 import { dropdownContextKey } from '../../../injectionKeys'
 import { injectAppContext } from '../../../composables/appContext'
 import type { DropdownState } from '../../../injectionKeys'
+import { selectedSignature } from './dropdownContext'
 
 export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // ============== DATA ================
@@ -179,6 +181,21 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
         .filter((tag) => tag.key == props.value && (tag.operator ?? DEFAULT_OPERATOR) == operator)
         .map((tag) => tag.value)
     )
+
+  // option 判斷自己有沒有被選（運算子＋值）時查這兩個，每個 dropdown 掃一次 tag 就好：
+  // 各 option 自己掃全部 tag 是 option 數 × tag 數（上千個 option、外部設上百個 tag 時明顯變慢）。
+  // markRaw：放進 readonly 的 state 也不包成 proxy，has() 直接查
+  const selectedTags = computed(() => {
+    const signatures = new Set<string>()
+    for (const tag of appState.tags) {
+      if (tag.key == props.value) {
+        signatures.add(selectedSignature(tag.operator ?? DEFAULT_OPERATOR, tag.value))
+      }
+    }
+    return markRaw(signatures)
+  })
+
+  const isKeyUsed = computed(() => appState.tags.some((tag) => tag.key == props.value))
 
   const isAllOptionSelected = computed(() => {
     const operator =
@@ -345,7 +362,9 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     classList,
     contentVersion,
     isAnyOptionSearchMatched,
-    operators
+    operators,
+    selectedTags,
+    isKeyUsed
   })
   provide(dropdownContextKey, {
     props,

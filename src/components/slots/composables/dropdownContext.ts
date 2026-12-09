@@ -1,4 +1,4 @@
-import { inject, reactive, readonly } from 'vue'
+import { inject, markRaw, reactive, readonly } from 'vue'
 import type { DeepReadonly } from 'vue'
 import { dropdownContextKey } from '../../../injectionKeys'
 import type { DropdownContext, DropdownState } from '../../../injectionKeys'
@@ -6,6 +6,10 @@ import type { OptionStatusMap } from '../../../types'
 import createDict from '../../../utils/createDict'
 import normalizeOperators from '../../../utils/operators'
 import { defaultDropdownProps } from '../models'
+
+/** `DropdownState.selectedTags` 的元素：運算子＋值 */
+export const selectedSignature = (operator: string, value: string | null): string =>
+  JSON.stringify([operator, value])
 
 /**
  * option 所屬 dropdown 的 context。option 不在 `<v-tag-dropdown>` 裡時用預設值：
@@ -23,7 +27,9 @@ export function injectDropdownContext(): DropdownContext & { inDropdown: boolean
     classList: [],
     contentVersion: 0,
     isAnyOptionSearchMatched: false,
-    operators: normalizeOperators([])
+    operators: normalizeOperators([]),
+    selectedTags: markRaw(new Set<string>()),
+    isKeyUsed: false
   }
   return {
     props: defaultDropdownProps,
