@@ -2345,3 +2345,59 @@ describe('debugLog 的 log() 參數位置固定', () => {
     expect(consoleLog).not.toHaveBeenCalled()
   })
 })
+
+describe('一個 dropdown 有上百個 option、上百個 dropdown', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const values = (count: number) => Array.from({ length: count }, (_, i) => `v${i}`)
+  const recursiveErrors = (errors: unknown[]) =>
+    errors.filter((error) => String(error).includes('Maximum recursive updates'))
+
+  it('data mode 300 個 option：掛載不中斷，搜尋列出全部符合的值', async () => {
+    const errors: unknown[] = []
+    ms = mountMultiselect(
+      '',
+      { options: [{ value: 'a', values: [{ title: true, value: 'A' }, ...values(300)] }] },
+      { errors }
+    )
+    await flushPromises()
+    await ms.focus()
+    await ms.type('v1')
+
+    expect(recursiveErrors(errors)).toEqual([])
+    // v1、v10–v19、v100–v199
+    const matched = ms.wrapper
+      .findAll('.data-option:not(.title)')
+      .filter((option) => !option.classes().includes('hidden'))
+    expect(matched).toHaveLength(111)
+  })
+
+  it('slot 寫法 150 個 option：v-model 一開始給 120 個值，全部顯示', async () => {
+    const errors: unknown[] = []
+    const slot = `<v-tag-dropdown value="a"><v-tag-option title>A</v-tag-option>${values(150)
+      .map((value) => `<v-tag-option value="${value}">${value}</v-tag-option>`)
+      .join('')}</v-tag-dropdown>`
+    const model = values(120).map((value) => ({ key: 'a', operator: '=', value }))
+    ms = mountMultiselect(slot, { merge: false }, { errors, model })
+    await flushPromises()
+
+    expect(recursiveErrors(errors)).toEqual([])
+    expect(ms.tags()).toHaveLength(120)
+    expect(ms.model).toEqual(model)
+  })
+
+  it('150 個 dropdown：v-model 每個 key 給一個值，全部顯示', async () => {
+    const errors: unknown[] = []
+    const options = values(150).map((key) => ({
+      value: key,
+      values: [{ title: true, value: key.toUpperCase() }, 'x']
+    }))
+    const model = options.map((dropdown) => ({ key: dropdown.value, operator: '=', value: 'x' }))
+    ms = mountMultiselect('', { options }, { errors, model })
+    await flushPromises()
+
+    expect(recursiveErrors(errors)).toEqual([])
+    expect(ms.tags()).toHaveLength(150)
+  })
+})

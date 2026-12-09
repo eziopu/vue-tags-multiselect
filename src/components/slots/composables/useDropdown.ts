@@ -297,32 +297,40 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   )
 
   // 分兩個 effect：選取狀態每選一個值都會變；內容（值、HTML、運算子）只有 option 增減或內容改變才變。
-  // 內容沒變就不換掉 status.values／options，主元件依內容重算的東西（v-model 補套用、tag HTML 同步）才不會每選一個值就全部重算
-  watchEffect(() => {
-    const status = ownStatus.value
-    if (status == null) return
-    status.isAllOptionSelected = isAllOptionSelected.value
-    status.isHidden = isHidden.value
-    status.isDone = isDone.value
-    status.isSelectable = isSelectable.value
-  })
+  // 內容沒變就不換掉 status.values／options，主元件依內容重算的東西（v-model 補套用、tag HTML 同步）才不會每選一個值就全部重算。
+  // 兩個都等所有元件更新完才寫（post）：預設的 pre 會在主元件更新之後逐一寫入，每寫一個就把主元件再排進同一輪更新，
+  // 上百個 dropdown 時超過 Vue 的遞迴上限而中斷更新（同 useRegistration 的 option 註冊）
+  watchEffect(
+    () => {
+      const status = ownStatus.value
+      if (status == null) return
+      status.isAllOptionSelected = isAllOptionSelected.value
+      status.isHidden = isHidden.value
+      status.isDone = isDone.value
+      status.isSelectable = isSelectable.value
+    },
+    { flush: 'post' }
+  )
 
-  watchEffect(() => {
-    const status = ownStatus.value
-    if (status == null) return
-    const options = valueOptions.value
-    status.values = options.map((option) => option.value)
-    status.titleElm = getTitleInnerHTML.value
-    status.classList = classList.value
-    status.custom = props.custom
-    status.operators = operators.value
-    status.options = createDict(
-      options.map((option) => [
-        option.value,
-        { valueElm: option.valueElm, displayValue: option.displayValue }
-      ])
-    )
-  })
+  watchEffect(
+    () => {
+      const status = ownStatus.value
+      if (status == null) return
+      const options = valueOptions.value
+      status.values = options.map((option) => option.value)
+      status.titleElm = getTitleInnerHTML.value
+      status.classList = classList.value
+      status.custom = props.custom
+      status.operators = operators.value
+      status.options = createDict(
+        options.map((option) => [
+          option.value,
+          { valueElm: option.valueElm, displayValue: option.displayValue }
+        ])
+      )
+    },
+    { flush: 'post' }
+  )
 
   onBeforeUnmount(() => {
     if (props.value) unregisterStatus(props.value)

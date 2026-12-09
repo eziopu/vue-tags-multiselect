@@ -80,7 +80,10 @@ export default function useRegistration(
 
   // ============== WATCH ================
 
-  watch(registrationName, register, { immediate: true })
+  // 註冊名稱要等 option 掛載、讀到內容才有，所以實際註冊都在掛載後。等所有元件更新完（post）才寫：
+  // 預設的 pre 會在 dropdown 更新之後逐一寫入，每寫一個就把 dropdown 再排進同一輪更新，
+  // 一個 dropdown 有上百個 option 時超過 Vue 的遞迴上限，更新中斷（之後的 option 沒註冊、搜尋結果錯）
+  watch(registrationName, register, { immediate: true, flush: 'post' })
 
   watchEffect(() => {
     const status = ownedName.value != null ? dropdownOptionStatus[ownedName.value] : undefined
