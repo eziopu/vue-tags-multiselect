@@ -19,9 +19,10 @@ import { DEFAULT_OPERATOR } from '../../../models'
 
 import type { DropdownStatusEntry, OptionStatusMap, VDropdownPropsType } from '../../../types'
 
-// v-dropdown.vue 自己綁的 class，不是使用者給的，不能帶到 tag 上
+// v-dropdown.vue 與 data mode（data-dropdowns.vue）自己綁的 class，不是使用者給的，不能帶到 tag 上
 const CLASS_BLACKLIST = new Set([
   'v-dropdown',
+  'data-dropdown',
   'no-title',
   'display-all',
   'disabled',

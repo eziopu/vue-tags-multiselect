@@ -1966,3 +1966,28 @@ describe('編輯中的 tag 被程式移除時結束編輯', () => {
     expectBackToKey()
   })
 })
+
+describe('data mode 的內部 class 不帶到 tag', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('tag 只帶使用者給 dropdown 的 class；dropdown 上的 data-dropdown 保留', async () => {
+    ms = mountMultiselect('', {
+      options: [
+        {
+          value: 'country',
+          class: 'palette',
+          values: [{ title: true, value: 'Country' }, 'Taiwan']
+        }
+      ]
+    })
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    const tagClasses = ms.wrapper.find('.v-tags-multiselect__tags .v-tag').classes()
+    expect(tagClasses).toContain('palette')
+    expect(tagClasses).not.toContain('data-dropdown')
+    expect(ms.wrapper.find('.v-dropdown.palette').classes()).toContain('data-dropdown')
+  })
+})
