@@ -231,4 +231,26 @@ describe.each(['anchor', 'fixed'] as const)('選單在 top layer（%s）', (mode
       .toBeLessThanOrEqual(1)
     expect(controls().getBoundingClientRect().top).toBeLessThan(60)
   })
+
+  it('transition 開著：捲動後兩個畫格內就跟上（位置不做動畫，只有展開收合的 transform 有）', async () => {
+    const host = document.createElement('div')
+    host.setAttribute('style', 'height: 200px; overflow: auto')
+    const inner = document.createElement('div')
+    inner.setAttribute('style', 'width: 400px; padding: 60px 0 600px')
+    host.append(inner)
+    document.body.append(host)
+    extra.push(host)
+    ms = mountMultiselect(SHORT, { transition: true }, { attachTo: inner })
+    await open()
+    expect(getComputedStyle(layer()).transitionProperty).toBe('transform')
+    // 等展開的動畫結束
+    await expect.poll(() => getComputedStyle(layer()).transform).toBe('none')
+
+    host.scrollTop = 40
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+
+    expect(
+      Math.abs(layer().getBoundingClientRect().top - controls().getBoundingClientRect().bottom)
+    ).toBeLessThanOrEqual(1)
+  })
 })

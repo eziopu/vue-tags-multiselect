@@ -694,10 +694,11 @@ provideAppContext({
       border: none !important;
     }
 
+    // 只有展開收合（.slide 的 scaleY）做動畫：位置（top／left、anchor）要立刻跟上捲動
     &.transition {
       transform-origin: top;
       @media (prefers-reduced-motion: no-preference) {
-        transition: all 0.3s ease-in-out;
+        transition: transform 0.3s ease-in-out;
       }
     }
 
