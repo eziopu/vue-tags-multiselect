@@ -1,7 +1,6 @@
 import type { DeepReadonly, InjectionKey } from 'vue'
 import type {
   TagModel,
-  TagValueComponentProp,
   KeydownModel,
   PlaceholdersModel,
   AriaLabelsModel,
@@ -57,7 +56,8 @@ export interface AppActions {
   /** 正在用 option 改寫編輯中的 tag（tag 輸入框這時失焦不寫回） */
   isApplyingOptionToEdit: () => boolean
   /** 點 tag 的值進入編輯 */
-  startEdit: (tag: TagValueComponentProp) => void
+  /** 進入編輯指定 id 的 tag */
+  startEdit: (id: number) => void
   /** 改 tag 的值；預設改編輯中的 tag（暫存 tag 會跟著同步） */
   updateTag: (item: Partial<TagModel>, id?: number) => boolean
   deleteTags: (ids: number[]) => void

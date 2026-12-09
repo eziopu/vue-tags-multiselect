@@ -41,8 +41,7 @@ export function getPlaceholdersModel(item: Partial<PlaceholdersModel> = {}): Pla
 
 export function getKeydownModel(item: Partial<KeydownModel> = {}): KeydownModel {
   return {
-    verticalIndex: defaultNumber(item.verticalIndex),
-    horizontalIndex: defaultNumber(item.horizontalIndex)
+    verticalIndex: defaultNumber(item.verticalIndex)
   }
 }
 

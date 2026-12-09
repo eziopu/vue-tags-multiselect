@@ -409,7 +409,6 @@ const { handleKeydown, keyboardActiveOption } = useKeyboard(props, {
   deleteTags,
   log,
   init,
-  isActiveElementContainApp,
   editTagId,
   isElDropdownVisible,
   dismissDropdown,

@@ -2188,3 +2188,87 @@ describe('掛載後立刻 pushTag() 也對得到既有 option', () => {
     wrapper.unmount()
   })
 })
+
+describe('左右鍵在 tag 的值之間移動（位置由編輯中的 tag 推出）', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="name">
+      <v-tag-option title>Name</v-tag-option>
+      <v-tag-option value="amy">Amy</v-tag-option>
+    </v-tag-dropdown>
+  `
+  const MODEL = [
+    { key: 'country', operator: '=', value: 'tw' },
+    { key: 'country', operator: '=', value: 'jp' },
+    { key: 'name', operator: '=', value: 'amy' }
+  ]
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const editing = () => {
+    const value = ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value.editing')
+    return value.exists() ? value.text().trim() : null
+  }
+  const lastSelectingTag = () => {
+    const events = ms.app.emitted('selecting-tag')
+    return events ? events[events.length - 1][0] : undefined
+  }
+
+  it.each([true, false])(
+    'merge=%s：← 從最後一個往前、到頭回主輸入框；→ 從主輸入框到第一個',
+    async (merge) => {
+      ms = mountMultiselect(SLOT, { merge }, { model: MODEL })
+      await ms.focus()
+
+      const steps: (string | null)[] = []
+      for (const key of [
+        'ArrowLeft',
+        'ArrowLeft',
+        'ArrowLeft',
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowRight'
+      ]) {
+        await ms.press(key)
+        steps.push(editing())
+      }
+      expect(steps).toEqual(['Amy', 'Japan', 'Taiwan', null, 'Taiwan', 'Japan'])
+
+      // 從最後一個值往右：回到主輸入框、結束編輯
+      await ms.press('ArrowRight')
+      await ms.press('ArrowRight')
+      expect(editing()).toBe(null)
+      const statuses = ms.app.emitted('status')!
+      expect(statuses[statuses.length - 1][0]).not.toContain('editing')
+    }
+  )
+
+  it('滑鼠點了某個值之後，← 從那個值往前移', async () => {
+    ms = mountMultiselect(SLOT, { merge: true }, { model: MODEL })
+    await ms.focus()
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[2].trigger('click')
+    await flushPromises()
+    expect(editing()).toBe('Amy')
+
+    await ms.press('ArrowLeft')
+    expect(editing()).toBe('Japan')
+  })
+
+  it('滑鼠與鍵盤進入編輯時，暫存的 tag 相同（merge 時也一樣）', async () => {
+    ms = mountMultiselect(SLOT, { merge: true }, { model: MODEL })
+    await ms.focus()
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
+    await flushPromises()
+    const byClick = lastSelectingTag()
+
+    await ms.press('ArrowRight')
+    await ms.press('ArrowLeft')
+    expect(editing()).toBe('Japan')
+    expect(lastSelectingTag()).toEqual(byClick)
+    expect(byClick).toEqual({ key: 'country', operator: '=', value: 'jp' })
+  })
+})

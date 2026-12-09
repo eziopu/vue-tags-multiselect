@@ -83,7 +83,7 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     if (isEditVisible.value == false) return
 
     if (editMyself.value == false) {
-      app.actions.startEdit(props.tag)
+      app.actions.startEdit(props.tag.id)
     }
   }
 

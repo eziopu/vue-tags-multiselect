@@ -1,4 +1,4 @@
-import { ref, shallowRef, nextTick, watch } from 'vue'
+import { shallowRef, nextTick, watch } from 'vue'
 import isImeKeydown from '../utils/isImeKeydown'
 import type { AppProps } from '../types'
 import type { UseKeyboardDeps } from './types'
@@ -48,48 +48,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     }
   )
 
-  const horizontalClickEnable = ref(true)
-  const isActiveElementContainApp = dep.isActiveElementContainApp
-  watch(
-    () => keydown.horizontalIndex,
-    async (value: number) => {
-      if (horizontalClickEnable.value == false) {
-        horizontalClickEnable.value = true
-        return
-      }
-      await nextTick()
-      const tagValues = getTagValueElms()
-      if (value != -1) {
-        ;(tagValues[tagValues.length - 1 - value] as HTMLElement | undefined)?.click()
-      } else {
-        // 左右鍵離開最右邊的 tag：回到主輸入框（結束編輯）
-        if (isActiveElementContainApp() == true) {
-          refocus()
-        }
-      }
-    }
-  )
-
   const editTagId = dep.editTagId
-  watch(editTagId, async (value: number) => {
-    if (value == -1) {
-      return
-    }
-
-    await nextTick()
-    const tagValues = getTagValueElms()
-
-    for (let index = 0; index < tagValues.length; index++) {
-      const targetIndex = tagValues.length - 1 - index
-      if (
-        Number((tagValues[index] as HTMLElement).dataset.tagId) == value &&
-        keydown.horizontalIndex != targetIndex
-      ) {
-        horizontalClickEnable.value = false
-        keydown.horizontalIndex = targetIndex
-      }
-    }
-  })
 
   // ============== METHODS ==============
 
@@ -100,8 +59,12 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     return elDropdown.value ? [...elDropdown.value.querySelectorAll('.v-option:not(.hidden)')] : []
   }
 
-  const getTagValueElms = (): Element[] => {
-    return elTags.value ? [...elTags.value.querySelectorAll('.v-tag__value')] : []
+  /** 畫面上 tag 值的 id，由左到右（merge 時同一組的值排在一起，順序以畫面為準） */
+  const getTagValueIds = (): number[] => {
+    const elms = elTags.value
+      ? [...elTags.value.querySelectorAll<HTMLElement>('.v-tag__value')]
+      : []
+    return elms.map((elm) => Number(elm.dataset.tagId))
   }
 
   const publicLog = dep.log
@@ -271,23 +234,30 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
         await nextTick()
 
         keydown.verticalIndex = -1
-        const tagValues = getTagValueElms()
-        const numElements = tagValues.length || 0
-        let newIndex =
-          event.key == 'ArrowRight' ? keydown.horizontalIndex - 1 : keydown.horizontalIndex + 1
-
-        if (newIndex == -2 && keydown.horizontalIndex == -1) {
-          newIndex = numElements - 1
-        }
-        if (newIndex >= numElements) {
-          newIndex = -1
-        }
-
-        keydown.horizontalIndex = newIndex
+        moveBetweenTags(event.key == 'ArrowLeft' ? -1 : 1)
         break
       }
     }
   }
+  /**
+   * 左右鍵在 tag 的值之間移動：位置由編輯中的 tag（editTagId）推出，沒有在編輯就是在主輸入框（最右邊之後）。
+   * 主輸入框往左是最後一個值，最後一個值往右回到主輸入框（結束編輯）；兩端循環
+   */
+  const moveBetweenTags = (step: -1 | 1): void => {
+    const ids = getTagValueIds()
+    // 主輸入框的位置是 ids.length
+    const current = editTagId.value == -1 ? ids.length : ids.indexOf(editTagId.value)
+    const target = (current + step + ids.length + 1) % (ids.length + 1)
+
+    if (target == ids.length) {
+      if (flow.phase.value == 'editing') {
+        flow.finishEditing()
+      }
+      return
+    }
+    flow.startEdit(ids[target])
+  }
+
   /**
    * Esc（WAI-ARIA combobox），一次做一件事：
    * 編輯 tag 中 → 取消編輯（tag 維持原樣；custom 值的輸入框已在自己的 keydown 退回原值），回到主輸入框、選單保持關閉；

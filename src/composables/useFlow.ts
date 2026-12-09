@@ -1,5 +1,5 @@
 import { computed, watch } from 'vue'
-import type { OperatorOption, TagModel, TagValueComponentProp } from '../types'
+import type { OperatorOption, TagModel } from '../types'
 import type { UseFlowDeps } from './types'
 
 /**
@@ -146,9 +146,16 @@ export default function useFlow(dep: UseFlowDeps) {
 
   // ============== editing ==============
 
-  /** 點 tag 的值進入編輯（暫存 tag 也換成那個 tag） */
-  const startEdit = (tag: TagValueComponentProp): void => {
-    editTagId.value = tag.id
+  /**
+   * 進入編輯某個 tag 的值（點 tag 的值、左右鍵）。暫存 tag 換成 tags 裡那個完整的 tag：
+   * 不論是否 merge、從哪裡進入，暫存的內容都一樣
+   */
+  const startEdit = (id: number): void => {
+    const tag = dep.tags.find((item) => item.id === id)
+    if (tag == undefined) {
+      return
+    }
+    editTagId.value = id
     elInputValue.value = ''
     dep.setStashTag(tag)
     dep.appEnable()

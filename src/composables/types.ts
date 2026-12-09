@@ -71,7 +71,7 @@ export type UseStatusDeps = Pick<ElInputApi, 'elInputValue'> &
 
 export type UseKeyboardDeps = { flow: FlowApi } & Pick<
   AppApi,
-  'refocus' | 'isORChosen' | 'keydown' | 'elApp' | 'elTags' | 'init' | 'isActiveElementContainApp'
+  'refocus' | 'isORChosen' | 'keydown' | 'elApp' | 'elTags' | 'init'
 > &
   Pick<TagApi, 'tags' | 'stashTag' | 'setTagToTags' | 'deleteTags' | 'editTagId'> &
   Pick<ElInputApi, 'elInputValue'> &

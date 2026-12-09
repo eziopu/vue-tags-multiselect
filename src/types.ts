@@ -91,9 +91,9 @@ export interface AriaLabelsModel {
   editTag: string
 }
 
+/** 鍵盤游標：上下鍵選到第幾個 option（-1 = 沒有）。左右鍵的位置由編輯中的 tag（editTagId）推出，不另外記 */
 export interface KeydownModel {
   verticalIndex: number
-  horizontalIndex: number
 }
 
 // ====== Dropdown Status ======
