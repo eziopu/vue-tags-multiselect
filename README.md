@@ -460,14 +460,36 @@ With several Vue apps on one page, give each a different `app.config.idPrefix`.
 
 ## TypeScript Support
 
+Every public type is exported from the package:
+
 ```ts
 import type {
+  // v-model
   TagToken,                // One item of v-model: { key, operator, value, custom? }
-  ModelValue,              // v-model value (TagToken[], or { key: values[] } with groupByKey)
-  VTagsMultiselectProps,   // Props of <v-tags-multiselect>
-  OptionsInput,            // `options` prop (DropdownInputObject / OptionInputObject)
-  OperatorInput,           // `operators` of <v-tag-dropdown>
-  VTagsMultiselectEmits,   // Events (StatusValue, RemovedTag, SelectingTag)
+  ModelValue,              // v-model value: TagToken[], or GroupedModelValue with group-by-key
+  GroupedModelValue,       // { [key]: string[] } (tags without a key under "null")
+
+  // props of <v-tags-multiselect>
+  VTagsMultiselectProps,   // All props
+  Conjunction,             // `conjunction`: 'OR' | 'AND' | null
+  DeleteIconMode,          // `delete-icon`: 'always' | 'edit' | 'none'
+  TagPosition,             // `tag-position`: 'inline' | 'top' | 'bottom'
+  PlaceholdersModel,       // `placeholders`
+  AriaLabelsModel,         // `aria-labels`
+  OptionsInput,            // `options` (data mode)
+  DropdownInputObject,     // One dropdown in `options`
+  OptionInputObject,       // One option in `options`
+  OperatorInput,           // One item of `operators`: string or { value, label }
+
+  // props of the child components
+  VTagDropdownProps,       // <v-tag-dropdown>
+  VTagOptionProps,         // <v-tag-option>
+
+  // events, slots, methods
+  VTagsMultiselectEmits,   // All events
+  StatusValue,             // Items of the `status` event
+  RemovedTag,              // Payload of `remove-tag`
+  SelectingTag,            // Payload of `selecting-tag`
   VTagsMultiselectSlots,   // Slots
   VTagsMultiselectExpose,  // Methods on the component ref
   PushTagInput,            // Argument of pushTag()
