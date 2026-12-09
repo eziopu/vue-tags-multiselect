@@ -1,6 +1,5 @@
 <script>
-const code = `<v-tags-multiselect v-model="result" :options="datas">
-</v-tags-multiselect>`
+const code = '<v-tags-multiselect v-model="result" :options="options" />'
 
 export default {
   name: 'data-mode-show-html-code-basic',

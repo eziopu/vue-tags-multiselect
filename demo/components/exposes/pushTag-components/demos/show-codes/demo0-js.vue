@@ -1,7 +1,8 @@
 <script>
+// 和 ../demo0.vue 的示範一致
 const code = `const elVTagsMultiselect = ref(null)
 
-const colorPicker = ref()
+const colorPicker = ref(null)
 watch(colorPicker, (value) => {
   elVTagsMultiselect.value.pushTag({
     key: 'color',

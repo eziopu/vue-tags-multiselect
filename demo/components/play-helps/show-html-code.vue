@@ -24,7 +24,7 @@ const code = computed(() => {
   ])
   const slotBlocks = appSlots(DETAIL_CONVERT_TO_SIMPLE(slots)).map((block) => indent(block))
 
-  const dropdowns = `<v-tag-dropdown value="country" display-all>
+  const dropdowns = `<v-tag-dropdown value="country" display-all custom>
   <v-tag-option title>
     <i class="fa fa-flag"></i> ${t('ui.general.Country')}
   </v-tag-option>
@@ -38,13 +38,9 @@ const code = computed(() => {
   <v-tag-option value="Grisha Yeager">${t('ui.data.name.Grisha Yeager')}</v-tag-option>
   <v-tag-option value="Eren Yeager">${t('ui.data.name.Eren Yeager')}</v-tag-option>
   <v-tag-option value="Armin Arlert">${t('ui.data.name.Armin Arlert')}</v-tag-option>
-  <!-- vuejs -->
-  <v-tag-option
-    v-for="(data, index) in otherData"
-    :key="\`data\${index}\`"
-    :value="data"
-  >
-    {{ data }}
+  <!-- names loaded after choosing Name (dropdown-loading is on meanwhile) -->
+  <v-tag-option v-for="name in otherNames" :key="name" :value="name">
+    {{ name }}
   </v-tag-option>
 </v-tag-dropdown>
 <v-tag-dropdown value="height" display-all>
@@ -61,7 +57,7 @@ const code = computed(() => {
       :placeholder="\`0 ~ \${height2 || 60}\`"
       v-model="height1"
       ref="inputHeight1"
-      @keydown.enter="() => { $refs.inputHeight2.focus(); }"
+      @keydown.enter="$refs.inputHeight2.focus()"
     />
     <span> ~ </span>
     <input
@@ -73,9 +69,7 @@ const code = computed(() => {
       :placeholder="\`\${height1 || 0} ~ 60\`"
       v-model="height2"
       ref="inputHeight2"
-      @keydown.enter="() => { $refs.VTagsMultiselect.pushTag(
-        {key: "height", value: \`\${height1} ~ \${height2}\`}
-      ); }"
+      @keydown.enter="$refs.VTagsMultiselect.pushTag({ key: 'height', value: \`\${height1} ~ \${height2}\` })"
     />
   </v-tag-option>
 </v-tag-dropdown>

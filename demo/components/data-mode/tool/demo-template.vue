@@ -6,13 +6,15 @@ export default {
 
 <script setup>
 import { computed, ref } from 'vue'
+import { toJs } from '@tools/code-block/code.js'
 
 const props = defineProps({
   datas: [Array, Object],
   label: String
 })
 
-const code = computed(() => `cosnt datas = ${JSON.stringify(props.datas, null, 2)}`)
+// 和 basic.vue 的 :options="options" 對應
+const code = computed(() => `const options = ${toJs(props.datas)}`)
 
 const demoStatus = ref([])
 </script>

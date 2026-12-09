@@ -13,7 +13,7 @@ const model = ref([
   { key: 'color', operator: '=', value: 'royalblue' },
   { key: 'note', operator: '=', value: '<b>not bold</b>' }
 ])
-const code = `<v-tags-multiselect v-model="model">
+const code = `<v-tags-multiselect v-model="model" :merge="false" conjunction="OR">
   <v-tag-dropdown value="color" custom>
     <v-tag-option title>Color</v-tag-option>
   </v-tag-dropdown>

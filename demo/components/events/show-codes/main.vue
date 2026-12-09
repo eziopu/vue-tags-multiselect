@@ -1,25 +1,23 @@
 <script>
-// 每個事件的處理寫法：[事件, 參數, 變數, 運算]
+// 每個事件的處理寫法：[事件, 處理式]；ref 在模板裡會自動解開，不用寫 .value
 const handlers = [
-  ['focus', '', 'focusCount', '++'],
-  ['blur', '', 'blurCount', '++'],
-  ['clear', '', 'clearCount', '++'],
-  ['status', 'array', 'statusArray', ' = '],
-  ['input-value', 'string', 'inputValue', ' = '],
-  ['visible-change', 'boolean', 'visibleChange', ' = '],
-  ['remove-tag', 'tag', 'removeTag', ' = '],
-  ['selecting-tag', 'tag', 'selectingTag', ' = ']
+  ['focus', 'focusCount++'],
+  ['blur', 'blurCount++'],
+  ['clear', 'clearCount++'],
+  ['status', '(statuses) => (statusArray = statuses)'],
+  ['input-value', '(text) => (inputValue = text)'],
+  ['visible-change', '(visible) => (visibleChange = visible)'],
+  ['remove-tag', '(tag) => (removeTag = tag)'],
+  ['selecting-tag', '(tag) => (selectingTag = tag)']
 ]
 
 const code = [
   '<v-tags-multiselect',
-  ...handlers.map(
-    ([event, param, name, operator]) =>
-      `  @${event}="(${param}) => (${name}.value${operator}${param})"`
-  ),
   '  v-model="result"',
+  ...handlers.map(([event, handler]) => `  @${event}="${handler}"`),
   '>',
-  ' ...'
+  '  ...',
+  '</v-tags-multiselect>'
 ].join('\n')
 
 export default {
