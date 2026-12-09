@@ -2640,3 +2640,34 @@ describe('載入中時清除鈕不能清空 tag', () => {
     expect(ms.model).toEqual([])
   })
 })
+
+describe('載入中時不能點進 tag 編輯', () => {
+  const SLOT = `
+    <v-tag-dropdown value="size" custom>
+      <v-tag-option title>Size</v-tag-option>
+      <v-tag-option value="S">S</v-tag-option>
+    </v-tag-dropdown>
+  `
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it.each(['disabled', 'loading', 'dropdownLoading'] as const)(
+    '%s：點 tag 的值不進入編輯，v-model 不變',
+    async (lock) => {
+      const props = reactive<Partial<AppProps>>({})
+      ms = mountMultiselect(SLOT, props, { model: [{ key: 'size', operator: '=', value: 'M' }] })
+      await flushPromises()
+      props[lock] = true
+      await flushPromises()
+
+      const value = ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value')
+      await value.trigger('click')
+      await sleep(50)
+
+      expect(value.classes()).not.toContain('editing')
+      expect(value.classes()).not.toContain('pointer')
+      expect(ms.model).toEqual([{ key: 'size', operator: '=', value: 'M' }])
+    }
+  )
+})
