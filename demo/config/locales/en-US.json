@@ -164,7 +164,7 @@
       "class": "Class names for this dropdown (a string or an array, like Vue's :class); they are also applied to the tags created from it",
       "display-all": "Whether to show the title and all values at once (no need to select the title first)",
       "hidden": "Whether to hide this dropdown",
-      "custom": "Let users type their own value (not only the options); the tag's value can then be edited by typing",
+      "custom": "Let users type their own value (not only the options); the tag's value can then be edited by typing. A typed value equal to an option's value chooses that option",
       "disabled": "Whether to disable all options in this dropdown",
       "divided": "Whether to show a divider above it",
       "values": "Its options (strings or objects)",
@@ -336,7 +336,7 @@
           "title": "Output",
           "mains": {
             "1": "v-model is a tag array in selection order; each tag is <code class='tag'>{'{'} key, operator, value {'}'}</code>",
-            "2": "Values typed by the user (custom dropdown, or a tag created from the input) also carry <code class='tag'>custom: true</code>",
+            "2": "Values typed by the user that match no option (custom dropdown, or a tag created from the input) also carry <code class='tag'>custom: true</code>",
             "3": "A tag created directly from the input has no dropdown, so its key is <code class='tag'>null</code>"
           }
         },

@@ -74,6 +74,7 @@ export type UseKeyboardDeps = { flow: FlowApi } & Pick<
   'refocus' | 'isORChosen' | 'keydown' | 'elApp' | 'elTags' | 'init'
 > &
   Pick<TagApi, 'tags' | 'stashTag' | 'setTagToTags' | 'deleteTags' | 'editTagId'> &
+  Pick<OptionRegistryApi, 'selectOption'> &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<ElDropdownApi, 'elDropdown' | 'isElDropdownVisible' | 'dismissDropdown' | 'reopenDropdown'> &
   Pick<PreprocessedApi, 'appIsLock'> &

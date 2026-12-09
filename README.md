@@ -218,7 +218,7 @@ Tag values are always rendered as plain text. To show HTML, put it in the option
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `v-model` | `TagToken[]` | | The tags in order: `{ key, operator, value, custom? }`. `key` is null for a tag created from the input; `custom` is true for a value the user typed. With `group-by-key`: `{ [key]: string[] }` (tags without a key under `"null"`) |
+| `v-model` | `TagToken[]` | | The tags in order: `{ key, operator, value, custom? }`. `key` is null for a tag created from the input; `custom` is true for a value the user typed that matches no option. With `group-by-key`: `{ [key]: string[] }` (tags without a key under `"null"`) |
 | `group-by-key` | `boolean` | `false` | Use the 1.x `{ key: values[] }` format for `v-model` (loses the order and the operators) |
 | `options` | `OptionsInput` | `{}` | Dropdowns as data, instead of (or with) `<v-tag-dropdown>` slots. See [Data mode](#data-mode-options) |
 | `searchable` | `boolean` | `true` | Typing filters the options by their value and shown text, ignoring case only (no accent or width folding). After a title is chosen, it filters that dropdown's values |
@@ -258,7 +258,7 @@ One dropdown is one key.
 |---|---|---|---|
 | `value` | `string` | `''` | The tag's `key`. Keep it unique: with duplicates only the first dropdown is used (`debug-log` warns) |
 | `operators` | `(string \| { value, label? })[]` | `[]` | Operators to choose from. `label` can be HTML; `v-model` gets `value`. With one operator it is used without asking; without any, the operator is `=` |
-| `custom` | `boolean` | `false` | Users can type their own value, and edit it inside the tag |
+| `custom` | `boolean` | `false` | Users can type their own value, and edit it inside the tag. A typed value equal to an option's value chooses that option |
 | `display-all` | `boolean` | `false` | Show the title and all the values at once (no need to choose the title first) |
 | `hidden` | `boolean` | `false` | Hide this dropdown |
 | `disabled` | `boolean` | `false` | Disable all its options |

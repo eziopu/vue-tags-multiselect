@@ -2794,3 +2794,43 @@ describe('選取或編輯中被程式鎖定：收尾進行中的狀態', () => {
     }
   )
 })
+
+describe('custom dropdown 在主輸入框打出既有 option 的值：選取該 option', () => {
+  const SLOT = `
+    <v-tag-dropdown value="color" custom :operators="['=', '!=']">
+      <v-tag-option title>Color</v-tag-option>
+      <v-tag-option value="red"><b class="swatch">Red</b></v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const enterValue = async (operator: string, text: string) => {
+    await ms.clickOption('Color')
+    await ms.clickOperator(operator)
+    await ms.type(text)
+    await ms.press('Enter')
+  }
+
+  it('打 red 按 Enter：tag 顯示 option 的內容，v-model 不是 custom，運算子照選的', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await enterValue('!=', 'red')
+
+    expect(ms.model).toEqual([{ key: 'color', operator: '!=', value: 'red' }])
+    expect(
+      ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value--content .swatch').exists()
+    ).toBe(true)
+    expect(ms.stash()).toBeNull()
+    expect(ms.input.element.value).toBe('')
+  })
+
+  it('對不到 option 的值（只差大小寫也算）照舊是 custom', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await enterValue('=', 'Red')
+
+    expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'Red', custom: true }])
+    expect(ms.tags()).toEqual(['Color Red'])
+  })
+})

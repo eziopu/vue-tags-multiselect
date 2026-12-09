@@ -167,12 +167,20 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
             init()
           }
 
-          // custom dropdown 選完標題（與運算子）後輸入自己的值
+          // custom dropdown 選完標題（與運算子）後輸入自己的值。和既有 option 的值完全相同時請該 option 自己選取
+          // （和 v-model、pushTag()、就地編輯一樣），tag 顯示 option 的內容、不算 custom
           if (flow.phase.value == 'value' && stashTag.custom == true) {
-            flow.finishTag({
-              ...stashTag,
-              ...newTag
-            })
+            const isOptionSelected = dep.selectOption(
+              stashTag.key!,
+              elInputValue.value,
+              stashTag.operator
+            )
+            if (!isOptionSelected) {
+              flow.finishTag({
+                ...stashTag,
+                ...newTag
+              })
+            }
             log(`initialize`)
             init()
           }

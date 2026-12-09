@@ -164,7 +164,7 @@
       "class": "dropdown 的 class（字串或陣列，同 Vue 的 :class）；也會套用到從這個 dropdown 建立的 tag 上",
       "display-all": "是否同時顯示標題與所有值（不必先選標題）",
       "hidden": "是否隱藏這個 dropdown",
-      "custom": "允許使用者自行輸入值（不限於選項），完成後也能直接輸入改寫 tag 的值",
+      "custom": "允許使用者自行輸入值（不限於選項），完成後也能直接輸入改寫 tag 的值。輸入的值和某個選項的值完全相同時，選取該選項",
       "disabled": "是否停用這個 dropdown 的所有選項",
       "divided": "是否在上方顯示分隔線",
       "values": "選項（字串或物件）",
@@ -336,7 +336,7 @@
           "title": "輸出格式",
           "mains": {
             "1": "v-model 是依選取順序排列的 tag 陣列，每個 tag 為 <code class='tag'>{'{'} key, operator, value {'}'}</code>",
-            "2": "使用者自行輸入的值（custom dropdown，或從輸入框直接建立的 tag）會多一個 <code class='tag'>custom: true</code>",
+            "2": "使用者自行輸入、對不到選項的值（custom dropdown，或從輸入框直接建立的 tag）會多一個 <code class='tag'>custom: true</code>",
             "3": "從輸入框直接建立的 tag 不屬於任何 dropdown，key 為 <code class='tag'>null</code>"
           }
         },

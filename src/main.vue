@@ -409,6 +409,7 @@ const { handleKeydown, keyboardActiveOption } = useKeyboard(props, {
   elInputValue,
   stashTag,
   setTagToTags,
+  selectOption,
   elDropdown,
   elTags,
   appIsLock,
