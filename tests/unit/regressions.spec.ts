@@ -2834,3 +2834,80 @@ describe('custom dropdown 在主輸入框打出既有 option 的值：選取該 
     expect(ms.tags()).toEqual(['Color Red'])
   })
 })
+
+describe('清單改變後，鍵盤選到的 option 跟著清單', () => {
+  const SLOT = `
+    <v-tag-dropdown value="size">
+      <v-tag-option title>Size</v-tag-option>
+      <v-tag-option value="S">S</v-tag-option>
+      <v-tag-option value="M">M</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="color">
+      <v-tag-option title>Color</v-tag-option>
+      <v-tag-option value="red">Red</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const active = () => ms.input.attributes('aria-activedescendant')
+  const activeText = () => {
+    const id = active()
+    return id ? document.getElementById(id)?.textContent?.trim() : undefined
+  }
+  const visible = () => ms.wrapper.findAll('.v-option:not(.hidden)').map((o) => o.text())
+
+  it('打字把選到的 option 藏起來：取消選取，下一次 ↓ 從清單第一個開始', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.press('ArrowDown')
+    expect(activeText()).toBe('Size')
+
+    await ms.type('Co')
+    expect(ms.isHidden('Size')).toBe(true)
+    expect(active()).toBeUndefined()
+
+    await ms.press('ArrowDown')
+    expect(activeText()).toBe(visible()[0])
+  })
+
+  it('滑鼠點了標題（清單換成值）：取消選取，下一次 ↓ 從清單第一個開始', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.press('ArrowDown')
+    await ms.press('ArrowDown')
+    expect(activeText()).toBe('Country')
+
+    await ms.clickOption('Size')
+    expect(active()).toBeUndefined()
+
+    await ms.press('ArrowDown')
+    expect(activeText()).toBe(visible()[0])
+  })
+
+  it('選到的 option 還顯示著：保留選取，位置跟著清單，Enter 照樣選它', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.press('ArrowDown')
+    await ms.press('ArrowDown')
+    await ms.press('ArrowDown')
+    expect(activeText()).toBe('Color')
+
+    await ms.type('Co')
+    expect(visible()).toEqual(['Country', 'Color'])
+    expect(activeText()).toBe('Color')
+
+    // 從 Color 現在的位置（第 2 個）往上，不是從打字前的第 3 個
+    await ms.press('ArrowUp')
+    expect(activeText()).toBe('Country')
+    await ms.press('ArrowDown')
+    expect(activeText()).toBe('Color')
+
+    await ms.press('Enter')
+    expect(ms.stash()).toBe('Color')
+  })
+})

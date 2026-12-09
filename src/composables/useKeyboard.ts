@@ -1,4 +1,4 @@
-import { shallowRef, nextTick, watch } from 'vue'
+import { shallowRef, nextTick, watch, onBeforeUnmount } from 'vue'
 import isImeKeydown from '../utils/isImeKeydown'
 import type { AppProps, LogType } from '../types'
 import type { UseKeyboardDeps } from './types'
@@ -33,10 +33,17 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   // 鍵盤上下選到的 option。由各 option 依此加上 hover 樣式，不直接改 option 的 classList：
   // option 的 class 由 Vue 渲染，重新渲染時手動加的 class 會被蓋掉
   const keyboardActiveOption = shallowRef<HTMLElement | null>(null)
+  // keyboardActiveOption 是依哪一個 verticalIndex 找出來的：上下鍵改了 index、還沒找到新的 option 之前兩者不同
+  let resolvedIndex = -1
   watch(
     () => keydown.verticalIndex,
     async (value: number) => {
       await nextTick()
+      // 等待期間 index 又變了：交給那一次處理
+      if (value != keydown.verticalIndex) {
+        return
+      }
+      resolvedIndex = value
       if (value == -1) {
         keyboardActiveOption.value = null
         return
@@ -47,6 +54,46 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       keyboardActiveOption.value?.scrollIntoView?.({ block: 'nearest' })
     }
   )
+
+  /**
+   * 清單改變後（打字搜尋、選了標題或運算子、選項換掉、option 被藏起來），鍵盤選到的 option 跟著清單：
+   * 還顯示著就更新它在清單裡的位置，下一次上下鍵從它算起；被藏起來或移除了就取消選取，
+   * aria-activedescendant 不再指向看不到的 option
+   */
+  const syncKeyboardActiveOption = (): void => {
+    if (keydown.verticalIndex == -1 || resolvedIndex != keydown.verticalIndex) {
+      return
+    }
+    const option = keyboardActiveOption.value
+    const index = option == null ? -1 : getDisplayOptionElms().indexOf(option)
+    if (index != keydown.verticalIndex) {
+      keydown.verticalIndex = index
+    }
+  }
+
+  // 清單的變化看 DOM：option 是否顯示由各 option 自己決定（hidden class），沒有集中的狀態可以 watch。
+  // 元件重新渲染（initialize()）時捲動層會換成新的元素，跟著改觀察的對象
+  let listObserver: MutationObserver | undefined
+  watch(
+    () => elDropdown.value,
+    (element) => {
+      listObserver?.disconnect()
+      if (element == null || typeof MutationObserver === 'undefined') {
+        return
+      }
+      listObserver = new MutationObserver(syncKeyboardActiveOption)
+      listObserver.observe(element, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class']
+      })
+    },
+    { immediate: true, flush: 'post' }
+  )
+  onBeforeUnmount(() => {
+    listObserver?.disconnect()
+  })
 
   const editTagId = dep.editTagId
 
