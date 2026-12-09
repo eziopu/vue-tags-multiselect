@@ -2147,3 +2147,44 @@ describe('conjunction prop 隨時生效（外部控制）', () => {
     expect(ms.wrapper.find('.v-option.conjunction').exists()).toBe(true)
   })
 })
+
+describe('掛載後立刻 pushTag() 也對得到既有 option', () => {
+  it('父層 onMounted 呼叫：選取該 option（顯示 option 的內容、不是 custom）', async () => {
+    const Parent = {
+      components: { vTagsMultiselect, vTagDropdown, vTagOption },
+      data: () => ({ model: [] as unknown[] }),
+      mounted(this: { $refs: { ms: { pushTag: (tag: object) => void } } }) {
+        this.$refs.ms.pushTag({ key: 'country', value: 'tw' })
+        this.$refs.ms.pushTag({ key: 'age', value: '30', operator: '>' })
+      },
+      template: `
+        <v-tags-multiselect ref="ms" v-model="model">
+          <v-tag-dropdown value="country">
+            <v-tag-option title>Country</v-tag-option>
+            <v-tag-option value="tw"><b>Taiwan</b></v-tag-option>
+          </v-tag-dropdown>
+          <v-tag-dropdown value="age" :operators="['=', '>']">
+            <v-tag-option title>Age</v-tag-option>
+            <v-tag-option value="30">thirty</v-tag-option>
+          </v-tag-dropdown>
+        </v-tags-multiselect>`
+    }
+    const wrapper = mount(Parent, { attachTo: document.body })
+    await flushPromises()
+
+    const tags = wrapper.findAll('.v-tags-multiselect__tags .v-tag')
+    const text = (tag: (typeof tags)[number]) =>
+      ['.v-tag__title', '.v-tag__operator', '.v-tag__value--content']
+        .map((selector) => tag.find(selector))
+        .filter((part) => part.exists())
+        .map((part) => part.text().trim())
+        .join(' ')
+    expect(tags.map(text)).toEqual(['Country Taiwan', 'Age > thirty'])
+    expect(tags[0].find('b').exists()).toBe(true)
+    expect((wrapper.vm as unknown as { model: unknown[] }).model).toEqual([
+      { key: 'country', operator: '=', value: 'tw' },
+      { key: 'age', operator: '>', value: '30' }
+    ])
+    wrapper.unmount()
+  })
+})

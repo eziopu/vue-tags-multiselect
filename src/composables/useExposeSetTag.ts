@@ -46,17 +46,9 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     return { operator: matched.value, operatorElm: matched.label }
   }
 
-  /** key 對不對得到 dropdown、value 對不對得到該 dropdown 的 option */
-  const getMatch = (
-    inputKey: string | null,
-    inputValue: string
-  ): { key: boolean; value: boolean } => {
-    const targetDropdown = inputKey != null && inputKey != '' ? dropdownStatus[inputKey] : undefined
-    if (targetDropdown == undefined) {
-      return { key: false, value: false }
-    }
-    return { key: true, value: targetDropdown.values.includes(inputValue) }
-  }
+  /** key 對不對得到 dropdown（值對不對得到 option 由 selectOption 查註冊表） */
+  const isKnownKey = (inputKey: string | null): boolean =>
+    inputKey != null && inputKey != '' && dropdownStatus[inputKey] != undefined
 
   /** 把值併進暫存 tag，完成這個 tag */
   const mergeStashTagToFinish = (input: Partial<TagModel> = {}): void => {
@@ -124,9 +116,10 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
       return fail('tag value is repeat')
     }
 
-    // 對得到既有 option：請該 option 自己選取（與使用者點選相同）
-    if (targetKey != null && getMatch(targetKey, input.value).value) {
-      selectOption(targetKey, input.value, requestedOperator)
+    // 對得到既有 option：請該 option 自己選取（與使用者點選相同）。
+    // 查 option 註冊表（option 在 setup 就註冊），不看 dropdownStatus 的 values：那要等 dropdown 下一次更新才有值，
+    // 父層 onMounted 裡呼叫 pushTag() 時會對不到
+    if (targetKey != null && selectOption(targetKey, input.value, requestedOperator)) {
       return done('select the matching option')
     }
 
@@ -147,7 +140,7 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     }
 
     // key 對得到 dropdown、值對不到 option：先選該 dropdown 的標題，再把值併進暫存 tag
-    if (getMatch(input.key, input.value).key) {
+    if (isKnownKey(input.key)) {
       const title = findTitleOption(input.key!)
       if (title == undefined) {
         return fail(`dropdown "${input.key}" has no title option to select`)
