@@ -182,12 +182,8 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
           const isDisplayed = option != null && getDisplayOptionElms().includes(option)
 
           if (isDisplayed) {
-            if (isHoverSystemOption() == true) {
-              handleSystemOption()
-            } else {
-              log(`click option`)
-              option!.click()
-            }
+            log(`click option`)
+            option!.click()
             keydown.verticalIndex = -1
             elInputValue.value = ''
             log(`vertical index to initialize`)
@@ -352,27 +348,6 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
     // merge 時最後一個 tag 也是最後一組的最後一個值（該組會排到最後），一次只刪它
     log(`delete the last tag`)
     deleteTags([tags[tags.length - 1].id])
-  }
-
-  const isUndoOptionVisible = dep.isUndoOptionVisible
-  const isORConjunctionOptionVisible = dep.isORConjunctionOptionVisible
-
-  const isHoverSystemOption = (): boolean => {
-    return (
-      keydown.verticalIndex == 0 &&
-      (isUndoOptionVisible.value || isORConjunctionOptionVisible.value)
-    )
-  }
-
-  // 只執行一個：Undo 退回後 OR 可能剛好變成可見，不能接著被點下去
-  const handleSystemOption = (): void => {
-    if (isUndoOptionVisible.value) {
-      log(`click undo option`)
-      flow.undo()
-    } else if (isORConjunctionOptionVisible.value) {
-      log(`click OR conjunction option`)
-      flow.chooseOR()
-    }
   }
 
   return {

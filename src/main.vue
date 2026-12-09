@@ -96,12 +96,12 @@
               :aria-busy="loading || dropdownLoading"
             >
               <VTagDropdown system>
-                <VTagOption v-if="isUndoOptionVisible" class="undo">
-                  <div @click="flow.undo()">
+                <!-- 系統 option：v-tag-option 的 click 事件在滑鼠點擊（含 padding）與鍵盤 Enter（option.click()）都會觸發 -->
+                <VTagOption v-if="isUndoOptionVisible" class="undo" @click="flow.undo()">
+                  <div>
                     <slot name="option-undo"> <i class="v-option__undo--arrow-left"></i>Undo </slot>
                   </div>
                 </VTagOption>
-                <!-- 運算子：v-tag-option 的 click 事件在滑鼠點擊與鍵盤 Enter（option.click()）都會觸發 -->
                 <VTagOption
                   v-for="operator in pendingOperators"
                   :key="`operator_${operator.value}`"
@@ -110,8 +110,12 @@
                 >
                   <div v-html="operator.label"></div>
                 </VTagOption>
-                <VTagOption v-if="isORConjunctionOptionVisible" class="conjunction">
-                  <div @click="flow.chooseOR()">
+                <VTagOption
+                  v-if="isORConjunctionOptionVisible"
+                  class="conjunction"
+                  @click="flow.chooseOR()"
+                >
+                  <div>
                     <slot name="option-or">OR</slot>
                   </div>
                 </VTagOption>
@@ -409,8 +413,6 @@ const { handleKeydown, keyboardActiveOption } = useKeyboard(props, {
   init,
   isActiveElementContainApp,
   editTagId,
-  isUndoOptionVisible,
-  isORConjunctionOptionVisible,
   isElDropdownVisible,
   dismissDropdown,
   reopenDropdown

@@ -1823,3 +1823,60 @@ describe('conjunction 預設 null、tagPosition 預設 inline，1.x 的空字串
     expect(ms.wrapper.find('.v-tags-multiselect__main--tags .v-tag').exists()).toBe(true)
   })
 })
+
+describe('Undo／OR 點整個 option 都有作用（含 padding）', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="name">
+      <v-tag-option title>Name</v-tag-option>
+      <v-tag-option value="amy">Amy</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('點 Undo option 本身（不是裡面的文字）退回選標題前', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+
+    // 點 option 的 padding：事件目標是 .v-option 本身
+    await ms.wrapper.find('.v-option.undo').trigger('click')
+
+    expect(ms.isHidden('Country')).toBe(false)
+    expect(ms.isHidden('Taiwan')).toBe(true)
+    expect(ms.wrapper.find('.v-option.undo').exists()).toBe(false)
+  })
+
+  it('點 OR option 本身進入 OR 清單', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    await ms.wrapper.find('.v-option.conjunction').trigger('click')
+
+    expect(ms.isHidden('Country')).toBe(false)
+    expect(ms.isHidden('Name')).toBe(true)
+  })
+
+  it('鍵盤 Enter 選到 Undo／OR 時照樣作用', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.press('ArrowDown')
+    await ms.press('Enter')
+    expect(ms.isHidden('Name')).toBe(false)
+
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.press('ArrowDown')
+    await ms.press('Enter')
+    expect(ms.isHidden('Country')).toBe(false)
+    expect(ms.isHidden('Name')).toBe(true)
+  })
+})

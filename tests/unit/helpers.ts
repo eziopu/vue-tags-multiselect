@@ -85,9 +85,9 @@ export class MultiselectDriver {
     await flushPromises()
   }
 
-  /** 系統 option（Undo／OR）的點擊事件綁在內層 div，點外層的 .v-option 不會觸發 */
+  /** 點系統 option（Undo／OR）：點整個 .v-option（含 padding），和運算子一樣 */
   async clickSystemOption(kind: 'undo' | 'conjunction') {
-    await this.wrapper.find(`.v-option.${kind} > div`).trigger('click')
+    await this.wrapper.find(`.v-option.${kind}`).trigger('click')
     await flushPromises()
   }
 

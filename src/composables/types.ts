@@ -80,7 +80,6 @@ export type UseKeyboardDeps = { flow: FlowApi } & Pick<
   Pick<ElInputApi, 'elInputValue'> &
   Pick<ElDropdownApi, 'elDropdown' | 'isElDropdownVisible' | 'dismissDropdown' | 'reopenDropdown'> &
   Pick<PreprocessedApi, 'appIsLock'> &
-  Pick<SystemOptionApi, 'isUndoOptionVisible' | 'isORConjunctionOptionVisible'> &
   Pick<LogApi, 'log'>
 
 export type UseClearableDeps = Pick<TagApi, 'tags' | 'tagsGroupByTitle' | 'isEditMode'> &
