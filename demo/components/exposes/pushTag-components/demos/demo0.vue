@@ -15,7 +15,7 @@ import 'element-plus/es/components/date-picker/style/css'
 import { ref, watch } from 'vue'
 const i18n = 'attributes.exposes.pushTag__details.demo0'
 
-const result = ref({})
+const result = ref([])
 const elVTagsMultiselect = ref(null)
 const elColorPickerRef = ref(null)
 const elDatePickerRef = ref(null)
