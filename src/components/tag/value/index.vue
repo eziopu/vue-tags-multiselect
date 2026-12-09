@@ -10,7 +10,7 @@
     @click="handleClick"
   >
     <div v-if="editByInput && isInputValueRepeat" :id="warningId" class="v-tag__value--warning">
-      {{ appPlaceholders.tagValueRepeat }}
+      {{ tagValueRepeatText }}
     </div>
 
     <div
@@ -99,7 +99,7 @@ const {
 } = useInput(props, { deleteTag })
 const {
   appProps,
-  appPlaceholders,
+  tagValueRepeatText,
   isEditVisible,
   elTagValueContent,
   editByInput,

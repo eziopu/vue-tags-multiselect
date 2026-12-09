@@ -1991,3 +1991,38 @@ describe('data mode 的內部 class 不帶到 tag', () => {
     expect(ms.wrapper.find('.v-dropdown.palette').classes()).toContain('data-dropdown')
   })
 })
+
+describe('tag 的重複提示跟著 placeholders 更新', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('tag 建立後才改 placeholders.tagValueRepeat：提示顯示新文字', async () => {
+    const props = reactive<Partial<AppProps>>({ merge: false, placeholders: {} })
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="age" custom><v-tag-option title>Age</v-tag-option></v-tag-dropdown>`,
+      props,
+      {
+        model: [
+          { key: 'age', operator: '=', value: '20' },
+          { key: 'age', operator: '=', value: '30' }
+        ]
+      }
+    )
+    await flushPromises()
+
+    props.placeholders = { tagValueRepeat: 'Duplicate' }
+    await flushPromises()
+
+    await ms.focus()
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    const input = ms.wrapper.find<HTMLInputElement>('.v-tag.editing .v-tag__value--input')
+    input.element.focus()
+    await input.setValue('20')
+    await input.trigger('keydown', { key: 'Enter' })
+    await input.trigger('keyup', { key: 'Enter' })
+    await flushPromises()
+
+    expect(ms.wrapper.find('.v-tag__value--warning').text()).toBe('Duplicate')
+  })
+})

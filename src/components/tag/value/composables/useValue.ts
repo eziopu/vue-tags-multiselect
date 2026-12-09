@@ -87,9 +87,12 @@ export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDe
     }
   }
 
+  // 每次都從 appState 讀：placeholders prop 改變時是新的物件，存起來會一直顯示舊文字
+  const tagValueRepeatText = computed(() => appState.placeholders.tagValueRepeat)
+
   return {
     appProps,
-    appPlaceholders: appState.placeholders,
+    tagValueRepeatText,
     isEditVisible,
     inputValue,
     elTagValueContent,
