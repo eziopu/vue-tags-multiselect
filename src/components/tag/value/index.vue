@@ -56,7 +56,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { PropType } from 'vue'
-import type { TagValueComponentProp } from '../../../types'
+import type { TagsGroupByKeyValueModel } from '../../../types'
 import toTagToken from '../../../utils/toTagToken'
 import useDelete from './composables/useDelete'
 import useInput from './composables/useInput'
@@ -69,7 +69,7 @@ defineOptions({ name: 'VTagValue' })
 
 const props = defineProps({
   tag: {
-    type: Object as PropType<TagValueComponentProp>,
+    type: Object as PropType<TagsGroupByKeyValueModel>,
     default: () => ({})
   },
   /** 就地編輯輸入框的名稱（螢幕閱讀器），由 tag 組好傳進來，例如「Edit Age」 */

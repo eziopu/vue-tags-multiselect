@@ -51,7 +51,7 @@
       </div>
 
       <div class="v-tags-multiselect__main--stashTag" v-if="isPicking">
-        <VTag :tag="stashTag"> </VTag>
+        <VTag :tag="stashTagGroup" />
       </div>
 
       <div class="v-tags-multiselect__main--controls" ref="elControls" :style="controlsStyle">
@@ -189,9 +189,9 @@ import type {
   VTagsMultiselectProps,
   VTagsMultiselectEmits,
   VTagsMultiselectSlots,
-  TagModel,
   TagsGroupByKeyModel
 } from './types'
+import { toTagGroup } from './models'
 import useLog from './composables/useLog'
 import useProcessOptions from './composables/useProcessOptions'
 import usePreprocessedData from './composables/usePreprocessedData'
@@ -267,13 +267,17 @@ const {
   isDuplicateTagByKey
 } = useTag(emit, { log, log2, log3 })
 
-// merge 時同 key＋運算子的值合併成一個 tag
-const displayTags = computed<(TagModel | TagsGroupByKeyModel)[]>(() =>
-  props.merge ? tagsGroupByTitle.value : tags
+// VTag 只收一組：merge 時同 key＋運算子的值合併成一組，沒有 merge 時每個 tag 是只有一個值的一組。
+// 兩個放 tag 的位置（輸入框同一列、獨立一列）各自寫一次 VTag 迴圈：main.vue 的 scoped 樣式要套到 VTag，
+// VTag 得在這個 template 裡渲染，不能搬到別的元件或 render function
+const displayTags = computed<TagsGroupByKeyModel[]>(() =>
+  props.merge ? tagsGroupByTitle.value : tags.map(toTagGroup)
 )
-// 用 tag 的 id 當 key（合併後用第一個值的 id）：刪除或重排時，元件不會被拿去顯示別的 tag
-const tagKey = (tag: TagModel | TagsGroupByKeyModel): number =>
-  'values' in tag ? tag.values[0].id : tag.id
+// 用第一個值的 id 當 key：刪除或重排時，元件不會被拿去顯示別的 tag
+const tagKey = (tag: TagsGroupByKeyModel): number => tag.values[0].id
+
+// 選取中的暫存 tag：只有標題（與運算子），沒有值
+const stashTagGroup = computed(() => toTagGroup(stashTag))
 
 // option 註冊表：v-model 組 tag 時要找 option 的內容，所以放在 useModelValue 之前
 const { registerOption, findOptionContent, selectOption, findTitleOption } = useOptionRegistry()

@@ -1,8 +1,8 @@
 import type { ComputedRef, Ref } from 'vue'
-import type { TagValueComponentProp } from '../../../../types'
+import type { TagsGroupByKeyValueModel } from '../../../../types'
 
 export interface TagValueProps {
-  tag: TagValueComponentProp
+  tag: TagsGroupByKeyValueModel
 }
 
 export interface UseInputDeps {

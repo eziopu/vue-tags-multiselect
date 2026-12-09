@@ -32,6 +32,10 @@ export interface TagModel {
   operatorElm: string | null
 }
 
+/**
+ * tag 元件（VTag）顯示的一組：merge 時同 key、同運算子的值合併成一組；沒有 merge 時每個 tag 是只有一個值的一組，
+ * 選取中的暫存 tag 是沒有值的一組（`toTagGroup()`）
+ */
 export interface TagsGroupByKeyModel {
   key: string | null
   operator: string | null
@@ -42,6 +46,7 @@ export interface TagsGroupByKeyModel {
   classList: string[]
 }
 
+/** 一組裡的一個值：tag 值元件（VTagValue）的 prop */
 export interface TagsGroupByKeyValueModel {
   id: number
   key: string | null
@@ -317,37 +322,6 @@ export type VTagDropdownProps = Partial<Omit<VDropdownPropsType, 'system'>>
 
 /** `<v-tag-option>` 的 props */
 export type VTagOptionProps = Partial<VOptionPropsType>
-
-// ====== Tag component props ======
-// tag/main.vue 的 tag prop 可能是 TagModel（未合併）或 TagsGroupByKeyModel（合併後），
-// Vue template 無法有效 narrow union type，因此使用合併介面。
-export interface TagComponentProp {
-  id?: number
-  key: string | null
-  value?: string | null
-  valueElm?: string | null
-  titleElm: string | null
-  titleContent?: OptionContent | null
-  valueContent?: OptionContent | null
-  classList: string[]
-  custom?: boolean
-  displayValue?: boolean
-  operator?: string | null
-  operatorElm?: string | null
-  values?: TagsGroupByKeyValueModel[]
-}
-
-// tag/value/index.vue 的 tag prop，同時涵蓋 TagModel 和 TagsGroupByKeyValueModel 的共有欄位
-export interface TagValueComponentProp {
-  id: number
-  key: string | null
-  operator: string | null
-  value: string | null
-  valueElm: string | null
-  valueContent: OptionContent | null
-  custom: boolean
-  displayValue: boolean
-}
 
 // ====== Emits ======
 

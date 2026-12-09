@@ -3,12 +3,7 @@ import type { TagModel, TagsGroupByKeyModel, AppEmit, SelectingTag } from '../ty
 import type { UseTagDeps } from './types'
 import createDict from '../utils/createDict'
 import toTagToken from '../utils/toTagToken'
-import {
-  DEFAULT_OPERATOR,
-  getTagModel,
-  getTagsGroupByKeyModel,
-  getTagsGroupByKeyValueModel
-} from '../models'
+import { DEFAULT_OPERATOR, getTagModel, getTagsGroupByKeyValueModel, toTagGroup } from '../models'
 
 export default function useTag(emit: AppEmit, dep: UseTagDeps) {
   // ============== DATA ==============
@@ -38,17 +33,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
         if (existing) {
           existing.values.push(getTagsGroupByKeyValueModel(item))
         } else {
-          result.push(
-            getTagsGroupByKeyModel({
-              key: item.key,
-              operator: item.operator,
-              operatorElm: item.operatorElm,
-              classList: item.classList,
-              values: [getTagsGroupByKeyValueModel(item)],
-              titleElm: item.titleElm,
-              titleContent: item.titleContent
-            } as Partial<TagsGroupByKeyModel>)
-          )
+          result.push(toTagGroup(item))
         }
         return result
       },

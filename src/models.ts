@@ -63,17 +63,19 @@ export function getTagModel(item: Partial<TagModel> = {}): TagModel {
   }
 }
 
-export function getTagsGroupByKeyModel(
-  item: Partial<TagsGroupByKeyModel> = {}
-): TagsGroupByKeyModel {
+/**
+ * 一個 tag 當成只有一個值的一組：tag 元件只收一組（merge 時同 key、同運算子的值合併成一組）。
+ * 還沒有值（選取中的暫存 tag）時 values 是空的；運算子照原樣（null = 還沒選）
+ */
+export function toTagGroup(tag: TagModel): TagsGroupByKeyModel {
   return {
-    key: item.key || null,
-    operator: item.operator ?? DEFAULT_OPERATOR,
-    operatorElm: item.operatorElm ?? null,
-    values: item.values || [],
-    titleElm: item.titleElm || getTagModel().titleElm,
-    titleContent: item.titleContent ?? null,
-    classList: item.classList || getTagModel().classList
+    key: tag.key,
+    operator: tag.operator,
+    operatorElm: tag.operatorElm,
+    values: tag.valueElm || tag.value ? [getTagsGroupByKeyValueModel(tag)] : [],
+    titleElm: tag.titleElm,
+    titleContent: tag.titleContent,
+    classList: tag.classList
   }
 }
 

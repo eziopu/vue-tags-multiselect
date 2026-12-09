@@ -20,15 +20,16 @@
       v-html="tag.operatorElm"
     />
     <div v-else-if="isOperatorVisible" class="v-tag__operator">{{ tag.operator }}</div>
+    <!-- merge 時值包在 .v-tag__values 裡、以分隔符號隔開；沒有 merge 時只有一個值，直接放在 tag 裡 -->
     <ValueRender
-      v-if="tag.valueElm || tag.value"
-      :tag="toTagValueProp(tag)"
+      v-if="!appProps.merge && tag.values.length > 0"
+      :tag="tag.values[0]"
       :input-label="editLabel"
     >
       <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
     </ValueRender>
 
-    <div class="v-tag__values" v-if="tag.values">
+    <div class="v-tag__values" v-else-if="tag.values.length > 0">
       <template v-for="(value, childIndex) in tag.values" :key="value.id">
         <ValueRender :tag="value" :input-label="editLabel">
           <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
@@ -58,15 +59,15 @@ import { computed } from 'vue'
 import { DEFAULT_OPERATOR } from '../../models'
 import htmlToText from '../../utils/htmlToText'
 import tagToText from '../../utils/tagToText'
-import type { TagComponentProp, TagValueComponentProp } from '../../types'
+import type { TagsGroupByKeyModel } from '../../types'
 import { injectAppContext } from '../../composables/appContext'
 
 defineOptions({ name: 'VTag' })
 
 const props = defineProps({
   tag: {
-    type: Object as PropType<TagComponentProp>,
-    default: () => ({})
+    type: Object as PropType<TagsGroupByKeyModel>,
+    required: true
   }
 })
 
@@ -82,10 +83,7 @@ const { log } = app.logger
 const childrenEditing = computed(() => {
   if (appState.editTagId == -1) return false
 
-  const tag = props.tag
-  const ids = tag.values ? tag.values.map((t) => t.id) : [tag.id ?? -1]
-
-  return ids.includes(appState.editTagId)
+  return props.tag.values.some((value) => value.id === appState.editTagId)
 })
 
 // 預設的「等於」不顯示，維持 1.x 的外觀
@@ -101,9 +99,7 @@ const deleteWhere = computed(() => {
 })
 
 const isDeleteVisible = computed(() => {
-  const { tag } = props
-  const hasData = tag.value || tag.values
-  if (!hasData) return false
+  if (props.tag.values.length == 0) return false
   if (deleteWhere.value == 'none') return false
   if (deleteWhere.value == 'edit') {
     return childrenEditing.value
@@ -134,20 +130,13 @@ const deletes = (event: Event) => {
     return
   }
 
-  const tag = props.tag
-  const ids = tag.values ? tag.values.map((value) => value.id) : [tag.id ?? -1]
-  app.actions.deleteTags(ids)
-  return
+  app.actions.deleteTags(props.tag.values.map((value) => value.id))
 }
 
-// TagComponentProp.id 為 optional，但 ValueRender 需要 TagValueComponentProp（id required）
-// v-if="tag.valueElm || tag.value" 條件下 tag 必為有 id 的完整 tag
 const titleClass = computed(() => ({
   'v-tag__title': true,
-  'no-value': !props.tag.values && !props.tag.value
+  'no-value': props.tag.values.length == 0
 }))
-
-const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponentProp
 </script>
 
 <style scoped lang="scss">
