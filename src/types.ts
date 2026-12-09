@@ -390,7 +390,12 @@ export interface VTagsMultiselectExpose {
   clearInput: () => void
   /** 清掉所有 tag */
   clearTags: () => void
-  pushTag: (tag: PushTagInput) => void
+  /**
+   * 以程式新增 tag（或完成選取中、改寫編輯中的 tag）。
+   * @returns tag 有沒有新增或改變：重複、沒有值、指定的 dropdown 沒有標題 option，
+   *   以及沒給 `force` 時元件停用、載入中、`creatable` 為 false 而對不到 dropdown，都是 false
+   */
+  pushTag: (tag: PushTagInput) => boolean
 }
 
 // 與 Vue defineEmits<T>() 回傳的型別結構相同，讓 composable 能接收 main.vue 的 emit

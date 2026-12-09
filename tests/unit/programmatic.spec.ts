@@ -144,3 +144,66 @@ describe('外部設 v-model：沒有 key 的 tag', () => {
     ])
   })
 })
+
+describe('pushTag() 回傳 tag 有沒有新增或改變', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const NO_TITLE = `
+    <v-tag-dropdown value="size">
+      <v-tag-option value="s">S</v-tag-option>
+    </v-tag-dropdown>
+  `
+
+  it('新增成功是 true；重複、沒有值、dropdown 沒有標題 option 是 false', async () => {
+    ms = mountMultiselect(DROPDOWNS + NO_TITLE)
+    await flushPromises()
+
+    expect(await ms.pushTag({ key: 'country', value: 'tw' })).toBe(true)
+    expect(await ms.pushTag({ key: 'color', value: 'red' })).toBe(true)
+    expect(await ms.pushTag({ value: 'free' })).toBe(true)
+
+    expect(await ms.pushTag({ key: 'country', value: 'tw' })).toBe(false)
+    expect(await ms.pushTag({ value: 'free' })).toBe(false)
+    expect(await ms.pushTag({ key: 'color', value: '' })).toBe(false)
+    expect(await ms.pushTag({ key: 'size', value: 'm' })).toBe(false)
+    expect(ms.tags()).toEqual(['Country Taiwan', 'Color red', 'free'])
+  })
+
+  it('停用、creatable 為 false：沒給 force 是 false，給了 force 是 true；force 也不新增重複的', async () => {
+    const props = reactive<Partial<AppProps>>({ disabled: true, creatable: false })
+    ms = mountMultiselect(DROPDOWNS, props)
+    await flushPromises()
+
+    expect(await ms.pushTag({ key: 'country', value: 'tw' })).toBe(false)
+    expect(await ms.pushTag({ key: 'country', value: 'tw', force: true })).toBe(true)
+    expect(await ms.pushTag({ key: 'country', value: 'tw', force: true })).toBe(false)
+
+    props.disabled = false
+    await flushPromises()
+    expect(await ms.pushTag({ value: 'free' })).toBe(false)
+    expect(await ms.pushTag({ value: 'free', force: true })).toBe(true)
+  })
+
+  it('完成選取中的 tag、改寫編輯中的 tag 是 true；改成和別的 tag 重複是 false', async () => {
+    ms = mountMultiselect(DROPDOWNS)
+    await ms.focus()
+    await ms.clickOption('Country')
+    expect(await ms.pushTag({ value: 'tw' })).toBe(true)
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+
+    await ms.clickOption('Country')
+    await ms.clickOption('Japan')
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
+    await flushPromises()
+    expect(await ms.pushTag({ value: 'tw' })).toBe(false)
+
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[1].trigger('click')
+    await flushPromises()
+    expect(await ms.pushTag({ value: 'green-tea' })).toBe(true)
+    expect(ms.model).toEqual([
+      { key: 'country', operator: '=', value: 'tw' },
+      { key: 'country', operator: '=', value: 'green-tea', custom: true }
+    ])
+  })
+})

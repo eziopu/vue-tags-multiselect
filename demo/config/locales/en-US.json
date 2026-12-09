@@ -133,7 +133,7 @@
           "1": "If a <code class='tag'>&lt;v-tag-dropdown&gt;</code> has that key, the tag is completed with it, whether or not something is being selected | Key found",
           "2": "If no <code class='tag'>&lt;v-tag-dropdown&gt;</code> has that key, the tag is created directly | Key not found"
         },
-        "not-added": "Like a click, nothing is added while the component is disabled or loading, or when the tag would have no matching <code class='tag'>&lt;v-tag-dropdown&gt;</code> and <code class='tag'>creatable</code> is false; pass <code class='tag'>force: true</code> to add it anyway. A tag that already exists is never added",
+        "not-added": "Like a click, nothing is added while the component is disabled or loading, or when the tag would have no matching <code class='tag'>&lt;v-tag-dropdown&gt;</code> and <code class='tag'>creatable</code> is false; pass <code class='tag'>force: true</code> to add it anyway. A tag that already exists is never added. It returns <code class='tag'>true</code> when a tag was added or changed, otherwise <code class='tag'>false</code>",
         "demo0": {
           "description": "To put components (color pickers, date pickers, …) inside <code class='tag'>&lt;v-tag-option&gt;</code>, send their value with this method",
           "notice": "Leave the value of that <code class='tag'>&lt;v-tag-option&gt;</code> empty, so that clicking it does not select it",
@@ -518,7 +518,7 @@
             "7": "Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc)",
             "8": "Colors are CSS variables (<code class='tag'>--v-tags-multiselect__tag-background</code>, <code class='tag'>--v-tags-multiselect__dropdown-background</code>…), so a theme no longer has to override internal selectors. <code class='tag'>--v-tags-multiselect__tag-spacing</code> is no longer declared on :root; set it on the component or any ancestor",
             "9": "Right-to-left layouts (<code class='tag'>dir=\"rtl\"</code>) and the reduced-motion preference are supported",
-            "10": "<code class='tag'>pushTag()</code> takes <code class='tag'>force: true</code> to add a tag while the component is disabled or loading, or when <code class='tag'>creatable</code> is false"
+            "10": "<code class='tag'>pushTag()</code> returns whether a tag was added or changed, and takes <code class='tag'>force: true</code> to add a tag while the component is disabled or loading, or when <code class='tag'>creatable</code> is false"
           }
         }
       }

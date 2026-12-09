@@ -87,7 +87,13 @@ export type UseClearableDeps = Pick<TagApi, 'tags' | 'tagsGroupByTitle' | 'isEdi
 export type UseExposeSetTagDeps = Pick<PreprocessedApi, 'appIsLock' | 'dropdownStatus'> &
   Pick<
     TagApi,
-    'isEditMode' | 'stashTag' | 'updateTag' | 'isDuplicateTag' | 'setStashTag' | 'setTagToTags'
+    | 'tags'
+    | 'isEditMode'
+    | 'stashTag'
+    | 'updateTag'
+    | 'isDuplicateTag'
+    | 'setStashTag'
+    | 'setTagToTags'
   > &
   Pick<AppApi, 'refocus'> &
   Pick<FlowApi, 'finishTag'> &

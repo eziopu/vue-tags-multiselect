@@ -91,10 +91,13 @@ export class MultiselectDriver {
     await flushPromises()
   }
 
-  /** 呼叫主元件 expose 的 pushTag() */
-  async pushTag(tag: PushTagInput) {
-    ;(this.app.vm as unknown as { pushTag: (tag: PushTagInput) => void }).pushTag(tag)
+  /** 呼叫主元件 expose 的 pushTag()，回傳它的結果（tag 有沒有新增或改變） */
+  async pushTag(tag: PushTagInput): Promise<boolean> {
+    const result = (this.app.vm as unknown as { pushTag: (tag: PushTagInput) => boolean }).pushTag(
+      tag
+    )
     await flushPromises()
+    return result
   }
 
   async press(key: string) {

@@ -347,7 +347,7 @@ Call them on a template ref:
 | `clearInput()` | Clear the text in the input (tags stay) |
 | `clearTags()` | Remove every tag |
 | `initialize()` | Remove the tags, clear the input and render the options again (so `selected` applies again) |
-| `pushTag(tag)` | Add a tag from code: `{ key?, value, operator?, html?, titleHtml?, class?, custom?, displayValue?, force? }`. Without `key` it uses the dropdown being chosen, or creates a tag without a key. A value that matches an option chooses that option, as a click would; otherwise the tag shows `html`, or `value` as plain text. Like a click, nothing is added while the component is disabled or loading, or when the tag would have no matching dropdown and `creatable` is false; `force: true` adds it anyway. A tag that already exists is never added (`debug-log` says why) |
+| `pushTag(tag)` | Add a tag from code: `{ key?, value, operator?, html?, titleHtml?, class?, custom?, displayValue?, force? }`. Without `key` it uses the dropdown being chosen, or creates a tag without a key. A value that matches an option chooses that option, as a click would; otherwise the tag shows `html`, or `value` as plain text. Like a click, nothing is added while the component is disabled or loading, or when the tag would have no matching dropdown and `creatable` is false; `force: true` adds it anyway. A tag that already exists is never added. Returns `true` when a tag was added or changed, `false` otherwise (`debug-log` says why) |
 
 ```html
 <v-tags-multiselect ref="filter" v-model="filters">…</v-tags-multiselect>
@@ -558,4 +558,4 @@ Why:
 - Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc).
 - Colors are CSS variables (`--v-tags-multiselect__tag-background`, `--v-tags-multiselect__dropdown-background`…), so a theme no longer has to override internal selectors. `--v-tags-multiselect__tag-spacing` is no longer declared on `:root`; set it on the component or any ancestor.
 - Right-to-left layouts (`dir="rtl"`) and the reduced-motion preference are supported.
-- `pushTag()` takes `force: true` to add a tag while the component is disabled or loading, or when `creatable` is false.
+- `pushTag()` returns whether a tag was added or changed, and takes `force: true` to add a tag while the component is disabled or loading, or when `creatable` is false.

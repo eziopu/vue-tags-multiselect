@@ -164,16 +164,29 @@ export default function useExposeSetTag(props: Readonly<AppProps>, dep: UseExpos
     return done('generate a tag')
   }
 
-  const pushTag = (item: PushTagInput): void => {
+  // tags 的內容摘要：比對 pushTag() 前後有沒有改變
+  const tagsSignature = (): string =>
+    JSON.stringify(dep.tags.map((tag) => [tag.id, tag.key, tag.operator, tag.value]))
+
+  /**
+   * @returns tag 有沒有新增或改變。以前後的 tags 比對判斷：請 option 自己選取、改寫編輯中的 tag、
+   * 併進暫存 tag 時，重複要到最後一步才擋得下來（例如運算子要等選取時才決定）
+   */
+  const pushTag = (item: PushTagInput): boolean => {
     dep.log('pushTag', 'starts executing')
     dep.log3('get parameter', item)
+    const before = tagsSignature()
     const result = addTag(item)
-    if (result.ok) {
+    const isChanged = tagsSignature() !== before
+    if (result.ok && isChanged) {
       dep.log('pushTag', `to do ${result.message}`, 'success')
+    } else if (result.ok) {
+      dep.log('pushTag', `${result.message}, but no tag was added or changed (repeat)`, 'error')
     } else {
       dep.log('pushTag', result.message, 'error')
     }
     dep.log('pushTag', 'function finished executing')
+    return result.ok && isChanged
   }
 
   return {

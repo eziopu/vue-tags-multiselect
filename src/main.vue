@@ -435,6 +435,7 @@ const { isClearableVisible, clear } = useClearable(props, emit, {
 const { pushTag } = useExposeSetTag(props, {
   appIsLock,
   dropdownStatus,
+  tags,
   isEditMode,
   stashTag,
   refocus,
