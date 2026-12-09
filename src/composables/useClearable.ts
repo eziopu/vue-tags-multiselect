@@ -28,9 +28,11 @@ export default function useClearable(
   const init = dep.init
   const clearTags = dep.clearTags
 
+  // 清除鈕是使用者的操作：停用、載入中（loading、dropdown-loading）時和 tag 的刪除鈕一樣不能清。
+  // 程式要清空用 expose 的 clearTags()，不受限制
   const clear = (): void => {
-    if (props.disabled) {
-      dep.log(`clear`, `method is not available while the props.disabled is 'true'`, `warning`)
+    if (dep.appIsLock.value) {
+      dep.log(`clear`, `method is not available while the app is locked`, `warning`)
       return
     }
     clearTags()

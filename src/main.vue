@@ -426,6 +426,7 @@ const { listboxId, ariaLabels, activeDescendant } = useAria(props, { keyboardAct
 const { announce, announcement } = useAnnouncer({ tags, isActive, ariaLabels })
 
 const { isClearableVisible, clear } = useClearable(props, emit, {
+  appIsLock,
   clearTags,
   tagsGroupByTitle,
   elInputValue,
@@ -609,7 +610,8 @@ provideAppContext({
 
   &.loading,
   &.loading input,
-  &.loading .v-tags-multiselect__main {
+  &.loading .v-tags-multiselect__main,
+  &.loading .v-tags-clear {
     cursor: wait !important;
   }
 

@@ -2599,3 +2599,44 @@ describe('編輯中選到別的 dropdown 的 option：不改寫編輯中的 tag'
     }
   })
 })
+
+describe('載入中時清除鈕不能清空 tag', () => {
+  const SLOT = `
+    <v-tag-dropdown value="size">
+      <v-tag-option title>Size</v-tag-option>
+      <v-tag-option value="M">M</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it.each(['disabled', 'loading', 'dropdownLoading'] as const)(
+    '%s：點清除鈕，tag 不變、不送 clear',
+    async (lock) => {
+      const props = reactive<Partial<AppProps>>({ clearable: true })
+      ms = mountMultiselect(SLOT, props, { model: [{ key: 'size', operator: '=', value: 'M' }] })
+      await ms.focus()
+      props[lock] = true
+      await flushPromises()
+
+      await ms.wrapper.find('.v-tags-clear').trigger('click')
+      await flushPromises()
+
+      expect(ms.tags()).toEqual(['Size M'])
+      expect(ms.model).toEqual([{ key: 'size', operator: '=', value: 'M' }])
+      expect(ms.app.emitted('clear')).toBeUndefined()
+    }
+  )
+
+  it('程式呼叫 clearTags() 不受限制', async () => {
+    ms = mountMultiselect(
+      SLOT,
+      { loading: true },
+      { model: [{ key: 'size', operator: '=', value: 'M' }] }
+    )
+    await flushPromises()
+    ;(ms.app.vm as unknown as { clearTags: () => void }).clearTags()
+    await flushPromises()
+    expect(ms.model).toEqual([])
+  })
+})
