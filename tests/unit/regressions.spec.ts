@@ -2320,3 +2320,28 @@ describe('主輸入框不能打字時是 readonly，沒有字數上限', () => {
     expect(ms.model).toEqual([{ key: null, operator: '=', value: long, custom: true }])
   })
 })
+
+describe('debugLog 的 log() 參數位置固定', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('訊息剛好是類型名稱（error）時照樣當訊息，類型用預設的 info', async () => {
+    const { default: useLog } = await import('@/composables/useLog')
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const { log } = useLog({ debugLog: true } as AppProps)
+
+    log('validate', 'error')
+    log('validate', 'bad input', 'error')
+
+    const [first, second] = consoleLog.mock.calls.map((call) => String(call[0]))
+    expect(first).toContain(' validate() ')
+    expect(first).toMatch(/ info %c error$/)
+    expect(second).toMatch(/ validate\(\) .* error %c bad input$/)
+  })
+
+  it('debugLog 關閉時不輸出', async () => {
+    const { default: useLog } = await import('@/composables/useLog')
+    const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {})
+    useLog({ debugLog: false } as AppProps).log('validate', 'bad input', 'error')
+    expect(consoleLog).not.toHaveBeenCalled()
+  })
+})

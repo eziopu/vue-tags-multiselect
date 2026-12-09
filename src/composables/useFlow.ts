@@ -43,7 +43,7 @@ export default function useFlow(dep: UseFlowDeps) {
   }
 
   const pickOperator = (operator: OperatorOption): void => {
-    dep.log(`operator "${operator.value}" selected, refocus app`)
+    dep.log('pickOperator', `operator "${operator.value}" selected, refocus app`)
     stashTag.operator = operator.value
     stashTag.operatorElm = operator.label
     elInputValue.value = ''
@@ -94,11 +94,11 @@ export default function useFlow(dep: UseFlowDeps) {
     if (isPicking.value) {
       const operators = dropdownStatus[stashTag.key!]?.operators ?? []
       if (phase.value == 'value' && operators.length > 1) {
-        dep.log('back, to choosing the operator')
+        dep.log('back', 'to choosing the operator')
         stashTag.operator = null
         stashTag.operatorElm = null
       } else {
-        dep.log('back, reset stashTag')
+        dep.log('back', 'reset stashTag')
         dep.setStashTag()
       }
       elInputValue.value = ''
@@ -122,14 +122,14 @@ export default function useFlow(dep: UseFlowDeps) {
 
   /** 系統選單的 OR：只列出用過的 key，為同一個 key 再加一個值 */
   const chooseOR = (): void => {
-    dep.log('OR conjunction, reset input value refocus app')
+    dep.log('chooseOR', 'reset input value, refocus app')
     elInputValue.value = ''
     isORChosen.value = true
     dep.refocus({ keepState: true })
   }
 
   const leaveOR = (): void => {
-    dep.log('leave the OR conjunction')
+    dep.log('leaveOR', 'leave the OR conjunction')
     isORChosen.value = false
   }
 

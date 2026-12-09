@@ -11,6 +11,7 @@ import type {
   OptionContent,
   AppProps,
   ConjunctionMode,
+  LogType,
   VDropdownPropsType
 } from './types'
 import type { Phase } from './composables/useFlow'
@@ -88,7 +89,8 @@ export interface AppActions {
 }
 
 export interface AppLogger {
-  log: (...args: string[]) => void
+  /** debugLog：`method` 在做什麼（通常是函式名稱），`context` 是訊息 */
+  log: (method: string, context: string, type?: LogType) => void
   log2: (content: string) => void
   log3: (content: string, parameter: unknown) => void
 }

@@ -1,6 +1,6 @@
 import { shallowRef, nextTick, watch } from 'vue'
 import isImeKeydown from '../utils/isImeKeydown'
-import type { AppProps } from '../types'
+import type { AppProps, LogType } from '../types'
 import type { UseKeyboardDeps } from './types'
 
 export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardDeps) {
@@ -68,7 +68,7 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
   }
 
   const publicLog = dep.log
-  const log = (context: string, type: string = 'info'): void => {
+  const log = (context: string, type: LogType = 'info'): void => {
     publicLog('keydown', context, type)
   }
 

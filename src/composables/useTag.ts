@@ -96,11 +96,11 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     // 完成的 tag 一定要有運算子；null 只允許出現在暫存 tag
     const tag = getTagModel({ ...item, operator: item.operator ?? DEFAULT_OPERATOR })
     if (isDuplicateTag(tag.key, tag.value, tag.operator)) {
-      log(`stashTag to tags`, `the tag already exists, not generated`, `warning`)
+      log(`setTagToTags`, `the tag already exists, not generated`, `warning`)
       return false
     }
     tags.push({ ...tag, id: nextTagId++ })
-    log(`stashTag to tags`, `success`)
+    log(`setTagToTags`, `the tag is added`, `success`)
     return true
   }
 
@@ -109,13 +109,13 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
    */
   const updateTag = (item: Partial<TagModel> = {}, id: number = editTagId.value): boolean => {
     if (id == -1) {
-      log(`cannot update the tag, not in edit mode`, `error`)
+      log(`updateTag`, `cannot update the tag, not in edit mode`, `error`)
       return false
     }
 
     const tag = tags.find((tag) => tag.id === id)
     if (tag == undefined) {
-      log(`cannot update the tag, tag is undefined`, `error`)
+      log(`updateTag`, `cannot update the tag, tag is undefined`, `error`)
       return false
     }
 
@@ -130,7 +130,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
           other.operator == tag.operator
       )
     ) {
-      log(`${tag.key} tag update`, `the tag already exists, not updated`, `warning`)
+      log(`updateTag`, `${tag.key}: the tag already exists, not updated`, `warning`)
       return false
     }
 
@@ -146,7 +146,7 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
       stashTag.valueContent = tag.valueContent
       stashTag.displayValue = tag.displayValue
     }
-    log(`${tag.key} tag update`, `success`)
+    log(`updateTag`, `${tag.key}: the tag is updated`, `success`)
     log2(`old value : ${oldValue}`)
     log2(`new value : ${item.value}`)
     return true
@@ -154,19 +154,19 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
 
   const deleteTags = (ids: number[] = []): void => {
     if (ids.length == 0) {
-      log(`delete tag ids length is 0`, `error`)
+      log(`deleteTags`, `no tag ids given`, `error`)
       return
     }
 
     for (const id of ids) {
       const position = tags.findIndex((tag) => tag.id === id)
       if (position === -1) {
-        log(`delete tag: no tag with id ${id}`, `error`)
+        log(`deleteTags`, `no tag with id ${id}`, `error`)
         continue
       }
       emit('remove-tag', toTagToken(tags[position]))
       tags.splice(position, 1)
-      log(`delete tag ${id}`, `success`)
+      log(`deleteTags`, `tag ${id} is deleted`, `success`)
     }
   }
 

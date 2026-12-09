@@ -2,6 +2,7 @@ import { ref, nextTick, watch } from 'vue'
 import isImeKeydown from '../../../../utils/isImeKeydown'
 
 import { injectAppContext } from '../../../../composables/appContext'
+import type { LogType } from '../../../../types'
 import type { TagValueProps, UseKeyboardDeps } from './types'
 
 export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyboardDeps) {
@@ -42,7 +43,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   const appState = app.state
 
   const publicLog = app.logger.log
-  const log = (context: string, type = 'info') => {
+  const log = (context: string, type: LogType = 'info') => {
     publicLog('tag keyup', context, type)
   }
 

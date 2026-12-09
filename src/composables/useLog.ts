@@ -13,18 +13,14 @@ export default function useLog(props: Readonly<AppProps>) {
 
   const title = '[v-tags-multiselect]'
 
-  // context, type
-  // method, context
-  // method, context, type
-  const log = (...strings: string[]): void => {
+  /**
+   * debugLog 的主要輸出：`[v-tags-multiselect]: 方法() 類型 內容`。
+   * 參數位置固定（類型可省略），不依參數數量或內容猜意思
+   * @param method 在做什麼（通常是函式名稱）
+   * @param context 訊息
+   */
+  const log = (method: string, context: string, type: LogType = 'info'): void => {
     if (props.debugLog == false) {
-      return
-    }
-
-    const [method, context, type] = getParameter(strings)
-
-    if (method == '') {
-      console.log(`${title}: ` + `%c ${type} ` + `%c ${context}`, types[type as LogType], '')
       return
     }
 
@@ -32,7 +28,7 @@ export default function useLog(props: Readonly<AppProps>) {
       `${title}: ` + `%c ${method}() ` + `%c ` + `%c ${type} ` + `%c ${context}`,
       types['method'],
       '',
-      types[type as LogType],
+      types[type],
       ''
     )
   }
@@ -58,24 +54,6 @@ export default function useLog(props: Readonly<AppProps>) {
     const spaces = getBlankString(title.length - content.length)
 
     console.log(`${spaces}${content}:`, parameter)
-  }
-
-  const getParameter = (strings: string[] = []): string[] => {
-    const defaultType = 'info'
-    if (strings.length == 1) {
-      return ['', strings[0], defaultType]
-    }
-
-    if (strings.length == 2) {
-      return strings[1] in types
-        ? ['', strings[0], strings[1]]
-        : [strings[0], strings[1], defaultType]
-    }
-
-    if (strings.length == 3) {
-      return [strings[0], strings[1], strings[2]]
-    }
-    return []
   }
 
   return {

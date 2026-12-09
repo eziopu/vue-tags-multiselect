@@ -142,12 +142,12 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
   const { log, log2 } = app.logger
   onMounted(() => {
     if (props.selected == true && appState.hasModelValue == true) {
-      log(`option(key:${dropdownProps.value}, value:${props.value})`)
+      log('selected', `option key:${dropdownProps.value}, value:${props.value}`)
       log2(`props.selected is ignored because v-model has a value`)
       return
     }
     if (props.selected == true) {
-      log(`option(key:${dropdownProps.value}, value:${props.value})`)
+      log('selected', `option key:${dropdownProps.value}, value:${props.value}`)
       log2(`props.selected is true`)
       log2(`the tag will be automatically generated`)
       selectOption()

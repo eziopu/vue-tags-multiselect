@@ -65,7 +65,7 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
 
     for (const [key, message] of Object.entries(returnLogs) as [StatusValue, string][]) {
       if (newValue.includes(key) && !oldValue.includes(key)) {
-        dep.log(message)
+        dep.log('status', message)
       }
     }
 
