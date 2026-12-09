@@ -437,7 +437,8 @@
             "3": "內部型別（<code class='tag'>TagModel</code>、<code class='tag'>DropdownStatusMap</code>⋯）不再匯出，只匯出使用元件時需要的型別",
             "4": "樣式檔可以用 <code class='tag'>vue-tags-multiselect/style.css</code> 引入（<code class='tag'>vue-tags-multiselect/dist/style.css</code> 照樣可用）",
             "5": "TypeScript 的每種 <code class='tag'>moduleResolution</code> 都讀得到型別：<code class='tag'>bundler</code>、<code class='tag'>node16</code>／<code class='tag'>nodenext</code>，以及從 CommonJS 載入",
-            "6": "<code class='tag'>app.use()</code> 改用 PascalCase 名稱註冊，template 寫 <code class='tag'>&lt;VTagsMultiselect&gt;</code> 或 <code class='tag'>&lt;v-tags-multiselect&gt;</code> 都可以（1.x 只註冊 kebab-case）；全域元件也有型別"
+            "6": "<code class='tag'>app.use()</code> 改用 PascalCase 名稱註冊，template 寫 <code class='tag'>&lt;VTagsMultiselect&gt;</code> 或 <code class='tag'>&lt;v-tags-multiselect&gt;</code> 都可以（1.x 只註冊 kebab-case）；全域元件也有型別",
+            "7": "新增給 <code class='tag'>&lt;script&gt;</code> 用的 <code class='tag'>dist/vue-tags-multiselect.iife.js</code>（全域變數 <code class='tag'>VueTagsMultiselect</code>）；unpkg 與 jsDelivr 只寫套件名稱的網址就是給這個檔案。1.x 給的是 <code class='tag'>.umd.cjs</code>，jsDelivr 送出的型別瀏覽器不會執行"
           }
         },
         "renamed": {
@@ -456,7 +457,7 @@
             "options": "options 資料的 option",
             "pushTag": "pushTag() 的參數",
             "css": "CSS class",
-            "umd": "UMD 全域變數（CDN 的 <script>）"
+            "umd": "全域變數（CDN 的 <script>）"
           },
           "notes": {
             "classFrom": "（陣列）",

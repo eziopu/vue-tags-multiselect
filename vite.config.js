@@ -34,9 +34,13 @@ export default defineConfig({
     cssTarget: ['chrome120', 'edge120', 'firefox114', 'safari16.4', 'ios16.4'],
     lib: {
       entry: 'src/index.ts',
-      // UMD 的全域變數名稱（CDN 用 <script> 載入時是 window.VueTagsMultiselect）
+      // UMD／IIFE 的全域變數名稱（CDN 用 <script> 載入時是 window.VueTagsMultiselect）
       name: 'VueTagsMultiselect',
       fileName: 'vue-tags-multiselect',
+      // es：打包工具與 import map；umd（.umd.cjs）：Node 的 require；
+      // iife（.iife.js）：CDN 的 <script>。jsDelivr 把 .cjs 以 application/node 送出、瀏覽器不執行，
+      // 所以 <script> 另給一份 .js（package.json 的 unpkg／jsdelivr 指向它）
+      formats: ['es', 'umd', 'iife'],
     },
     rolldownOptions: {
       external: ['vue'],

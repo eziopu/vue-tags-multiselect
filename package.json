@@ -27,6 +27,8 @@
   "type": "module",
   "main": "./dist/vue-tags-multiselect.umd.cjs",
   "module": "./dist/vue-tags-multiselect.js",
+  "unpkg": "./dist/vue-tags-multiselect.iife.js",
+  "jsdelivr": "./dist/vue-tags-multiselect.iife.js",
   "types": "./dist/types/index.d.cts",
   "exports": {
     ".": {

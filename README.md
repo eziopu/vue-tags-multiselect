@@ -97,11 +97,12 @@ Load the ES module with an import map:
 </script>
 ```
 
-Or use the UMD build, which defines the global `VueTagsMultiselect`. Load it from unpkg: jsDelivr serves the `.umd.cjs` file with a type that browsers refuse to run.
+Or load it with a plain `<script>`. The package URL on jsDelivr or unpkg serves `dist/vue-tags-multiselect.iife.js`, which defines the global `VueTagsMultiselect`:
 
 ```html
-<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-<script src="https://unpkg.com/vue-tags-multiselect@2/dist/vue-tags-multiselect.umd.cjs"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-tags-multiselect@2/dist/style.css">
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vue-tags-multiselect@2"></script>
 <script>
   Vue.createApp({ data: () => ({ filters: [] }) }).use(VueTagsMultiselect.default).mount('#app')
 </script>
@@ -508,6 +509,7 @@ import type {
 - Internal types (`TagModel`, `DropdownStatusMap`, `ProcessedDropdown`, …) are no longer exported; see TypeScript Support for the public ones.
 - The stylesheet can be imported as `vue-tags-multiselect/style.css` (`vue-tags-multiselect/dist/style.css` still works).
 - The types resolve with every TypeScript `moduleResolution`: `bundler`, `node16`/`nodenext`, and from CommonJS.
+- A build for `<script>`, `dist/vue-tags-multiselect.iife.js`, defines the global `VueTagsMultiselect`. The package URL on unpkg and jsDelivr now serves it; in 1.x it served the `.umd.cjs` file, which jsDelivr sends with a type that browsers refuse to run.
 
 ### Renamed
 
@@ -525,7 +527,7 @@ import type {
 | `pushTag()` argument | `titleElm` | `titleHtml` |
 | `pushTag()` argument | `classList` (an array) | `class` (a string or an array) |
 | CSS class | `v-tag__values--conjunction` | `v-tag__separator` |
-| UMD global (`<script>` from a CDN) | `window['vue-tags-multiselect']` | `VueTagsMultiselect` |
+| Global variable (`<script>` from a CDN) | `window['vue-tags-multiselect']` | `VueTagsMultiselect` |
 
 Why:
 
