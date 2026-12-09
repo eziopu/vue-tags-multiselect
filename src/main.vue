@@ -151,7 +151,7 @@
             @focus="elInputFocus"
             @blur="elInputBlur"
             @input="reopenDropdown"
-            :maxlength="elInputMaxlength"
+            :readonly="elInputReadonly"
             :placeholder="elInputPlaceholder"
           />
 
@@ -289,7 +289,7 @@ const { hasModelValue } = useModelValue(props, emit, {
 
 useSyncTagHtml({ tags, stashTag, dropdownStatus })
 
-const { placeholders, elInput, elInputValue, elInputMaxlength, elInputPlaceholder } = useElInput(
+const { placeholders, elInput, elInputValue, elInputReadonly, elInputPlaceholder } = useElInput(
   props,
   emit,
   {

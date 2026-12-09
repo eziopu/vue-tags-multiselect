@@ -1536,7 +1536,7 @@ describe('create=false 且選項還沒載入', () => {
     await ms.focus()
 
     expect(ms.input.attributes('placeholder')).toBe('Pick one')
-    expect(ms.input.attributes('maxlength')).toBe('99')
+    expect(ms.input.element.readOnly).toBe(false)
 
     state.ready = true
     await flushPromises()
@@ -1544,7 +1544,7 @@ describe('create=false 且選項還沒載入', () => {
     await ms.clickOption('Taiwan')
 
     expect(ms.input.attributes('placeholder')).toBe('Nothing more to add')
-    expect(ms.input.attributes('maxlength')).toBe('0')
+    expect(ms.input.element.readOnly).toBe(true)
     const statuses = (ms.app.emitted('status') ?? []) as StatusValue[][][]
     expect(statuses[statuses.length - 1][0]).toContain('finish')
     expect(statuses.flat(2)).not.toContain('select-done')
@@ -2270,5 +2270,53 @@ describe('左右鍵在 tag 的值之間移動（位置由編輯中的 tag 推出
     expect(editing()).toBe('Japan')
     expect(lastSelectingTag()).toEqual(byClick)
     expect(byClick).toEqual({ key: 'country', operator: '=', value: 'jp' })
+  })
+})
+
+describe('主輸入框不能打字時是 readonly，沒有字數上限', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="age" custom :operators="['>', '<']">
+      <v-tag-option title>Age</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const readonly = () => ms.input.element.readOnly
+
+  it('依流程切換：選 key 可打字；非 custom 且不能搜尋時唯讀；選運算子時唯讀；custom 選完運算子可打字', async () => {
+    ms = mountMultiselect(SLOT, { searchable: false })
+    await ms.focus()
+    expect(ms.input.attributes('maxlength')).toBeUndefined()
+    expect(readonly()).toBe(false)
+
+    await ms.clickOption('Country')
+    expect(readonly()).toBe(true)
+    await ms.press('Backspace')
+    expect(readonly()).toBe(false)
+
+    await ms.clickOption('Age')
+    expect(readonly()).toBe(true)
+    await ms.clickOperator('>')
+    expect(readonly()).toBe(false)
+  })
+
+  it('停用時唯讀', async () => {
+    ms = mountMultiselect(SLOT, { disabled: true })
+    await flushPromises()
+    expect(readonly()).toBe(true)
+  })
+
+  it('超過 99 字照樣建立 tag', async () => {
+    ms = mountMultiselect(SLOT)
+    await ms.focus()
+    const long = 'x'.repeat(150)
+    await ms.type(long)
+    await ms.press('Enter')
+    expect(ms.model).toEqual([{ key: null, operator: '=', value: long, custom: true }])
   })
 })

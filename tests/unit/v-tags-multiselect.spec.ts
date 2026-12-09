@@ -135,7 +135,7 @@ describe('選完標題後搜尋值', () => {
     ms = mountMultiselect(COUNTRY)
     await ms.focus()
     await ms.clickOption('Country')
-    expect(ms.input.element.maxLength).toBe(99)
+    expect(ms.input.element.readOnly).toBe(false)
 
     await ms.type('jap')
     expect(ms.isHidden('Japan')).toBe(false)
@@ -163,7 +163,7 @@ describe('選完標題後搜尋值', () => {
     await ms.focus()
     await ms.clickOption('Country')
 
-    expect(ms.input.element.maxLength).toBe(0)
+    expect(ms.input.element.readOnly).toBe(true)
   })
 
   it('打字找到標題再用滑鼠點：輸入框清空，值全部列出', async () => {

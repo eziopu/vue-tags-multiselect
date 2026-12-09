@@ -34,13 +34,15 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
     )
   })
 
-  const elInputMaxlength = computed(() => {
-    if (elInputDisabled.value == true) return 0
-    if (stashTag.key == null) return 99
+  // 現在不能在主輸入框打字時設 readonly：仍可聚焦、按鍵照常處理（Enter、Backspace、方向鍵），
+  // 螢幕閱讀器與手機鍵盤也知道不能輸入。打字沒有字數上限（v-model、pushTag() 本來就不受限）
+  const elInputReadonly = computed(() => {
+    if (elInputDisabled.value == true) return true
+    if (stashTag.key == null) return false
     // 運算子還沒選時不能輸入（輸入值要等運算子確定）
-    if (stashTag.operator == null) return 0
+    if (stashTag.operator == null) return true
     // 選完標題後：custom 可輸入自己的值；有開 search 時可搜尋這個 dropdown 的值
-    return stashTag.custom == true || props.searchable == true ? 99 : 0
+    return !(stashTag.custom == true || props.searchable == true)
   })
 
   const isAllDropdownIsDown = dep.isAllDropdownIsDown
@@ -84,7 +86,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
     placeholders,
     elInput,
     elInputValue,
-    elInputMaxlength,
+    elInputReadonly,
     elInputPlaceholder
   }
 }
