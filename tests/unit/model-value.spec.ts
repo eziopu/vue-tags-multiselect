@@ -490,3 +490,35 @@ describe('兩個同 value 的 dropdown', () => {
     ).toBe(true)
   })
 })
+
+describe('v-model 與 option 的查找', () => {
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('option 沒重新掛載、只改了 value：v-model 與 pushTag() 都對得到新的值', async () => {
+    const state = reactive({ value: 'tw' })
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="country">
+         <v-tag-option title>Country</v-tag-option>
+         <v-tag-option :value="state.value"><b>Taiwan</b></v-tag-option>
+       </v-tag-dropdown>`,
+      { merge: false },
+      { state }
+    )
+    await flushPromises()
+    // 先查一次，讓索引建起來
+    await ms.setModel([{ key: 'country', operator: '=', value: 'tw' }])
+    expect(ms.wrapper.find('.v-tag b').exists()).toBe(true)
+
+    state.value = 'roc'
+    await flushPromises()
+    await ms.setModel([{ key: 'country', operator: '=', value: 'roc' }])
+    expect(ms.tags()).toEqual(['Country Taiwan'])
+    expect(ms.wrapper.find('.v-tag b').exists()).toBe(true)
+    expect(ms.model).toEqual([{ key: 'country', operator: '=', value: 'roc' }])
+
+    await ms.setModel([])
+    expect(await ms.pushTag({ key: 'country', value: 'roc' })).toBe(true)
+    expect(ms.model).toEqual([{ key: 'country', operator: '=', value: 'roc' }])
+  })
+})
