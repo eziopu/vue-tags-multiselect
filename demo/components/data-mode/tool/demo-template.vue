@@ -79,5 +79,10 @@ const demoStatus = ref([])
   .v-green {
     color: green;
   }
+
+  // 暗色選單上 green 太暗
+  :root.dark-theme & .v-green {
+    color: #4caf50;
+  }
 }
 </style>

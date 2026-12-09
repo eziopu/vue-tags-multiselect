@@ -67,6 +67,11 @@
 
   .show-code-btn.active {
     color: #444;
+
+    // 打開時比平常（#888）更醒目：亮色加深、暗色調亮
+    :root.dark-theme & {
+      color: #ddd;
+    }
   }
 
   .detail {

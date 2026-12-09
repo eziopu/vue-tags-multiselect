@@ -145,6 +145,10 @@ ul,
     margin-right: 6px;
   }
 
+  :root.dark-theme & .caret::before {
+    color: inherit;
+  }
+
   .caret-down::before {
     -ms-transform: rotate(90deg); /* IE 9 */
     -webkit-transform: rotate(90deg); /* Safari */

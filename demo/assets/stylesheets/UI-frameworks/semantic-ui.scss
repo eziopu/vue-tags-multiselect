@@ -3,11 +3,12 @@
   --v-tags-multiselect__tag-spacing: 0.34rem !important;
 }
 
+// 顏色用套件的 CSS 變數，後備值是 Semantic UI 的顏色：使用端（或 demo 的暗色主題）設了變數就跟著換
 .semantic-ui {
   .v-tags-multiselect {
     &.focus {
       border-color: #85b7d9;
-      color: rgba(0, 0, 0, .8);
+      color: var(--v-tags-multiselect__color, rgba(0, 0, 0, .8));
       -webkit-box-shadow: none;
       box-shadow: none;
     }
@@ -26,12 +27,12 @@
       outline-color: initial;
       outline-style: initial;
       outline-width: 0px;
-      background: #fff;
+      background: var(--v-tags-multiselect__background, #fff);
       -webkit-tap-highlight-color: rgba(255,255,255,0);
       text-align: left;
       font-family: Lato,'Helvetica Neue',Arial,Helvetica,sans-serif;
-      border: 1px solid rgba(34,36,38,.15);
-      color: rgba(0,0,0,.87);
+      border: 1px solid var(--v-tags-multiselect__border-color, rgba(34,36,38,.15));
+      color: var(--v-tags-multiselect__color, rgba(0,0,0,.87));
       border-radius: .28571429rem;
       -webkit-transition: border-color .1s ease,-webkit-box-shadow .1s ease;
       transition: border-color .1s ease,-webkit-box-shadow .1s ease;
@@ -42,7 +43,7 @@
     }
 
     .v-tags-multiselect__main--dropdowns {
-      border: 1px solid rgba(34,36,38,.15);
+      border: 1px solid var(--v-tags-multiselect__border-color, rgba(34,36,38,.15));
       border-radius: .28571429rem !important;
       box-shadow: 0 2px 3px 0 rgb(34 36 38 / 15%);
     }
@@ -52,8 +53,8 @@
       word-wrap: normal;
     }
     .v-dropdown .v-option.hover {
-      background: rgba(0,0,0,.05);
-      color: rgba(0,0,0,.95);
+      background: var(--v-tags-multiselect__option-hover-background, rgba(0,0,0,.05));
+      color: var(--v-tags-multiselect__option-hover-color, rgba(0,0,0,.95));
     }
   
     .v-tag {
@@ -70,7 +71,7 @@
     }
 
     input {
-      color: #212529;
+      color: var(--v-tags-multiselect__color, #212529);
     }
   }
 }

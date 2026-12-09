@@ -13,7 +13,7 @@ const getTheme = () => {
 }
 
 const getMediaPreference = () => {
-  const hasDarkPreference = window.matchMedia('(prefers-theme-scheme: dark)').matches
+  const hasDarkPreference = window.matchMedia('(prefers-color-scheme: dark)').matches
   if (hasDarkPreference) {
     return 'dark-theme'
   } else {
