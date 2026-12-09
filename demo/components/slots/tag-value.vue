@@ -41,7 +41,7 @@ const code = `<v-tags-multiselect v-model="model">
     </div>
 
     <div class="flex-between to5-5">
-      <pre class="tag-value__code"><code>{{ code }}</code></pre>
+      <CodeBlock class="tag-value__code" :code="code" />
 
       <div class="demo-app">
         <v-tags-multiselect v-model="model" :merge="false" conjunction="OR" @status="(s) => (demoStatus = s)">
@@ -69,10 +69,9 @@ const code = `<v-tags-multiselect v-model="model">
 <style scoped lang="scss">
 @use './assets/stylesheets.scss';
 
-.tag-value__code {
+.tag-value__code :deep(pre) {
   margin: 0;
   font-size: 12px;
-  white-space: pre-wrap;
 }
 
 .tag-value__swatch {

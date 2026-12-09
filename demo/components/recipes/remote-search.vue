@@ -109,7 +109,7 @@ const templateCode = `<v-tags-multiselect
       </v-tags-multiselect>
     </div>
     <pre class="recipes-output"><code>{{ JSON.stringify(assigned) }}</code></pre>
-    <pre class="prettyprint lang-js"><code>{{ scriptCode }}</code></pre>
-    <pre class="prettyprint lang-html"><code>{{ templateCode }}</code></pre>
+    <CodeBlock :code="scriptCode" lang="javascript" />
+    <CodeBlock :code="templateCode" />
   </div>
 </template>

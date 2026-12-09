@@ -27,13 +27,7 @@
     </div>
 
     <transition name="slide">
-      <pre v-show="show_code" class="prettyprint lang-html customize"><code><!--
-        -->&lt;v-tags-multiselect <br><!--
-        -->  v-model="result"<br><!--
-        -->  placeholder="Click and input enter me !"<br><!--
-        -->&gt;<br><!--
-        -->&lt;/v-tags-multiselect&gt;<!--
-      --></code></pre>
+      <CodeBlock v-if="show_code" :code="code" />
     </transition>
   </div>
 </template>
@@ -45,6 +39,11 @@ export default {
     return {
       result: [],
       show_code: false,
+      code: `<v-tags-multiselect
+  v-model="result"
+  placeholder="Click and input enter me !"
+>
+</v-tags-multiselect>`,
     }
   }
 };

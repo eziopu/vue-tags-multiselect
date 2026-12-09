@@ -1,6 +1,6 @@
 <script setup>
-import { ref, onMounted, nextTick, provide, readonly } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, onMounted, provide, readonly } from 'vue'
+import { useRoute } from 'vue-router'
 import introJs from 'intro.js'
 import Header from './components/layout/header/main.vue'
 import Pagination from './components/layout/pagination.vue'
@@ -23,18 +23,6 @@ if (
   framework.value = urlQueryFramework
 }
 
-/**
- * google-code-prettify
- * @return {void}
- */
-const prettyCode = async () => {
-  await nextTick()
-  setTimeout(() => {
-     
-    PR.prettyPrint()
-  }, 500)
-}
-
 onMounted(() => {
   // == package style for diff framework ==============
   if (framework.value === 'bootstrap') {
@@ -46,8 +34,6 @@ onMounted(() => {
   if (framework.value !== 'bootstrap') {
     import('./assets/stylesheets/UI-frameworks/bootstrap-display.css')
   }
-
-  prettyCode()
 
   if (localStorage.getItem('visited') === null) {
     localStorage.setItem('visited', 'true')
@@ -84,10 +70,6 @@ const introStart = (timeout = 500) => {
 provide('introStart', introStart)
 
 const route = useRoute()
-const router = useRouter()
-router.afterEach(() => {
-  prettyCode()
-})
 </script>
 
 <template>

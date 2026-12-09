@@ -7,9 +7,8 @@ import router from "./config/router.js";
 import GeneralDemo from "./components/tools/general-demo.vue";
 import LabelAndControls from "./components/tools/label-and-controls.vue";
 import ToolTitle from "./components/tools/title.vue";
+import CodeBlock from "./components/tools/code-block/index.vue";
 import "intro.js/introjs.css";
-
-import "./vendors/google-code-prettify/prettify";
 
 import VueTagsMultiselect from "../src/index";
 
@@ -24,6 +23,7 @@ app.config.globalProperties.$toCamelCase = toCamelCase;
 app.component('GeneralDemo', GeneralDemo);
 app.component('LabelAndControls', LabelAndControls);
 app.component('ToolTitle', ToolTitle);
+app.component('CodeBlock', CodeBlock);
 
 app.use(i18n);
 app.use(VueTagsMultiselect);

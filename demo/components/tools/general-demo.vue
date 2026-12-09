@@ -164,11 +164,11 @@
         </span>
       </div>
 
+      <!-- v-if：程式碼打開時才產生與上色 -->
       <transition name="slide">
-        <div v-show="showCode">
+        <div v-if="showCode">
           <slot name="show-code">
             <ShowHtmlCode
-              class="prettyprint lang-html customize"
               :app="appAttributes"
               :slots="appSlots"
               :dropdown="appDropdown"

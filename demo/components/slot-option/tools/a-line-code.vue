@@ -1,43 +1,11 @@
-<!-- eslint-disable prettier/prettier -->
-<template>
-  <pre class="tag prettyprint lang-html customize"><code><!--
-  -->&lt;v-tags-multiselect v-model="result"&gt;<br><!--
-    --><Space />&lt;v-tag-dropdown value="country"<span v-if="isBolder('displayAll')"> display-all</span>&gt;<br><!--
-
-    --><Space :n="2"/>&lt;v-tag-option<span v-if="!isNotTitle" :class="getClass('title')"> title</span>&gt;<br><!--
-      --><Space :n="3"/>&lt;i class="fa fa-flag"&gt;&lt;/i&gt; <span v-html="renderData('general.Country')"></span><br><!--
-    --><Space :n="2"/>&lt;/v-tag-option&gt;<br><!--
-
-    --><Space :n="2"/>&lt;v-tag-option<!--
-      --><span :class="getClass('value')"> value</span>="Māre"<!--
-      --><span class="bolder" v-if="isBolder('selected')"> selected</span><!--
-      --><span class="bolder" v-if="isBolder('displayValue')"> display-value</span><!--
-      --><span class="bolder" v-if="isBolder('disabled')"> disabled</span><!--
-      --><span class="bolder" v-if="isBolder('divided')"> divided</span><!--
-      --><span v-if="isBolder('displayValue')"><br/>   // or <span class="bolder">:displayValue="true"</span><br/>  </span><!--
-      -->&gt;<br><!--
-      --><Space :n="3"/><span v-html="renderData('data.country.Māre')"></span><br><!--
-    --><Space :n="2"/>&lt;/v-tag-option&gt;<br><!--
-
-    --><Space :n="2"/>&lt;v-tag-option <span :class="getClass('value')">value</span>="Eldia"&gt;<br><!--
-      --><Space :n="3"/><span v-html="renderData('data.country.Eldia')"></span><br><!--
-    --><Space :n="2"/>&lt;/v-tag-option&gt;<br><!--
-  
-      --><Space />&lt;/v-tag-dropdown&gt;<br><!--
-    
-    --><Space />...<br><!--
-  -->&lt;/v-tags-multiselect&gt;<!--
---></code></pre>
-</template>
-
 <script>
-import Space from '@tools/show-html-code/space.vue'
+import { em } from '@tools/code-block/code.js'
+import { toKebabCase } from '../../../utils.js'
 
+// 段落示範的 <v-tag-option> 寫法；bolders 列出的屬性會出現在程式碼裡並被強調
+// （value、title 一律出現，只有列出時才強調；其他屬性加在第一個值「Māre」上，displayAll 加在 dropdown 上）
 export default {
   name: 'option-tools-line-code',
-  components: {
-    Space
-  },
   props: {
     isNotTitle: {
       type: Boolean,
@@ -52,16 +20,38 @@ export default {
       }
     }
   },
-  methods: {
-    renderData(input) {
-      return this.$t('ui.' + input)
-    },
-    getClass(input) {
-      return { bolder: this.isBolder(input) }
-    },
-    isBolder(input) {
-      return this.bolders.includes(input)
+  computed: {
+    code() {
+      const t = (key) => this.$t(`ui.${key}`)
+      const has = (name) => this.bolders.includes(name)
+      const mark = (name, text = toKebabCase(name)) => (has(name) ? em(text) : text)
+
+      const dropdown = ['value="country"', ...(has('displayAll') ? [em('display-all')] : [])]
+      const title = this.isNotTitle ? '' : ` ${mark('title')}`
+      const flags = ['selected', 'displayValue', 'disabled', 'divided']
+        .filter(has)
+        .map((name) => ` ${em(toKebabCase(name))}`)
+        .join('')
+
+      return `<v-tags-multiselect v-model="result">
+  <v-tag-dropdown ${dropdown.join(' ')}>
+    <v-tag-option${title}>
+      <i class="fa fa-flag"></i> ${t('general.Country')}
+    </v-tag-option>
+    <v-tag-option ${mark('value', 'value="Māre"')}${flags}>
+      ${t('data.country.Māre')}
+    </v-tag-option>
+    <v-tag-option ${mark('value', 'value="Eldia"')}>
+      ${t('data.country.Eldia')}
+    </v-tag-option>
+  </v-tag-dropdown>
+  ...
+</v-tags-multiselect>`
     }
   }
 }
 </script>
+
+<template>
+  <CodeBlock :code="code" />
+</template>

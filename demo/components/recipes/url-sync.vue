@@ -70,6 +70,6 @@ watch(filters, (tags) => {
       <IssueFilter v-if="reloadByI18n" v-model="filters" />
     </div>
     <pre class="recipes-output"><code>#{{ route.fullPath }}</code></pre>
-    <pre class="prettyprint lang-js"><code>{{ code }}</code></pre>
+    <CodeBlock :code="code" lang="javascript" />
   </div>
 </template>

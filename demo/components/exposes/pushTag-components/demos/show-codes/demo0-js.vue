@@ -1,53 +1,38 @@
-<!-- eslint-disable prettier/prettier -->
-<template>
-  <pre class="prettyprint lang-js customize"><code><!--
---><span class="keyword">const</span> elVTagsMultiselect = <span class="function">ref</span><span class="parenthesis">(null)</span>
-
-<span class="keyword">const</span> colorPicker = <span class="function">ref</span><span class="parenthesis">()</span>
-<span class="function">watch</span><span class="parenthesis">(</span>colorPicker, <span class="bracket">(</span><span class="variable">value</span><span class="bracket">) => &#123;</span>
-  elVTagsMultiselect.<span class="variable">value</span>.<span class="function">pushTag(</span><span class="bracket">&#123;</span>
-    <span class="variable">key</span>: <span class="string">'color'</span>,
-    <span class="variable">html</span>: <span class="string">`&lt;span class="color-box" style="background-color: <span class="bracket">$&#123;</span><span class="variable">value</span><span class="bracket">&#125;</span>"&gt;&lt;/span&gt;`</span>,
-    <span class="variable">value</span>: <span class="variable">value</span>
-  <span class="bracket">&#125;</span><span class="function">)</span>
-<span class="bracket">&#125;</span><span class="parenthesis">)</span>
-
-<span><!--
-  --><span class="keyword">const </span><!--
-  -->datePicker = <!--
-  --><span class="function">ref</span><!--
-  --><span class="parenthesis">(</span><!--
-  --><span class="bracket">[]</span><!--
-  --><span class="parenthesis">)</span><!--
---></span>
-<span class="function">watch</span><span class="parenthesis">(</span>datePicker, <span class="bracket">(</span><span class="variable">value</span><span class="bracket">) => &#123;</span>
-  elVTagsMultiselect.<span class="variable">value</span>.<span class="function">pushTag(</span><span class="bracket">&#123;</span>
-    <span class="variable">key</span>: <span class="string">'date'</span>,
-    <span class="variable">value</span>: <!--
-    --><span class="string">`<!--
-    --><span class="bracket">$&#123;</span><!--
-    --><span class="variable">value</span><!--
-    --><span class="bracket">[</span>0<span class="bracket">]</span><!--
-    --><span class="bracket">&#125;</span><!--
-    --> ~ <!--
-    --><span class="bracket">$&#123;</span><!--
-    --><span class="variable">value</span><!--
-    --><span class="bracket">[</span>1<span class="bracket">]</span><!--
-    --><span class="bracket">&#125;</span>`<!--
-  --></span>
-  <span class="bracket">&#125;</span><span class="function">)</span>
-<span class="bracket">&#125;</span><span class="parenthesis">)</span>
-</code></pre>
-</template>
-
 <script>
+const code = `const elVTagsMultiselect = ref(null)
+
+const colorPicker = ref()
+watch(colorPicker, (value) => {
+  elVTagsMultiselect.value.pushTag({
+    key: 'color',
+    html: \`<span class="color-box" style="background-color: \${value}"></span>\`,
+    value: value
+  })
+})
+
+const datePicker = ref([])
+watch(datePicker, (value) => {
+  elVTagsMultiselect.value.pushTag({
+    key: 'date',
+    value: \`\${value[0]} ~ \${value[1]}\`
+  })
+})`
+
 export default {
-  name: 'exposes-pushTag__demo0--show-code',
+  name: 'exposes-pushTag__demo0--show-code-js',
+  data() {
+    return { code }
+  }
 }
 </script>
+
+<template>
+  <CodeBlock class="demo0-code" :code="code" lang="javascript" />
+</template>
+
 <style scoped lang="scss">
 @media (max-width: 414px) {
-  code {
+  .demo0-code :deep(pre) {
     font-size: 12px;
   }
 }

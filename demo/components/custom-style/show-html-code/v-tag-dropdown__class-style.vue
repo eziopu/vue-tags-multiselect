@@ -1,34 +1,37 @@
-<!-- eslint-disable prettier/prettier -->
-<template>
-  <pre class="tag prettyprint lang-html customize"><code><!--
-  -->&lt;style&gt;
-  <span class="atv">.v-dropdown.v-red</span> <span class="purple">{</span>
+<script>
+// 和 ../v-tag-dropdown__class.vue 套用在示範上的樣式一致
+const code = `<style>
+  .v-dropdown.v-red {
     color: red;
-  <span class="purple">}</span>
-  <span class="atv">.v-dropdown.v-red .v-option.title</span> <span class="purple">{</span>
+  }
+  .v-dropdown.v-red .v-option.title {
     font-weight: bold;
-  <span class="purple">}</span>
-  <span class="atv">.v-tag.v-red</span> <span class="purple">{</span>
+  }
+  .v-tag.v-red {
     color: white;
     background: red;
-  <span class="purple">}</span>
-  <span class="atv">.v-tag.v-red .v-tag__title</span> <span class="purple">{</span>
+  }
+  .v-tag.v-red .v-tag__title {
     font-weight: bold;
     background: #ff6666;
-  <span class="purple">}</span>
-  
-  <span class="atv">.v-tags-multiselect__main--dropdowns.stash.v-red .undo</span> <span class="purple">{</span>
-    color: red;
-  <span class="purple">}</span>
-  <span class="atv">.v-tags-multiselect__main--dropdowns.stash.v-red .undo .demo__arrow-left</span> <span class="purple">{</span>
-    border-color: red;
-  <span class="purple">}</span><br><!--
-  -->&lt;/style&gt;<!--
---></code></pre>
-</template>
+  }
 
-<script>
+  .v-tags-multiselect__main--dropdowns.stash.v-red .undo {
+    color: red;
+  }
+  .v-tags-multiselect__main--dropdowns.stash.v-red .undo .demo__arrow-left {
+    border-color: red;
+  }
+</style>`
+
 export default {
   name: 'custom-style-show-html-code-v-tag-dropdown__class-style',
+  data() {
+    return { code }
+  }
 }
 </script>
+
+<template>
+  <CodeBlock :code="code" lang="html" />
+</template>

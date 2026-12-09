@@ -33,7 +33,6 @@ const optionUndo = ref('')
     <div class="flex-between to5-5">
       <div>
         <ShowHtmlCode
-          class="tag prettyprint lang-html customize"
           :slots="{
             optionUndo: optionUndo || '...'
           }"

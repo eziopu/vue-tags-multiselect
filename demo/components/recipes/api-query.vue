@@ -42,7 +42,7 @@ fetch(\`/api/issues?\${params}\`)`
       <IssueFilter v-if="reloadByI18n" v-model="filters" />
     </div>
     <pre class="recipes-output"><code>{{ request }}</code></pre>
-    <pre class="prettyprint lang-js"><code>{{ queryCode }}</code></pre>
-    <pre class="prettyprint lang-js"><code>{{ requestCode }}</code></pre>
+    <CodeBlock :code="queryCode" lang="javascript" />
+    <CodeBlock :code="requestCode" lang="javascript" />
   </div>
 </template>

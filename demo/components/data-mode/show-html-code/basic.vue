@@ -1,13 +1,15 @@
-<!-- eslint-disable prettier/prettier -->
-<template>
-  <pre class="tag prettyprint lang-html customize"><code><!--
-  -->&lt;v-tags-multiselect v-model="result" :options="datas"&gt;<br><!--
-  -->&lt;/v-tags-multiselect&gt;<!--
---></code></pre>
-</template>
-
 <script>
+const code = `<v-tags-multiselect v-model="result" :options="datas">
+</v-tags-multiselect>`
+
 export default {
   name: 'data-mode-show-html-code-basic',
+  data() {
+    return { code }
+  }
 }
 </script>
+
+<template>
+  <CodeBlock :code="code" />
+</template>

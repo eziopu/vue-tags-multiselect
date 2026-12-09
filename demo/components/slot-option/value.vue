@@ -41,7 +41,7 @@ const framework = inject('framework')
         <div>
           v-model output:
           <br />
-          <pre><code>[{ key: "country", operator: "=", value: "mare" }, ...]</code></pre>
+          <CodeBlock code='[{ key: "country", operator: "=", value: "mare" }, ...]' lang="javascript" />
         </div>
 
         <div class="general-demos" :class="framework">

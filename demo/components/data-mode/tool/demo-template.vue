@@ -5,11 +5,14 @@ export default {
 </script>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+
 const props = defineProps({
   datas: [Array, Object],
   label: String
 })
+
+const code = computed(() => `cosnt datas = ${JSON.stringify(props.datas, null, 2)}`)
 
 const demoStatus = ref([])
 </script>
@@ -22,9 +25,7 @@ const demoStatus = ref([])
       <div class="depiction">
         <slot name="depiction"></slot>
 
-        <pre
-          class="prettyprint lang-js"
-        ><code>cosnt datas = {{ datas }}</code></pre>
+        <CodeBlock :code="code" lang="javascript" />
       </div>
 
       <GeneralDemo

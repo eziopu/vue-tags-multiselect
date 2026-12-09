@@ -85,7 +85,7 @@ const templateCode = `<v-tags-multiselect v-model="tags" conjunction="AND" place
     </div>
     <pre class="recipes-output"><code>{{ labelText || ' ' }}</code></pre>
     <pre class="recipes-output"><code>{{ JSON.stringify(labels) }}</code></pre>
-    <pre class="prettyprint lang-js"><code>{{ scriptCode }}</code></pre>
-    <pre class="prettyprint lang-html"><code>{{ templateCode }}</code></pre>
+    <CodeBlock :code="scriptCode" lang="javascript" />
+    <CodeBlock :code="templateCode" />
   </div>
 </template>

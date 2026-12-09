@@ -9,6 +9,7 @@ export default {
 
 <script setup>
 import { ref } from 'vue'
+import { indent, toJs } from '@tools/code-block/code.js'
 
 const i18n = 'ui.page.operators'
 
@@ -19,6 +20,13 @@ const statusOperators = [
   { value: 'is', label: '<b>is</b>' },
   { value: 'not', label: '<i>is not</i>' }
 ]
+
+const ageCode = `<v-tag-dropdown value="age" custom
+  :operators="${toJs(ageOperators, { quote: 'single' })}"
+>...</v-tag-dropdown>`
+const statusCode = `<v-tag-dropdown value="status"
+  :operators="${indent(toJs(statusOperators, { quote: 'single' })).trimStart()}"
+>...</v-tag-dropdown>`
 
 const ageResult = ref([])
 const statusResult = ref([])
@@ -68,9 +76,7 @@ const format = (value) => JSON.stringify(value, null, 2)
             </v-tag-dropdown>
           </v-tags-multiselect>
         </div>
-        <pre class="prettyprint lang-html customize"><code>&lt;v-tag-dropdown value="age" custom
-  :operators="['=', '!=', '&gt;', '&gt;=', '&lt;', '&lt;=']"
-&gt;...&lt;/v-tag-dropdown&gt;</code></pre>
+        <CodeBlock :code="ageCode" />
         <pre class="dropdown-operators__output"><code>{{ format(ageResult) }}</code></pre>
       </div>
 
@@ -89,12 +95,7 @@ const format = (value) => JSON.stringify(value, null, 2)
             </v-tag-dropdown>
           </v-tags-multiselect>
         </div>
-        <pre class="prettyprint lang-html customize"><code>&lt;v-tag-dropdown value="status"
-  :operators="[
-    { value: 'is', label: '&lt;b&gt;is&lt;/b&gt;' },
-    { value: 'not', label: '&lt;i&gt;is not&lt;/i&gt;' }
-  ]"
-&gt;...&lt;/v-tag-dropdown&gt;</code></pre>
+        <CodeBlock :code="statusCode" />
         <pre class="dropdown-operators__output"><code>{{ format(statusResult) }}</code></pre>
       </div>
     </div>

@@ -174,7 +174,7 @@
     ></GeneralDemo> -->
 
     <Transition name="slide">
-      <ShowHtmlCode v-show="show_code" class="prettyprint lang-html customize"></ShowHtmlCode>
+      <ShowHtmlCode v-if="show_code" />
     </Transition>
 
     <div id="datas">

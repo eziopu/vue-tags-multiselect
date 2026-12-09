@@ -1,39 +1,10 @@
-<!-- eslint-disable prettier/prettier -->
-<template>
-  <pre class="tag prettyprint lang-html customize"><code><!--
-  -->&lt;v-tags-multiselect<br><!--
-  --><Space />v-model="result"<br><!--
-  -->&gt;<br><!--
-  --><Space />&lt;v-tag-dropdown <!--
-    --><span :class="getClass('value')">value</span>="country"<!-- 
-    --><span v-show="isToMuch"><br ><Space /></span><!--
-    --><span v-show="isBolder('disabled')" class="bolder"> disabled</span><!--
-    --><span v-show="isBolder('displayAll')" class="bolder"> display-all</span><!--
-    --><span v-show="isBolder('hidden')" class="bolder"> hidden</span><!--
-    --><span v-show="isBolder('custom')" class="bolder"> custom</span><!--
-    --><span v-show="isToMuch"><br ><Space /></span><!--
-    -->&gt;<br><!--
-    --><Space :n="2" />...<br><!--
-    --><Space />&lt;/v-tag-dropdown&gt;<br><!--
-      // name
-    --><span v-show="isBolder('divided')"><!--
-      --><br><!--
-      --><Space />&lt;v-tag-dropdown value="name"<span class="bolder"> divided</span><!-- 
-      -->&gt;<br><!--
-      --><Space :n="2" />...<br><!--
-      --><Space />&lt;/v-tag-dropdown&gt;<br><!--
-    --></span><!--
-  -->&lt;/v-tags-multiselect&gt;<!--
---></code></pre>
-</template>
-
 <script>
-import Space from '@tools/show-html-code/space.vue'
+import { em } from '@tools/code-block/code.js'
+import { toKebabCase } from '../../../utils.js'
+
+// 段落示範的 <v-tag-dropdown> 寫法；bolders 列出的屬性會出現在程式碼裡並被強調（divided 示範在第二個 dropdown）
 export default {
   name: 'dropdown-tools-line-code',
-  components: {
-    Space
-  },
   props: {
     bolders: {
       type: Array,
@@ -43,17 +14,30 @@ export default {
     }
   },
   computed: {
-    isToMuch() {
-      return this.bolders.filter((item) => item !== 'divided').length >= 3
-    }
-  },
-  methods: {
-    getClass(input) {
-      return { bolder: this.isBolder(input) }
-    },
-    isBolder(input) {
-      return this.bolders.includes(input)
+    code() {
+      const has = (name) => this.bolders.includes(name)
+      const value = has('value') ? em('value="country"') : 'value="country"'
+      const flags = ['disabled', 'displayAll', 'hidden', 'custom']
+        .filter(has)
+        .map((name) => em(toKebabCase(name)))
+      const attributes = [value, ...flags]
+      // 屬性多的時候一個一行
+      const open =
+        attributes.length > 3
+          ? ['  <v-tag-dropdown', ...attributes.map((item) => `    ${item}`), '  >'].join('\n')
+          : `  <v-tag-dropdown ${attributes.join(' ')}>`
+
+      const lines = ['<v-tags-multiselect v-model="result">', open, '    ...', '  </v-tag-dropdown>']
+      if (has('divided')) {
+        lines.push('', `  <v-tag-dropdown value="name" ${em('divided')}>`, '    ...', '  </v-tag-dropdown>')
+      }
+      lines.push('</v-tags-multiselect>')
+      return lines.join('\n')
     }
   }
 }
 </script>
+
+<template>
+  <CodeBlock :code="code" />
+</template>

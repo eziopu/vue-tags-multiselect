@@ -23,7 +23,7 @@ import ALineCode from './tools/a-line-code.vue'
       <div>
         v-model output:
         <br />
-        <pre><code>[{ key: "country", operator: "=", value: ... }, ...]</code></pre>
+        <CodeBlock code='[{ key: "country", operator: "=", value: ... }, ...]' lang="javascript" />
       </div>
     </div>
   </div>

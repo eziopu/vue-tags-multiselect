@@ -15,6 +15,7 @@ const defaults = {
   tagRemoved: 'Removed',
   editTag: 'Edit'
 }
+const code = `<v-tags-multiselect :aria-labels="{ input: '篩選條件', removeTag: '刪除' }">`
 </script>
 
 <template>
@@ -43,7 +44,7 @@ const defaults = {
       </tbody>
     </table>
 
-    <pre class="aria-labels__code"><code>&lt;v-tags-multiselect :aria-labels="{ input: '篩選條件', removeTag: '刪除' }"&gt;</code></pre>
+    <CodeBlock :code="code" />
   </div>
 </template>
 
