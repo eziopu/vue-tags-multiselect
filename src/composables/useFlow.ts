@@ -63,18 +63,24 @@ export default function useFlow(dep: UseFlowDeps) {
 
   /**
    * 點了一個 option（滑鼠、鍵盤 Enter、selected、pushTag()、編輯中輸入的值對到 option 都經過這裡）：
-   * 編輯中 → 用 option 改寫編輯中的 tag 並結束編輯；標題 → 選標題；值 → 完成 tag
+   * 編輯中選了同一個 dropdown 的值 → 用 option 改寫編輯中的 tag 並結束編輯；標題 → 選標題；值 → 完成 tag
    */
   const applyOptionTag = (tag: TagModel): void => {
     if (phase.value == 'editing') {
-      isApplyingOptionToEdit = true
-      try {
-        dep.updateTag(tag)
+      // 編輯中的暫存 tag 就是被編輯的 tag。別的 dropdown 的 option、標題（pushTag()、之後才掛載的 selected option）
+      // 不能拿來改寫它：先結束編輯（和點到別處一樣），再照一般流程選標題或新增 tag
+      if (tag.key !== stashTag.key || tag.valueElm == null) {
         finishEditing()
-      } finally {
-        isApplyingOptionToEdit = false
+      } else {
+        isApplyingOptionToEdit = true
+        try {
+          dep.updateTag(tag)
+          finishEditing()
+        } finally {
+          isApplyingOptionToEdit = false
+        }
+        return
       }
-      return
     }
     if (tag.valueElm != null) {
       finishTag(tag)

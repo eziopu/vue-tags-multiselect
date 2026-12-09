@@ -2483,3 +2483,119 @@ describe('按住 tag 的值一陣子才放開', () => {
     expect(document.activeElement).toBe(tagInput.element)
   })
 })
+
+describe('編輯中選到別的 dropdown 的 option：不改寫編輯中的 tag', () => {
+  const SLOT = `
+    <v-tag-dropdown value="size">
+      <v-tag-option title>Size</v-tag-option>
+      <v-tag-option value="S">S</v-tag-option>
+      <v-tag-option value="M">M</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="color" custom>
+      <v-tag-option title>Color</v-tag-option>
+      <v-tag-option value="red">red</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const startEdit = async (index = 0) => {
+    await ms.wrapper.findAll('.v-tags-multiselect__tags .v-tag__value')[index].trigger('click')
+    await flushPromises()
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(true)
+  }
+
+  it('pushTag() 別的 dropdown 的值：結束編輯，另外新增一個 tag', async () => {
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'size', operator: '=', value: 'M' }] })
+    await ms.focus()
+    await startEdit()
+
+    expect(await ms.pushTag({ key: 'country', value: 'jp' })).toBe(true)
+
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(false)
+    expect(ms.tags()).toEqual(['Size M', 'Country Japan'])
+    expect(ms.model).toEqual([
+      { key: 'size', operator: '=', value: 'M' },
+      { key: 'country', operator: '=', value: 'jp' }
+    ])
+  })
+
+  it('pushTag() 別的 custom dropdown 對不到 option 的值：不丟例外，另外新增一個 tag', async () => {
+    const errors: unknown[] = []
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'size', operator: '=', value: 'M' }], errors })
+    await ms.focus()
+    await startEdit()
+
+    expect(await ms.pushTag({ key: 'color', value: 'blue' })).toBe(true)
+
+    expect(errors).toEqual([])
+    expect(ms.stash()).toBeNull()
+    expect(ms.tags()).toEqual(['Size M', 'Color blue'])
+    expect(ms.model).toEqual([
+      { key: 'size', operator: '=', value: 'M' },
+      { key: 'color', operator: '=', value: 'blue', custom: true }
+    ])
+  })
+
+  it('pushTag() 同一個 dropdown 的值：照樣改寫編輯中的 tag', async () => {
+    ms = mountMultiselect(SLOT, {}, { model: [{ key: 'size', operator: '=', value: 'M' }] })
+    await ms.focus()
+    await startEdit()
+
+    expect(await ms.pushTag({ key: 'size', value: 'S' })).toBe(true)
+
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(false)
+    expect(ms.model).toEqual([{ key: 'size', operator: '=', value: 'S' }])
+  })
+
+  it('沒綁 v-model：編輯中別的 dropdown 之後才掛載 selected option，另外新增一個 tag', async () => {
+    const state = reactive({ isLoaded: false })
+    const Harness = {
+      components: { vTagsMultiselect, vTagDropdown, vTagOption },
+      setup: () => ({ state }),
+      template: `
+        <v-tags-multiselect>
+          ${SLOT}
+          <v-tag-dropdown value="lang">
+            <v-tag-option title>Lang</v-tag-option>
+            <v-tag-option v-if="state.isLoaded" value="zh" selected>Chinese</v-tag-option>
+          </v-tag-dropdown>
+        </v-tags-multiselect>`
+    }
+    const wrapper = mount(Harness, { attachTo: document.body })
+    try {
+      const app = wrapper.findComponent(vTagsMultiselect)
+      wrapper.find<HTMLInputElement>('input[type=search]').element.focus()
+      await flushPromises()
+      await wrapper
+        .findAll('.v-option')
+        .find((o) => o.text() === 'Size')!
+        .trigger('click')
+      await wrapper
+        .findAll('.v-option')
+        .find((o) => o.text() === 'M')!
+        .trigger('click')
+      await flushPromises()
+      await wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+      await flushPromises()
+      expect(wrapper.find('.v-tag.editing').exists()).toBe(true)
+
+      state.isLoaded = true
+      await flushPromises()
+
+      const emitted = app.emitted('update:modelValue')!
+      expect(emitted[emitted.length - 1][0]).toEqual([
+        { key: 'size', operator: '=', value: 'M' },
+        { key: 'lang', operator: '=', value: 'zh' }
+      ])
+      expect(wrapper.find('.v-tag.editing').exists()).toBe(false)
+    } finally {
+      wrapper.unmount()
+    }
+  })
+})
