@@ -2447,3 +2447,39 @@ describe('data mode 換掉選項清單（伺服器搜尋）', () => {
     expect(ms.wrapper.findAll('.data-option')).toHaveLength(5)
   })
 })
+
+describe('按住 tag 的值一陣子才放開', () => {
+  let ms: MultiselectDriver
+  afterEach(() => {
+    vi.useRealTimers()
+    ms?.unmount()
+  })
+
+  // 按下時主輸入框就失焦（200ms 後判斷焦點還在不在元件內），放開才進入編輯；
+  // 進入編輯後 tag 的輸入框要再過一下才拿到焦點。放開的時間剛好落在判斷之前一點點時，編輯不能被結束
+  it.each([50, 190, 199, 250])('按住 %ims：照樣進入編輯，焦點移到 tag 的輸入框', async (hold) => {
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="age" custom>
+         <v-tag-option title>Age</v-tag-option>
+         <v-tag-option value="18">18</v-tag-option>
+       </v-tag-dropdown>`,
+      {},
+      { model: [{ key: 'age', operator: '=', value: '18' }] }
+    )
+    await flushPromises()
+    await ms.focus()
+    // 只假造 setTimeout：flushPromises 依賴 setImmediate，不能一起假造
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+
+    ms.input.element.blur()
+    vi.advanceTimersByTime(hold)
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await flushPromises()
+    vi.advanceTimersByTime(300)
+    await flushPromises()
+
+    const tagInput = ms.wrapper.find('.v-tag__value.editing input')
+    expect(tagInput.exists()).toBe(true)
+    expect(document.activeElement).toBe(tagInput.element)
+  })
+})

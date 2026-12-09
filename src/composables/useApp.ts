@@ -147,7 +147,13 @@ export default function useApp(props: Readonly<AppProps>, emit: AppEmit, dep: Us
   }
 
   const elInputBlur = (): void => {
+    const editingAtBlur = editTagId.value
     safeTimeout(() => {
+      // 失焦之後才開始編輯 tag（按住 tag 的值一陣子才放開：按下時這裡就失焦，放開才進入編輯，
+      // tag 的輸入框要再過一下才拿到焦點）：之後的失焦由那個輸入框處理，這裡不能把剛開始的編輯結束掉
+      if (editTagId.value != -1 && editTagId.value != editingAtBlur) {
+        return
+      }
       if (isActiveElementContainApp() == false) {
         dep.log(`InputBlur`, `available`)
         dep.log3(`actElm`, document.activeElement)
