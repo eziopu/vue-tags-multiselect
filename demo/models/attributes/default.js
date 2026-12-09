@@ -69,6 +69,7 @@ export const EXPOSES__PUSHTAG_PARAMETER = {
   titleHtml: 'null',
   class: '',
   custom: false,
+  displayValue: false,
   operator: 'null',
   force: false
 }
