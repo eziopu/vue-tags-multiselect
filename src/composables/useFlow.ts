@@ -165,6 +165,17 @@ export default function useFlow(dep: UseFlowDeps) {
     }
   }
 
+  // 編輯中的 tag 被程式移除（clearTags()、外部改 v-model、刪除）：結束編輯，清掉指著它的暫存 tag。
+  // 只收尾內部狀態，不移焦點（程式的改動不搶焦點）
+  watch(
+    () => editTagId.value != -1 && !dep.tags.some((tag) => tag.id === editTagId.value),
+    (isRemoved) => {
+      if (isRemoved) {
+        dep.init('the edited tag was removed')
+      }
+    }
+  )
+
   return {
     phase,
     isPicking,

@@ -162,7 +162,7 @@ export default function useModelValue(
       }
     }
 
-    dep.editTagId.value = -1
+    // 編輯中的 tag 會跟著被換掉，由 useFlow 結束編輯
     tags.splice(0, tags.length)
     // 重複由 setTagToTags 擋：要等運算子解析完才比得出來（沒給運算子 = dropdown 的第一個）
     for (const tag of resolved) {

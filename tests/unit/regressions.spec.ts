@@ -1880,3 +1880,89 @@ describe('Undo／OR 點整個 option 都有作用（含 padding）', () => {
     expect(ms.isHidden('Name')).toBe(true)
   })
 })
+
+describe('編輯中的 tag 被程式移除時結束編輯', () => {
+  const SLOT = `
+    <v-tag-dropdown value="country">
+      <v-tag-option title>Country</v-tag-option>
+      <v-tag-option value="tw">Taiwan</v-tag-option>
+      <v-tag-option value="jp">Japan</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="name">
+      <v-tag-option title>Name</v-tag-option>
+      <v-tag-option value="amy">Amy</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const last = <T>(name: string): T | undefined => {
+    const events = ms.app.emitted(name)
+    return events ? (events[events.length - 1][0] as T) : undefined
+  }
+
+  const editTaiwan = async () => {
+    await ms.focus()
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await flushPromises()
+    expect(last<StatusValue[]>('status')).toContain('editing')
+    expect(last('selecting-tag')).toEqual({ key: 'country', operator: '=', value: 'tw' })
+  }
+
+  /** 回到選標題：標題都列出、沒有暫存 tag 的值清單 */
+  const expectBackToKey = () => {
+    expect(last<StatusValue[]>('status')).not.toContain('editing')
+    expect(last('selecting-tag')).toEqual({})
+    expect(ms.wrapper.find('.v-tag.stash').exists()).toBe(false)
+    expect(ms.isHidden('Country')).toBe(false)
+    expect(ms.isHidden('Japan')).toBe(true)
+  }
+
+  it('clearTags()', async () => {
+    ms = mountMultiselect(SLOT)
+    await editTaiwan()
+
+    ;(ms.app.vm as unknown as { clearTags: () => void }).clearTags()
+    await flushPromises()
+
+    expect(ms.tags()).toEqual([])
+    expectBackToKey()
+  })
+
+  it('custom tag 的輸入框打字到一半時 clearTags()：tag 不會因失焦寫回而又出現', async () => {
+    const errors: unknown[] = []
+    ms = mountMultiselect(
+      `<v-tag-dropdown value="color" custom><v-tag-option title>Color</v-tag-option></v-tag-dropdown>`,
+      {},
+      { errors }
+    )
+    await ms.pushTag({ key: 'color', value: 'red' })
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await flushPromises()
+    const input = ms.wrapper.find<HTMLInputElement>('.v-tag__value--input')
+    input.element.focus()
+    await input.setValue('blue')
+
+    ;(ms.app.vm as unknown as { clearTags: () => void }).clearTags()
+    await flushPromises()
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    await flushPromises()
+
+    expect(ms.tags()).toEqual([])
+    expect(ms.model).toEqual([])
+    expect(last<StatusValue[]>('status')).not.toContain('editing')
+    expect(errors).toEqual([])
+  })
+
+  it('外部改 v-model', async () => {
+    ms = mountMultiselect(SLOT)
+    await editTaiwan()
+
+    await ms.setModel([{ key: 'name', operator: '=', value: 'amy' }])
+
+    expect(ms.tags()).toEqual(['Name Amy'])
+    expectBackToKey()
+  })
+})

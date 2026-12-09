@@ -282,7 +282,6 @@ const { hasModelValue } = useModelValue(props, emit, {
   tags,
   tagsGroupByKey,
   setTagToTags,
-  editTagId,
   dropdownStatus,
   findOptionContent,
   log
