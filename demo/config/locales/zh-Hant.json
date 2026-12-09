@@ -28,7 +28,7 @@
       "creatable__notice": "creatable 與 searchable 都為 false 時，輸入框不能輸入文字",
       "clearable": "是否顯示清除鈕",
       "merge": "把 key（與運算子）相同的 tag 合併成一個",
-      "keyboard": "是否啟用鍵盤操作。關閉時輸入文字後按 Enter 仍會建立 tag（creatable，或 custom dropdown 的值），其他按鍵不作用",
+      "keyboard": "是否啟用鍵盤操作。關閉時輸入文字後按 Enter 仍會建立 tag（creatable，或 custom dropdown 的值），在 tag 裡改值時按 Enter 也仍會確認，其他按鍵不作用",
       "keyboard__detail": "元件取得焦點後可用以下按鍵操作；左右鍵可選取 tag 來編輯。Esc 關閉選單（上下鍵、打字或點一下再打開），再按一次清掉輸入的字與還沒完成的 tag；編輯 tag 時按 Esc 取消編輯",
       "transition": "是否啟用 CSS 動畫",
       "tagPosition": "tag 的位置：inline（預設，在輸入框左側）、top（上方）或 bottom（下方）",

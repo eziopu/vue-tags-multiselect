@@ -28,7 +28,7 @@
       "creatable__notice": "When both creatable and searchable are false, the input does not accept text",
       "clearable": "Whether to show the clear button",
       "merge": "Merge tags with the same key (and operator) into one tag",
-      "keyboard": "Whether to enable keyboard operation. When off, Enter still turns the typed text into a tag (creatable, or a custom dropdown's value); the other keys do nothing",
+      "keyboard": "Whether to enable keyboard operation. When off, Enter still turns the typed text into a tag (creatable, or a custom dropdown's value) and confirms an edit inside a tag; the other keys do nothing",
       "keyboard__detail": "Once the component has focus, use the keys below; the left and right arrow keys select a tag to edit. Esc closes the dropdown (the arrow keys, typing or a click open it again); pressed again it clears the input and the unfinished tag, and while editing a tag it cancels the edit",
       "transition": "Whether to enable CSS transitions",
       "tagPosition": "Where the tags are placed: inline, left of the input (default), above or below it",

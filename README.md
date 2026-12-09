@@ -225,7 +225,7 @@ Tag values are always rendered as plain text. To show HTML, put it in the option
 | `creatable` | `boolean` | `true` | Enter creates a tag without a key from the text in the input. When both `creatable` and `searchable` are false, the input does not take text |
 | `clearable` | `boolean` | `true` | Show the clear button, which removes every tag |
 | `merge` | `boolean` | `true` | Show the values of one key and operator in one tag |
-| `keyboard` | `boolean` | `true` | Keyboard control (see [Keyboard](#keyboard)). When false, Enter still turns the typed text into a tag (`creatable`, or a `custom` dropdown's value); the other keys do nothing |
+| `keyboard` | `boolean` | `true` | Keyboard control (see [Keyboard](#keyboard)). When false, Enter still turns the typed text into a tag (`creatable`, or a `custom` dropdown's value) and confirms an edit inside a tag; the other keys do nothing |
 | `conjunction` | `'OR' \| 'AND' \| null` | `null` | Whether a used key can be chosen again. `null`: it is hidden, and an OR option lists the used keys. `'OR'`: always. `'AND'`: never |
 | `delete-icon` | `'always' \| 'edit' \| 'none'` | `'always'` | When tags show a delete button: always, only while the tag is edited, or never (Backspace still deletes) |
 | `tag-position` | `'inline' \| 'top' \| 'bottom'` | `'inline'` | Tags on the same line as the input, above it, or below it |
@@ -369,7 +369,7 @@ With `keyboard` on and the input focused:
 
 Only the input is in the Tab order. Delete a tag with Backspace, or select it with ← → and press Backspace.
 
-With `keyboard` off, ↑ ↓, ← →, Backspace and Esc do nothing, and options are chosen with the mouse. Enter with text in the input still creates a tag (`creatable`) or uses the text as the value of a `custom` dropdown.
+With `keyboard` off, ↑ ↓, ← →, Backspace and Esc do nothing, and options are chosen with the mouse. Enter with text in the input still creates a tag (`creatable`) or uses the text as the value of a `custom` dropdown, and Enter while editing a value inside a tag still confirms the edit.
 
 ## Styling
 

@@ -63,7 +63,8 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
       isOptionChosen: appState.keydown.verticalIndex != -1
     })
 
-    if (isIme || appProps.keyboard == false || appState.isLock == true) {
+    // keyboard 關閉時只留 Enter（確認打的字，和主輸入框一樣），其他按鍵不處理
+    if (isIme || appState.isLock == true || (appProps.keyboard == false && event.key != 'Enter')) {
       return
     }
 
@@ -96,8 +97,8 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
       return
     }
 
-    if (appProps.keyboard == false) {
-      if (event.key == 'Backspace' || event.key == 'Enter') {
+    if (appProps.keyboard == false && event.key != 'Enter') {
+      if (event.key == 'Backspace') {
         log('method is not yet enabled because the props keyboard value is false.', 'warning')
       }
       return

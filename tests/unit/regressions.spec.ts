@@ -2981,3 +2981,56 @@ describe('keyboard 關閉時，輸入文字按 Enter 照常建立 tag', () => {
     expect(ms.tags()).toEqual([])
   })
 })
+
+describe('keyboard 關閉時，在 tag 裡改 custom 值按 Enter 照常確認', () => {
+  const SLOT = `
+    <v-tag-dropdown value="color" custom>
+      <v-tag-option title>Color</v-tag-option>
+      <v-tag-option value="red">Red</v-tag-option>
+    </v-tag-dropdown>
+  `
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  const editTo = async (text: string, key: string) => {
+    await ms.wrapper.find('.v-tags-multiselect__tags .v-tag__value').trigger('click')
+    await sleep(50)
+    const input = ms.wrapper.find<HTMLInputElement>('.v-tag.editing .v-tag__value--input')
+    input.element.focus()
+    await input.setValue(text)
+    await input.trigger('keydown', { key })
+    await input.trigger('keyup', { key })
+    await sleep(100)
+    await flushPromises()
+    return input
+  }
+
+  it('Enter 寫回 tag、結束編輯；對到 option 時選該 option', async () => {
+    ms = mountMultiselect(
+      SLOT,
+      { keyboard: false },
+      { model: [{ key: 'color', operator: '=', value: 'blue' }] }
+    )
+    await ms.focus()
+    await editTo('green', 'Enter')
+    expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'green', custom: true }])
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(false)
+
+    await editTo('red', 'Enter')
+    expect(ms.model).toEqual([{ key: 'color', operator: '=', value: 'red' }])
+  })
+
+  it('Esc 照樣不作用：打的字留在輸入框', async () => {
+    ms = mountMultiselect(
+      SLOT,
+      { keyboard: false },
+      { model: [{ key: 'color', operator: '=', value: 'blue' }] }
+    )
+    await ms.focus()
+    const input = await editTo('green', 'Escape')
+
+    expect(input.element.value).toBe('green')
+    expect(ms.wrapper.find('.v-tag.editing').exists()).toBe(true)
+  })
+})
