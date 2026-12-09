@@ -42,6 +42,16 @@ describe('CSS 變數與減少動態（真瀏覽器）', () => {
     await expect.poll(() => style('.v-tag').backgroundColor).toBe('rgb(1, 2, 3)')
   })
 
+  it('tagPosition bottom 才把 tag 放到輸入框下方；使用端的 class 剛好含 v-tag-bottom 不受影響', async () => {
+    ms = mountMultiselect(SLOT, { tagPosition: 'bottom' })
+    expect(style('.v-tags-multiselect').flexDirection).toBe('column-reverse')
+    ms.unmount()
+
+    ms = mountMultiselect(SLOT, { class: 'my-v-tag-bottom-theme' } as object)
+    expect(ms.wrapper.find('.v-tags-multiselect').classes()).toContain('my-v-tag-bottom-theme')
+    expect(style('.v-tags-multiselect').flexDirection).not.toBe('column-reverse')
+  })
+
   it('減少動態：選單不再有展開動畫', async () => {
     ms = mountMultiselect(SLOT)
     const dropdown = '.v-tags-multiselect__main--dropdowns.transition'

@@ -14,7 +14,7 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
   // ============== COMPUTED ==============
   const appIsFinish = dep.appIsFinish
 
-  const isAllDropdownIsDown = dep.isAllDropdownIsDown
+  const isAllDropdownDone = dep.isAllDropdownDone
 
   const status = computed<StatusValue[]>(() => {
     const result: StatusValue[] = []
@@ -31,11 +31,7 @@ export default function useStatus(props: Readonly<AppProps>, emit: AppEmit, dep:
       result.push('finish')
     }
     // 選項都選完、但仍可建立標籤（create）；不能建立時選完就是 finish
-    if (
-      appIsFinish.value == false &&
-      isAllDropdownIsDown.value == true &&
-      props.creatable == true
-    ) {
+    if (appIsFinish.value == false && isAllDropdownDone.value == true && props.creatable == true) {
       result.push('select-done')
     }
 

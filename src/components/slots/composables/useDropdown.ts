@@ -106,7 +106,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       return isHiddenBySystem()
     }
 
-    if (props.hidden == true || (appState.editTagId == -1 && isDown.value == true)) {
+    if (props.hidden == true || (appState.editTagId == -1 && isDone.value == true)) {
       return true
     }
 
@@ -119,7 +119,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
       }
     }
 
-    if (isAllOptionIsHidden.value == true) {
+    if (isAllOptionHidden.value == true) {
       return true
     }
 
@@ -158,7 +158,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     return !(appState.isUndoOptionVisible || appState.isORConjunctionOptionVisible)
   }
 
-  // == IsDown ==============
+  // == isDone ==============
 
   // 已註冊的值 option（不含標題）的內容。只讀內容欄位，選取／隱藏／搜尋狀態改變時不重算
   const valueOptions = computed(() =>
@@ -172,7 +172,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   )
 
   // 依 tag 判斷（與 option 的 isSelected 同一個條件），不讀各 option 寫回的狀態：
-  // 每個 option 的 isHidden 都會讀 isDown，若它依賴 option 逐一寫回的狀態，大量 option 時會變成 O(N²)
+  // 每個 option 的 isHidden 都會讀 isDone，若它依賴 option 逐一寫回的狀態，大量 option 時會變成 O(N²)
   const selectedValuesOf = (operator: string): Set<string | null> =>
     new Set(
       appState.tags
@@ -212,15 +212,15 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   })
 
   // 以下兩個只有 dropdown 自己（與標題 option）讀，分開算，互不觸發
-  const isAllOptionIsHidden = computed(() =>
+  const isAllOptionHidden = computed(() =>
     Object.values(optionStatus).every((option) => option.isHidden)
   )
 
-  const isAnyOptionBeSearched = computed(() =>
-    Object.values(optionStatus).some((option) => option.isBeSearched)
+  const isAnyOptionSearchMatched = computed(() =>
+    Object.values(optionStatus).some((option) => option.isSearchMatched)
   )
 
-  const isDown = computed(() => {
+  const isDone = computed(() => {
     // AND 模式下 key 只能用一次，custom／多運算子的 dropdown 也一樣，要先於 isOpenEnded 判斷
     if (appState.conjunction == 'AND' && app.actions.isDuplicateTagByKey(props.value) == true) {
       return true
@@ -257,7 +257,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     }
     appDropdownStatus[key] = {
       isAllOptionSelected: false,
-      isDown: false,
+      isDone: false,
       isSelectable: false,
       values: [],
       titleElm: null,
@@ -303,7 +303,7 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
     if (status == null) return
     status.isAllOptionSelected = isAllOptionSelected.value
     status.isHidden = isHidden.value
-    status.isDown = isDown.value
+    status.isDone = isDone.value
     status.isSelectable = isSelectable.value
   })
 
@@ -331,12 +331,12 @@ export default function useDropdown(props: Readonly<VDropdownPropsType>) {
   // ============== PROVIDE ==============
 
   const state: DropdownState = reactive({
-    isDown,
+    isDone,
     displayAll: myDisplayAll,
     titleHtml: getTitleInnerHTML,
     classList,
     contentVersion,
-    isAnyOptionBeSearched,
+    isAnyOptionSearchMatched,
     operators
   })
   provide(dropdownContextKey, {

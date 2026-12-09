@@ -45,7 +45,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
     return !(stashTag.custom == true || props.searchable == true)
   })
 
-  const isAllDropdownIsDown = dep.isAllDropdownIsDown
+  const isAllDropdownDone = dep.isAllDropdownDone
   const elInputPlaceholder = computed(() => {
     if (props.placeholder != '' && !stashTag.key) {
       return props.placeholder
@@ -60,7 +60,7 @@ export default function useElInput(props: Readonly<AppProps>, emit: AppEmit, dep
       return initial
     }
 
-    if (isAllDropdownIsDown.value == true) {
+    if (isAllDropdownDone.value == true) {
       return selectDone
     }
     return ''

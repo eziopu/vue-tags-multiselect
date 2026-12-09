@@ -105,7 +105,7 @@ export interface KeydownModel {
 
 export interface DropdownStatusEntry {
   isAllOptionSelected: boolean
-  isDown: boolean
+  isDone: boolean
   isHidden?: boolean
   /** 使用者還能從這個 dropdown 再加一個值：沒設 hidden／disabled、標題沒停用，而且還有沒選過、沒停用的值（custom 一律算） */
   isSelectable: boolean
@@ -130,7 +130,7 @@ export interface OptionStatusEntry {
   displayValue: boolean
   isTitle: boolean
   isHidden: boolean
-  isBeSearched: boolean
+  isSearchMatched: boolean
   /** option 自己、所屬 dropdown 或主元件設了 disabled */
   isDisabled: boolean
 }

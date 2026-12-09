@@ -20,17 +20,17 @@ export default function useElDropdown(
 
   // ============== COMPUTED ==============
 
-  const isAllDropdownIsDown = dep.isAllDropdownIsDown
-  const isAllDropdownIsHidden = dep.isAllDropdownIsHidden
+  const isAllDropdownDone = dep.isAllDropdownDone
+  const isAllDropdownHidden = dep.isAllDropdownHidden
 
   const isUndoOptionVisible = dep.isUndoOptionVisible
   const isORConjunctionOptionVisible = dep.isORConjunctionOptionVisible
 
-  const isAllOptionIsHidden = computed(() => {
+  const isAllOptionHidden = computed(() => {
     if (isORConjunctionOptionVisible.value == true || isUndoOptionVisible.value == true) {
       return false
     }
-    return isAllDropdownIsHidden.value
+    return isAllDropdownHidden.value
   })
 
   // 使用者按 Esc 關掉選單（WAI-ARIA combobox）：打字、上下鍵、點元件、開始編輯 tag 或失焦後才再打開
@@ -73,11 +73,11 @@ export default function useElDropdown(
       }
     }
 
-    if (isAllOptionIsHidden.value == true) {
+    if (isAllOptionHidden.value == true) {
       return false
     }
 
-    if (isAllDropdownIsDown.value == true) {
+    if (isAllDropdownDone.value == true) {
       return false
     }
 

@@ -16,7 +16,7 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
     if (
       phase.value != 'key' ||
       tagsGroupByTitle.value.length == 0 ||
-      dep.isAllDropdownIsDown.value == true
+      dep.isAllDropdownDone.value == true
     ) {
       return false
     }
@@ -48,7 +48,7 @@ export default function useSystemOption(dep: UseSystemOptionDeps) {
   const isStillOptionsCanSelected = (): boolean => {
     return Object.keys(tagsGroupByKey.value).some((key) => {
       const status = dropdownStatus[key]
-      return status != undefined && status.isDown == false && status.isSelectable == true
+      return status != undefined && status.isDone == false && status.isSelectable == true
     })
   }
 

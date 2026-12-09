@@ -11,14 +11,14 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
   // ============== COMPUTED ================
   // 還沒有任何 dropdown（純 tags-input、選項還沒從 API 載入）不算選完：
   // 否則 placeholder 顯示 selectDone、status 送 select-done；creatable 為 false 時還會鎖住輸入框、顯示 finish
-  const isAllDropdownIsDown = computed(() => {
-    // const dropdownStatus = { country: { isDown: true, isAllOptionSelected: true }, country2: { isDown: false, isAllOptionSelected: false }, ... } (reactive)
+  const isAllDropdownDone = computed(() => {
+    // const dropdownStatus = { country: { isDone: true, isAllOptionSelected: true }, country2: { isDone: false, isAllOptionSelected: false }, ... } (reactive)
     const statuses = Object.values(dropdownStatus)
-    return statuses.length > 0 && statuses.every((status) => status.isDown)
+    return statuses.length > 0 && statuses.every((status) => status.isDone)
   })
 
-  const isAllDropdownIsHidden = computed(() => {
-    // const dropdownStatus = { country: { isDown: true, isAllOptionSelected: true }, country2: { isDown: false, isAllOptionSelected: false }, ... } (reactive)
+  const isAllDropdownHidden = computed(() => {
+    // const dropdownStatus = { country: { isDone: true, isAllOptionSelected: true }, country2: { isDone: false, isAllOptionSelected: false }, ... } (reactive)
     return Object.values(dropdownStatus).every((status) => status.isHidden)
   })
 
@@ -29,13 +29,13 @@ export default function usePreprocessedData(props: Readonly<AppProps>) {
   })
 
   const appIsFinish = computed(() => {
-    return isAllDropdownIsDown.value == true && props.creatable == false
+    return isAllDropdownDone.value == true && props.creatable == false
   })
 
   return {
     dropdownStatus,
-    isAllDropdownIsDown,
-    isAllDropdownIsHidden,
+    isAllDropdownDone,
+    isAllDropdownHidden,
 
     appIsLock,
     appIsFinish

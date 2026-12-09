@@ -245,7 +245,7 @@ defineSlots<VTagsMultiselectSlots>()
 
 const { log, log2, log3 } = useLog(props)
 
-const { dropdownStatus, isAllDropdownIsDown, isAllDropdownIsHidden, appIsLock, appIsFinish } =
+const { dropdownStatus, isAllDropdownDone, isAllDropdownHidden, appIsLock, appIsFinish } =
   usePreprocessedData(props)
 
 const { processedOptions } = useProcessOptions(props, { log })
@@ -301,7 +301,7 @@ const { placeholders, elInput, elInputValue, elInputReadonly, elInputPlaceholder
     stashTag,
     appIsLock,
     appIsFinish,
-    isAllDropdownIsDown
+    isAllDropdownDone
   }
 )
 
@@ -352,7 +352,7 @@ const { isUndoOptionVisible, isORConjunctionOptionVisible, pendingOperators } = 
   phase: flow.phase,
   isPicking,
   dropdownStatus,
-  isAllDropdownIsDown
+  isAllDropdownDone
 })
 
 const {
@@ -373,8 +373,8 @@ const {
   editTagId,
   stashTag,
   dropdownStatus,
-  isAllDropdownIsDown,
-  isAllDropdownIsHidden,
+  isAllDropdownDone,
+  isAllDropdownHidden,
   isUndoOptionVisible,
   isORConjunctionOptionVisible,
   elApp,
@@ -393,7 +393,7 @@ useStatus(props, emit, {
   isEditMode,
   isElDropdownVisible,
   appIsFinish,
-  isAllDropdownIsDown,
+  isAllDropdownDone,
   log
 })
 
@@ -611,7 +611,7 @@ provideAppContext({
     cursor: wait !important;
   }
 
-  &[class*='v-tag-bottom'] {
+  &.v-tag-bottom {
     display: flex;
     flex-direction: column-reverse;
   }

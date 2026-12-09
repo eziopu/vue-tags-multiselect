@@ -72,7 +72,7 @@ export default function useRegistration(
       displayValue: props.displayValue,
       isTitle: props.title,
       isHidden: false,
-      isBeSearched: false,
+      isSearchMatched: false,
       isDisabled: dep.isDisabled.value
     }
     ownedName.value = name
@@ -89,7 +89,7 @@ export default function useRegistration(
     }
     status.displayValue = props.displayValue
     status.isHidden = dep.isHidden.value
-    status.isBeSearched = dep.isSearchable.value
+    status.isSearchMatched = dep.isSearchMatched.value
     status.isDisabled = dep.isDisabled.value
   })
 

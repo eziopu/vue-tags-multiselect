@@ -161,7 +161,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
         return
       }
 
-      if (props.tag.key != null && isHaveSameOptionValue(inputValue.value)) {
+      if (props.tag.key != null && isOptionValue(inputValue.value)) {
         log(`find the option with the same value and call the app to auto-match`)
         // 請該 option 自己選取：編輯中選 option 會用 option 的 HTML 更新這個 tag
         app.actions.selectOption(props.tag.key, inputValue.value)
@@ -190,7 +190,7 @@ export default function useKeyboard(props: Readonly<TagValueProps>, dep: UseKeyb
   }
 
   const appDropdownStatus = app.dropdownStatus
-  const isHaveSameOptionValue = (value: string): boolean => {
+  const isOptionValue = (value: string): boolean => {
     if (props.tag.key == null) return false
     return appDropdownStatus[props.tag.key]?.values.includes(value) ?? false
   }

@@ -110,7 +110,7 @@ export const appContextKey: InjectionKey<AppContext> = Symbol('vTagsMultiselect'
 
 export interface DropdownState {
   /** 這個 dropdown 選完了（沒有可再選的值） */
-  isDown: boolean
+  isDone: boolean
   /** 不必搜尋就列出值（沒有標題的 dropdown 一律是） */
   displayAll: boolean
   /** 標題 option 的 HTML；沒有標題時為 null */
@@ -119,7 +119,7 @@ export interface DropdownState {
   classList: string[]
   /** dropdown 裡的內容（option 的 slot 內容）每變動一次加 1；option 的 innerHTML 讀它，不必每個 option 各掛一個 MutationObserver */
   contentVersion: number
-  isAnyOptionBeSearched: boolean
+  isAnyOptionSearchMatched: boolean
   operators: OperatorOption[]
 }
 

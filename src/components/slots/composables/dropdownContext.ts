@@ -17,12 +17,12 @@ export function injectDropdownContext(): DropdownContext & { inDropdown: boolean
     return { ...context, inDropdown: true }
   }
   const state: DropdownState = {
-    isDown: false,
+    isDone: false,
     displayAll: false,
     titleHtml: '',
     classList: [],
     contentVersion: 0,
-    isAnyOptionBeSearched: false,
+    isAnyOptionSearchMatched: false,
     operators: normalizeOperators([])
   }
   return {

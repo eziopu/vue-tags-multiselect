@@ -8,7 +8,7 @@ import useDomVersion from '../../../composables/useDomVersion'
 import { injectAppContext } from '../../../composables/appContext'
 import { injectDropdownContext } from './dropdownContext'
 
-export default function useSetTag(
+export default function useSelectOption(
   props: Readonly<VOptionPropsType>,
   emit: (event: 'click', e?: Event) => void
 ) {

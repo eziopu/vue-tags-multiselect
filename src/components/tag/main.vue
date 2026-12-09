@@ -38,7 +38,7 @@
           v-if="childIndex + 1 != tag.values.length"
           class="v-tag__separator"
           :class="{ 'v-tag__separator--comma': $slots['tag-separator'] == undefined }"
-          :key="`conjunction-${value.id}`"
+          :key="`separator-${value.id}`"
         >
           <slot name="tag-separator">,</slot>
         </div>

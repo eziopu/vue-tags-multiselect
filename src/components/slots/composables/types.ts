@@ -6,8 +6,8 @@ export interface UseSearchDeps {
 }
 
 export interface UseOptionDeps {
-  isCanSearch: ComputedRef<boolean>
-  isSearchable: ComputedRef<boolean>
+  isSearching: ComputedRef<boolean>
+  isSearchMatched: ComputedRef<boolean>
   selectOption: (event?: Event) => void
   currentOperator: ComputedRef<OperatorOption>
   elOption: Readonly<Ref<HTMLElement | null>>
@@ -18,6 +18,6 @@ export interface UseRegistrationDeps {
   content: OptionContent
   selectOption: (event?: Event, operator?: string | null) => void
   isHidden: ComputedRef<boolean>
-  isSearchable: ComputedRef<boolean>
+  isSearchMatched: ComputedRef<boolean>
   isDisabled: ComputedRef<boolean>
 }

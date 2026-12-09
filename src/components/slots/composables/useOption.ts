@@ -40,7 +40,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
 
   // ============== COMPUTED ==============
 
-  const { isCanSearch, isSearchable, currentOperator } = dep
+  const { isSearching, isSearchMatched, currentOperator } = dep
 
   // 同一個值可以搭配不同運算子各成一個 tag，所以只看目前運算子下有沒有選過
   const isSelected = computed(() => {
@@ -100,7 +100,7 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
     }
 
     // dropdown 已全部選擇過 且未啟用custom
-    if (dropdownState.isDown == true) {
+    if (dropdownState.isDone == true) {
       return true
     }
 
@@ -117,14 +117,14 @@ export default function useOption(props: Readonly<VOptionPropsType>, dep: UseOpt
         return true
       }
       // 輸入框的字用來搜尋這個 dropdown 的值
-      return isCanSearch.value == true && isSearchable.value == false
+      return isSearching.value == true && isSearchMatched.value == false
     }
 
-    if (isCanSearch.value == true) {
+    if (isSearching.value == true) {
       if (isTitle == true) {
-        return dropdownState.isAnyOptionBeSearched == true ? false : !isSearchable.value
+        return dropdownState.isAnyOptionSearchMatched == true ? false : !isSearchMatched.value
       } else {
-        return !isSearchable.value
+        return !isSearchMatched.value
       }
     }
 

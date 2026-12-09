@@ -25,7 +25,7 @@
 
 <script setup lang="ts">
 import { vOptionProps } from './models'
-import useSetTag from './composables/useSetTag'
+import useSelectOption from './composables/useSelectOption'
 import useSearch from './composables/useSearch'
 import useOption from './composables/useOption'
 import useRegistration from './composables/useRegistration'
@@ -36,12 +36,12 @@ defineOptions({ name: 'VTagOption' })
 const props = defineProps(vOptionProps())
 const emit = defineEmits<{ click: [event?: Event] }>()
 const { elOption, innerHTML, content, isDisabled, handleClick, selectOption, currentOperator } =
-  useSetTag(props, emit)
-const { isCanSearch, isSearchable } = useSearch(props, { innerHTML })
+  useSelectOption(props, emit)
+const { isSearching, isSearchMatched } = useSearch(props, { innerHTML })
 const optionId = useUniqueId('v-tag-option')
 const { isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, {
-  isCanSearch,
-  isSearchable,
+  isSearching,
+  isSearchMatched,
   selectOption,
   currentOperator,
   elOption
@@ -51,7 +51,7 @@ const { isDuplicateOption } = useRegistration(props, {
   content,
   selectOption,
   isHidden,
-  isSearchable,
+  isSearchMatched,
   isDisabled
 })
 </script>

@@ -37,7 +37,7 @@ export type UseModelValueDeps = Pick<TagApi, 'tags' | 'tagsGroupByKey' | 'setTag
   Pick<LogApi, 'log'>
 
 export type UseElInputDeps = Pick<TagApi, 'tags' | 'stashTag'> &
-  Pick<PreprocessedApi, 'appIsLock' | 'appIsFinish' | 'isAllDropdownIsDown'>
+  Pick<PreprocessedApi, 'appIsLock' | 'appIsFinish' | 'isAllDropdownDone'>
 
 export type UseAppDeps = Pick<ElInputApi, 'elInput' | 'elInputValue'> &
   Pick<TagApi, 'editTagId' | 'setStashTag'> &
@@ -55,18 +55,18 @@ export type UseFlowDeps = Pick<
 export type UseSystemOptionDeps = Pick<TagApi, 'tagsGroupByTitle' | 'stashTag' | 'tagsGroupByKey'> &
   Pick<AppApi, 'conjunction' | 'isORChosen'> &
   Pick<FlowApi, 'phase' | 'isPicking'> &
-  Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown'>
+  Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownDone'>
 
 export type UseElDropdownDeps = Pick<AppApi, 'isActive' | 'elApp' | 'elControls'> &
   Pick<ElInputApi, 'elInputValue'> &
   Pick<TagApi, 'editTagId' | 'stashTag'> &
-  Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownIsDown' | 'isAllDropdownIsHidden'> &
+  Pick<PreprocessedApi, 'dropdownStatus' | 'isAllDropdownDone' | 'isAllDropdownHidden'> &
   Pick<SystemOptionApi, 'isUndoOptionVisible' | 'isORConjunctionOptionVisible'>
 
 export type UseStatusDeps = Pick<ElInputApi, 'elInputValue'> &
   Pick<TagApi, 'isEditMode'> &
   Pick<ElDropdownApi, 'isElDropdownVisible'> &
-  Pick<PreprocessedApi, 'appIsFinish' | 'isAllDropdownIsDown'> &
+  Pick<PreprocessedApi, 'appIsFinish' | 'isAllDropdownDone'> &
   Pick<LogApi, 'log'>
 
 export type UseKeyboardDeps = { flow: FlowApi } & Pick<
