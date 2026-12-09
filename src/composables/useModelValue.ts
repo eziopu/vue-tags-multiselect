@@ -64,10 +64,11 @@ export default function useModelValue(
     if (Array.isArray(input)) {
       return input
     }
-    // 1.x 格式：沒有 key 的 tag 會被歸在 "null" 這個 key 底下
+    // 1.x 格式：沒有 key 的 tag 會被歸在 "null" 這個 key 底下。
+    // 型別上沒有 null，但 JS 使用端可能直接沿用 1.x 的資料，先濾掉
     return Object.entries(input).flatMap(([key, values]) =>
       values
-        .filter((value): value is string => value != null)
+        .filter((value) => value != null)
         .map((value) => ({ key: key === 'null' ? null : key, operator: DEFAULT_OPERATOR, value }))
     )
   }

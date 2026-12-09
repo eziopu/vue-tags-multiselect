@@ -1,5 +1,11 @@
 import { ref, reactive, computed, watch } from 'vue'
-import type { TagModel, TagsGroupByKeyModel, AppEmit, SelectingTag } from '../types'
+import type {
+  TagModel,
+  TagsGroupByKeyModel,
+  AppEmit,
+  GroupedModelValue,
+  SelectingTag
+} from '../types'
 import type { UseTagDeps } from './types'
 import createDict from '../utils/createDict'
 import toTagToken from '../utils/toTagToken'
@@ -61,13 +67,15 @@ export default function useTag(emit: AppEmit, dep: UseTagDeps) {
     return group
   })
 
-  const tagsGroupByKey = computed<Record<string, (string | null)[]>>(() => {
-    return tags.reduce((result: Record<string, (string | null)[]>, item: TagModel) => {
-      if (result[item.key!]) {
-        result[item.key!].push(item.value)
-      } else {
-        result[item.key!] = [item.value]
+  // groupByKey 的 v-model：沒有 key 的 tag 歸在 "null" 底下（讀回時還原成 null）
+  const tagsGroupByKey = computed<GroupedModelValue>(() => {
+    return tags.reduce((result: GroupedModelValue, item: TagModel) => {
+      // tags 裡的 tag 一定有值；TagModel 的 value 可為 null 是給選取中的暫存 tag
+      if (item.value == null) {
+        return result
       }
+      const key = String(item.key)
+      ;(result[key] ??= []).push(item.value)
       return result
     }, createDict())
   })

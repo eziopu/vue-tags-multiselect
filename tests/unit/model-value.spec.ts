@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { reactive } from 'vue'
 import { flushPromises } from '@vue/test-utils'
 import type { GroupedModelValue, TagToken } from '@/types'
@@ -51,6 +51,20 @@ describe('v-model 輸出', () => {
     await ms.clickOption('Taiwan')
 
     expect(ms.model).toEqual({ country: ['tw'] })
+  })
+
+  it('groupByKey：沒有 key 的 tag 歸在 "null" 底下，值都是字串', async () => {
+    ms = mountMultiselect(SLOT, { groupByKey: true })
+    await ms.focus()
+    await ms.type('free')
+    await ms.press('Enter')
+    await ms.clickOption('Country')
+    await ms.clickOption('Taiwan')
+
+    const model = ms.model as GroupedModelValue
+    expect(model).toEqual({ null: ['free'], country: ['tw'] })
+    // 型別和實際輸出一致：值是 string[]，不含 null
+    expectTypeOf(model.country).toEqualTypeOf<string[]>()
   })
 })
 

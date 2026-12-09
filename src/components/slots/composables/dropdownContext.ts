@@ -19,7 +19,7 @@ export function injectDropdownContext(): DropdownContext & { inDropdown: boolean
   const state: DropdownState = {
     isDone: false,
     displayAll: false,
-    titleHtml: '',
+    titleHtml: null,
     classList: [],
     contentVersion: 0,
     isAnyOptionSearchMatched: false,

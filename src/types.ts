@@ -164,8 +164,8 @@ export interface TagToken {
   custom?: boolean
 }
 
-/** `groupByKey` 開啟時的 v-model 格式（1.x 格式），無法得知 tag 順序 */
-export type GroupedModelValue = Record<string, (string | null)[]>
+/** `groupByKey` 開啟時的 v-model 格式（1.x 格式），無法得知 tag 順序；沒有 key 的 tag 歸在 `"null"` 底下 */
+export type GroupedModelValue = Record<string, string[]>
 
 export type ModelValue = TagToken[] | GroupedModelValue
 
