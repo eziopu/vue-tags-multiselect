@@ -2911,3 +2911,73 @@ describe('清單改變後，鍵盤選到的 option 跟著清單', () => {
     expect(ms.stash()).toBe('Color')
   })
 })
+
+describe('keyboard 關閉時，輸入文字按 Enter 照常建立 tag', () => {
+  const SLOT = `
+    <v-tag-dropdown value="size">
+      <v-tag-option title>Size</v-tag-option>
+      <v-tag-option value="S">S</v-tag-option>
+    </v-tag-dropdown>
+    <v-tag-dropdown value="color" custom>
+      <v-tag-option title>Color</v-tag-option>
+      <v-tag-option value="red">Red</v-tag-option>
+    </v-tag-dropdown>
+  `
+  let ms: MultiselectDriver
+  afterEach(() => ms?.unmount())
+
+  it('custom dropdown：選了標題後打的值按 Enter 成為 tag；對到 option 時選該 option', async () => {
+    ms = mountMultiselect(SLOT, { keyboard: false })
+    await ms.focus()
+    await ms.clickOption('Color')
+    await ms.type('blue')
+    await ms.press('Enter')
+    await ms.clickOption('Color')
+    await ms.type('red')
+    await ms.press('Enter')
+
+    expect(ms.model).toEqual([
+      { key: 'color', operator: '=', value: 'blue', custom: true },
+      { key: 'color', operator: '=', value: 'red' }
+    ])
+  })
+
+  it('creatable：打的字按 Enter 成為沒有 key 的 tag', async () => {
+    ms = mountMultiselect(SLOT, { keyboard: false })
+    await ms.focus()
+    await ms.type('free')
+    await ms.press('Enter')
+
+    expect(ms.model).toEqual([{ key: null, operator: '=', value: 'free', custom: true }])
+    expect(ms.input.element.value).toBe('')
+  })
+
+  it('其他按鍵照樣不作用：↓ 不選 option、Backspace 不退回、Esc 不清掉進行中的 tag', async () => {
+    ms = mountMultiselect(SLOT, { keyboard: false })
+    await ms.focus()
+    await ms.press('ArrowDown')
+    expect(ms.input.attributes('aria-activedescendant')).toBeUndefined()
+
+    await ms.clickOption('Size')
+    await ms.press('Backspace')
+    expect(ms.stash()).toBe('Size')
+    await ms.press('Escape')
+    await ms.press('Escape')
+    expect(ms.stash()).toBe('Size')
+
+    await ms.clickOption('S')
+    await ms.press('Backspace')
+    expect(ms.tags()).toEqual(['Size S'])
+  })
+
+  it('沒有字時不攔截 Enter（不 preventDefault）', async () => {
+    ms = mountMultiselect(SLOT, { keyboard: false })
+    await ms.focus()
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    ms.input.element.dispatchEvent(event)
+    await flushPromises()
+
+    expect(event.defaultPrevented).toBe(false)
+    expect(ms.tags()).toEqual([])
+  })
+})

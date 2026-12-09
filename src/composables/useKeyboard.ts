@@ -166,7 +166,11 @@ export default function useKeyboard(props: Readonly<AppProps>, dep: UseKeyboardD
       return
     }
 
-    if (props.keyboard == false) {
+    // keyboard 關閉時只停用鍵盤操作選單與 tag（上下鍵選 option、左右鍵、Backspace、Esc）；
+    // 輸入框有字時的 Enter 是送出打的字（creatable 建立 tag、custom dropdown 的值），照常處理。
+    // 沒有字時不攔截 Enter，和以前一樣交給瀏覽器（例如外層表單）
+    const isTextEnter = event.key == 'Enter' && elInputValue.value != ''
+    if (props.keyboard == false && !isTextEnter) {
       log('method is not yet enabled because the props keyboard value is false.', 'warning')
       return
     }
