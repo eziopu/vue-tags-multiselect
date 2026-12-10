@@ -1,6 +1,6 @@
 {
   "name": "vue-tags-multiselect",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "A complex multi-selector for Vue 3: pick a key, then its values, and get structured tags.",
   "author": "eziopu <atkdet@gmail.com>",
   "homepage": "https://eziopu.github.io/vue-tags-multiselect/",
