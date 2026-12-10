@@ -32,11 +32,12 @@ A normal multiselect has one level: you pick values. Here each tag has a structu
 - **Slots or data.** Write the dropdowns as components, or pass them as data with the `options` prop. `pushTag()` adds a tag from your own UI.
 - **No UI framework.** The only runtime dependency is Vue.
 
-![Choosing tags with the mouse and the keyboard: pick a key such as Country, then one of its values; Undo goes back a step, OR adds another value to a key already used](https://github.com/user-attachments/assets/ce8e99e4-e548-4806-83a1-9449a5821bb0)
+<img width="860" height="240" alt="readme-filter" src="https://github.com/user-attachments/assets/fda3789d-5f69-4618-a114-d5a52b3d948d" />
+
 
 Tags can also be added from another component with `pushTag()`:
 
-![Adding tags from other components with pushTag(): a list of car brands, a color picker and a date range picker each add a tag](https://github.com/user-attachments/assets/36fd1805-49d0-40fb-9bc7-1afc3755f0eb)
+<img width="900" height="420" alt="readme-push-tag" src="https://github.com/user-attachments/assets/dbc2c05d-fad6-42d8-9fb6-1a187b4e9068" />
 
 ## Demo
 
