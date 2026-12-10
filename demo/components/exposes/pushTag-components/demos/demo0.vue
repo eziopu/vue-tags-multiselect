@@ -150,8 +150,7 @@ const shortcuts = [
       </div>
     </div>
 
-    <div>
-      result = {{ result }}
+    <div class="demo-component relative">
       <v-tags-multiselect
         v-model="result"
         ref="elVTagsMultiselect"
@@ -200,14 +199,13 @@ const shortcuts = [
           </v-tag-option>
         </v-tag-dropdown>
       </v-tags-multiselect>
-    </div>
-    <div class="flex-between to6-4">
-      <div>
-        <ShowCodeHtml />
-      </div>
-      <div>
-        <ShowCodeJS />
-      </div>
+
+      <DemoPanel :result="result">
+        <template #code>
+          <ShowCodeHtml />
+          <ShowCodeJS />
+        </template>
+      </DemoPanel>
     </div>
   </div>
 </template>

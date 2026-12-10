@@ -41,8 +41,11 @@ fetch(\`/api/issues?\${params}\`)`
     <div class="demo-component relative">
       <IssueFilter v-if="reloadByI18n" v-model="filters" />
     </div>
-    <pre class="recipes-output"><code>{{ request }}</code></pre>
-    <CodeBlock :code="queryCode" lang="javascript" />
-    <CodeBlock :code="requestCode" lang="javascript" />
+    <DemoPanel :outputs="[{ label: 'Request', value: request }]">
+      <template #code>
+        <CodeBlock :code="queryCode" lang="javascript" />
+        <CodeBlock :code="requestCode" lang="javascript" />
+      </template>
+    </DemoPanel>
   </div>
 </template>

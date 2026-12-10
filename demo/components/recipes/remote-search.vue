@@ -108,8 +108,11 @@ const templateCode = `<v-tags-multiselect
         </v-tag-dropdown>
       </v-tags-multiselect>
     </div>
-    <pre class="recipes-output"><code>{{ JSON.stringify(assigned) }}</code></pre>
-    <CodeBlock :code="scriptCode" lang="javascript" />
-    <CodeBlock :code="templateCode" />
+    <DemoPanel :result="assigned">
+      <template #code>
+        <CodeBlock :code="scriptCode" lang="javascript" />
+        <CodeBlock :code="templateCode" />
+      </template>
+    </DemoPanel>
   </div>
 </template>

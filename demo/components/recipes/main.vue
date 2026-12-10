@@ -28,15 +28,6 @@ const i18n = 'ui.page.recipes'
 <style lang="scss">
 // 不用 scoped：樣式給底下四個範例元件共用（scoped 只套用到本元件自己 template 裡的元素）
 #recipes {
-  .recipes-output {
-    margin: 6px 0 12px;
-    padding: 8px 12px;
-    overflow: auto;
-    font-size: 0.85em;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-
   .recipes-dot {
     display: inline-block;
     width: 0.6em;

@@ -83,5 +83,24 @@ export function toJs(value, { level = 0, width = 72, quote = 'auto' } = {}) {
   return `{\n${entries.join(',\n')}\n${pad}}`
 }
 
+/**
+ * 輸出結果（v-model 等）寫成 JS 字面值：最外層的陣列／物件一律每個項目一行，項目本身不拆行（太長由畫面自動換行）。
+ * 項目增減或變長時排版不會在「一行」與「多行」之間跳動，一個 tag 一行也好對照畫面
+ * @param {unknown} value
+ * @return {string}
+ */
+export function toJsLines(value) {
+  if (Array.isArray(value)) {
+    if (value.length === 0) return '[]'
+    return `[\n${value.map((item) => `  ${toInline(item, 'auto')}`).join(',\n')}\n]`
+  }
+  if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value)
+    if (entries.length === 0) return '{}'
+    return `{\n${entries.map(([key, item]) => `  ${toKey(key)}: ${toInline(item, 'auto')}`).join(',\n')}\n}`
+  }
+  return toJs(value)
+}
+
 /** 放進雙引號屬性值的文字 */
 export const escapeAttribute = (text) => String(text).replace(/"/g, '&quot;')

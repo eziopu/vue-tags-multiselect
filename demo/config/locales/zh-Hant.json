@@ -222,6 +222,10 @@
       "NotFind": "無符合資料",
       "Extended": "補充說明"
     },
+    "demoPanel": {
+      "empty": "選一個值看看結果",
+      "refresh": "重設示範"
+    },
     "page": {
       "intro": {
         "wellcome": "歡迎來到說明與範例頁",

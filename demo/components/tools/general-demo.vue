@@ -1,6 +1,5 @@
 <template>
   <div class="general-demo-template">
-    <div class="output" v-if="displayOutput == true">v-model output value: {{ v_model }}</div>
     <div class="demo-component relative">
       <v-tags-multiselect
         v-model="v_model"
@@ -149,24 +148,14 @@
         </slot>
       </v-tags-multiselect>
 
-      <div class="demo-control">
-        <span v-if="displayRefreshBtn" class="show-code-btn pointer" @click="reload()">
-          <i class="fa fa-refresh"></i>
-        </span>
-        <span
-          v-if="displayShowCodeBtn"
-          class="show-code-btn pointer"
-          :class="{ active: showCode }"
-          @click="showCode = !showCode"
-        >
-          &lt; / &gt;
-          <!-- < / > -->
-        </span>
-      </div>
-
-      <!-- v-if：程式碼打開時才產生與上色 -->
-      <transition name="slide">
-        <div v-if="showCode">
+      <!-- 元件下方的面板：v-model 與程式碼分頁切換，重設鈕在分頁列右邊 -->
+      <DemoPanel
+        v-if="displayOutput || displayShowCodeBtn"
+        :result="displayOutput ? v_model : undefined"
+        :refreshable="displayRefreshBtn"
+        @refresh="reload()"
+      >
+        <template v-if="displayShowCodeBtn" #code>
           <slot name="show-code">
             <ShowHtmlCode
               :app="appAttributes"
@@ -175,8 +164,15 @@
               :option="appOption"
             ></ShowHtmlCode>
           </slot>
-        </div>
-      </transition>
+        </template>
+      </DemoPanel>
+
+      <!-- 沒有輸出也沒有程式碼：只有重設鈕，放在元件右上角，不多佔一列 -->
+      <div v-else-if="displayRefreshBtn" class="demo-control">
+        <span class="show-code-btn pointer" :title="$t('ui.demoPanel.refresh')" @click="reload()">
+          <i class="fa fa-refresh"></i>
+        </span>
+      </div>
     </div>
   </div>
 </template>
@@ -237,7 +233,6 @@ export default {
   data() {
     return {
       search: 'true',
-      showCode: false,
       v_model: []
     }
   },

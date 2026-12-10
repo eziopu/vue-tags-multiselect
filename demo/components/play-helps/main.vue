@@ -26,10 +26,6 @@
       <SlotsAttributesOption />
     </div>
 
-    <Transition name="slide">
-      <div v-if="Object.keys(result).length != 0">output: {{ result }}</div>
-    </Transition>
-
     <div class="demo-component relative">
       <v-tags-multiselect
         v-if="reloadByI18n"
@@ -154,28 +150,12 @@
         </v-tag-dropdown>
       </v-tags-multiselect>
 
-      <div class="demo-control">
-        <span
-          class="show-code-btn pointer"
-          :class="{ active: show_code }"
-          @click="show_code = !show_code"
-        >
-          &lt; / &gt;
-          <!-- < / > -->
-        </span>
-      </div>
+      <DemoPanel :result="result">
+        <template #code>
+          <ShowHtmlCode />
+        </template>
+      </DemoPanel>
     </div>
-
-    <!-- <GeneralDemo
-      ref="generalDemo"
-      :app="{
-        placeholder: 'Click me !',
-      }"
-    ></GeneralDemo> -->
-
-    <Transition name="slide">
-      <ShowHtmlCode v-if="show_code" />
-    </Transition>
 
     <div id="datas">
       <DataTable :datas="tableDatas"></DataTable>
@@ -238,7 +218,6 @@ export default {
       events: GET_EVENTS_DETAIL(),
       exposes: GET_EXPOSES_DETAIL(),
       operateMode: 'simple', // simple, detail
-      show_code: false,
       originTableDatas: DATAS,
 
       displays: {

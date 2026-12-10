@@ -12,7 +12,6 @@ import { ref } from 'vue'
 
 const i18n = 'ui.page.vModel'
 
-const format = (value) => JSON.stringify(value, null, 2)
 
 // == 輸出格式 ==============
 const output = ref([])
@@ -58,7 +57,7 @@ const byKey = ref({})
         </v-tag-dropdown>
       </v-tags-multiselect>
     </div>
-    <pre class="v-model-output"><code>{{ format(output) }}</code></pre>
+    <DemoPanel :result="output" />
 
     <!-- 雙向綁定 -->
     <ToolTitle>{{ $t(`${i18n}.twoWay.title`) }}</ToolTitle>
@@ -90,7 +89,7 @@ const byKey = ref({})
         </v-tag-dropdown>
       </v-tags-multiselect>
     </div>
-    <pre class="v-model-output"><code>{{ format(twoWay) }}</code></pre>
+    <DemoPanel :result="twoWay" />
 
     <!-- groupByKey -->
     <ToolTitle>{{ $t(`${i18n}.groupByKey.title`) }}</ToolTitle>
@@ -141,19 +140,16 @@ const byKey = ref({})
             </v-tag-dropdown>
           </v-tags-multiselect>
         </div>
-        <pre class="v-model-output"><code>{{ format(mode == 'byOrder' ? byOrder : byKey) }}</code></pre>
+        <DemoPanel :result="mode == 'byOrder' ? byOrder : byKey" />
       </div>
     </div>
   </div>
 </template>
 
 <style scoped lang="scss">
-.v-model-output {
-  margin: 6px 0 24px;
-  padding: 8px 12px;
-  max-height: 16em;
-  overflow: auto;
-  font-size: 0.85em;
+// 輸出面板和下一段標題隔開（scoped 樣式套得到子元件的根元素）
+.demo-panel {
+  margin-bottom: 24px;
 }
 
 .v-model-buttons {

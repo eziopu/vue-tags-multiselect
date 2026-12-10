@@ -33,8 +33,6 @@ const statusResult = ref([])
 
 // 兩個示範共用；'null' 即預設模式（先點 OR 才能重複選同一個 key）
 const conjunction = ref('null')
-
-const format = (value) => JSON.stringify(value, null, 2)
 </script>
 
 <template>
@@ -76,8 +74,11 @@ const format = (value) => JSON.stringify(value, null, 2)
             </v-tag-dropdown>
           </v-tags-multiselect>
         </div>
-        <CodeBlock :code="ageCode" />
-        <pre class="dropdown-operators__output"><code>{{ format(ageResult) }}</code></pre>
+        <DemoPanel :result="ageResult">
+          <template #code>
+            <CodeBlock :code="ageCode" />
+          </template>
+        </DemoPanel>
       </div>
 
       <div>
@@ -95,8 +96,11 @@ const format = (value) => JSON.stringify(value, null, 2)
             </v-tag-dropdown>
           </v-tags-multiselect>
         </div>
-        <CodeBlock :code="statusCode" />
-        <pre class="dropdown-operators__output"><code>{{ format(statusResult) }}</code></pre>
+        <DemoPanel :result="statusResult">
+          <template #code>
+            <CodeBlock :code="statusCode" />
+          </template>
+        </DemoPanel>
       </div>
     </div>
   </div>
@@ -115,13 +119,5 @@ const format = (value) => JSON.stringify(value, null, 2)
   h6 {
     margin-bottom: 6px;
   }
-}
-
-.dropdown-operators__output {
-  margin-top: 6px;
-  padding: 8px 12px;
-  max-height: 14em;
-  overflow: auto;
-  font-size: 0.85em;
 }
 </style>

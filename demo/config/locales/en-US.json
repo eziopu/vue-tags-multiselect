@@ -222,6 +222,10 @@
       "NotFind": "No results found",
       "Extended": "Extended Description"
     },
+    "demoPanel": {
+      "empty": "Pick something to see the result",
+      "refresh": "Reset the demo"
+    },
     "page": {
       "intro": {
         "wellcome": "Welcome to the docs and examples",

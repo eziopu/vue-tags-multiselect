@@ -69,7 +69,10 @@ watch(filters, (tags) => {
     <div class="demo-component relative">
       <IssueFilter v-if="reloadByI18n" v-model="filters" />
     </div>
-    <pre class="recipes-output"><code>#{{ route.fullPath }}</code></pre>
-    <CodeBlock :code="code" lang="javascript" />
+    <DemoPanel :outputs="[{ label: 'URL', value: `#${route.fullPath}` }]">
+      <template #code>
+        <CodeBlock :code="code" lang="javascript" />
+      </template>
+    </DemoPanel>
   </div>
 </template>

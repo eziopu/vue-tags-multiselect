@@ -6,29 +6,17 @@
     </div>
 
     <div class="demo-component relative">
-      <div class="output">
-        v-model output value: {{ result }}
-      </div>
       <v-tags-multiselect
         v-model="result"
         placeholder="Click and input enter me !"
       >
       </v-tags-multiselect>
-      <div class="demo-control">
-        <span
-          class="show-code-btn pointer"
-          :class="{ active: show_code }"
-          @click="show_code = !show_code"
-        >
-          &lt; / &gt;
-          <!-- < / > -->
-        </span>
-      </div>
+      <DemoPanel :result="result">
+        <template #code>
+          <CodeBlock :code="code" />
+        </template>
+      </DemoPanel>
     </div>
-
-    <transition name="slide">
-      <CodeBlock v-if="show_code" :code="code" />
-    </transition>
   </div>
 </template>
 
@@ -38,7 +26,6 @@ export default {
   data() {
     return {
       result: [],
-      show_code: false,
       code: `<v-tags-multiselect
   v-model="result"
   placeholder="Click and input enter me !"

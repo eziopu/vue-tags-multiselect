@@ -8,6 +8,7 @@ import GeneralDemo from "./components/tools/general-demo.vue";
 import LabelAndControls from "./components/tools/label-and-controls.vue";
 import ToolTitle from "./components/tools/title.vue";
 import CodeBlock from "./components/tools/code-block/index.vue";
+import DemoPanel from "./components/tools/demo-panel.vue";
 import "intro.js/introjs.css";
 
 import VueTagsMultiselect from "../src/index";
@@ -24,6 +25,7 @@ app.component('GeneralDemo', GeneralDemo);
 app.component('LabelAndControls', LabelAndControls);
 app.component('ToolTitle', ToolTitle);
 app.component('CodeBlock', CodeBlock);
+app.component('DemoPanel', DemoPanel);
 
 app.use(i18n);
 app.use(VueTagsMultiselect);

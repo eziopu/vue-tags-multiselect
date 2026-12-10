@@ -57,7 +57,7 @@ const demoOptionSetting = {
     </div>
 
     <div
-      class="attributes with-demo-control"
+      class="attributes"
       :class="{ 'flex-between to5-5': props.label2 != undefined }"
     >
       <div class="attribute">
