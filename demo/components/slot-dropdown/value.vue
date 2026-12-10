@@ -21,9 +21,9 @@ import ALineCode from './tools/a-line-code.vue'
       </div>
 
       <div>
-        result is object array
+        v-model output:
         <br />
-        <pre><code>{ country: [...], ...}</code></pre>
+        <CodeBlock code="[{ key: 'country', operator: '=', value: ... }, ...]" lang="javascript" />
       </div>
     </div>
   </div>

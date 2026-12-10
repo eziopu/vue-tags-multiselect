@@ -12,13 +12,13 @@ const defaults = ATTRIBUTES.placeholders
 const i18nAppPath = 'attributes.app'
 const attributes = ref({
   loading: false,
-  create: false,
+  creatable: false,
   conjunction: 'AND',
   placeholder: '',
   placeholders: {
     initial: '',
     loading: '',
-    selectDown: '',
+    selectDone: '',
     finish: '',
     tagValueRepeat: ''
   }
@@ -71,17 +71,17 @@ const attributes = ref({
           <LabelAndControls
             class="flex-between to4-6"
             model="input"
-            label="selectDown"
-            v-model="attributes.placeholders.selectDown"
-            :disabled="attributes.create == false"
-            :placeholder="defaults.selectDown"
+            label="selectDone"
+            v-model="attributes.placeholders.selectDone"
+            :disabled="attributes.creatable == false"
+            :placeholder="defaults.selectDone"
           />
           <LabelAndControls
             class="flex-between to4-6"
             model="input"
             label="finish"
             v-model="attributes.placeholders.finish"
-            :disabled="attributes.create == true"
+            :disabled="attributes.creatable == true"
             :placeholder="defaults.finish"
           />
           <LabelAndControls
@@ -103,11 +103,11 @@ const attributes = ref({
           model="radio"
         />
         <LabelAndControls label="loading" v-model="attributes.loading" />
-        <LabelAndControls label="create" v-model="attributes.create" />
+        <LabelAndControls label="creatable" v-model="attributes.creatable" />
 
         <div class="depiction">
           <ul style="margin-left: -12px; margin-top: 20px">
-            <li v-for="attribute in ['loading', 'selectDown', 'finish']" :key="attribute">
+            <li v-for="attribute in ['loading', 'selectDone', 'finish']" :key="attribute">
               <p>
                 {{ attribute }}:
                 <span v-html="$t(`${i18nAppPath}.placeholders.${attribute}__notice`)"></span>

@@ -37,7 +37,6 @@ const loading = ref(true)
     <div class="flex-between to5-5">
       <div>
         <ShowHtmlCode
-          class="tag prettyprint lang-html customize"
           :app="{
             loading: loading
           }"

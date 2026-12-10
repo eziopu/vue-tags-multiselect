@@ -1,62 +1,54 @@
-import { computed, inject } from "vue";
+import { computed } from 'vue'
 
-import {
-  appPropsKey,
-  appElInputValueKey,
-  dropdownPropsKey,
-} from "../../../injectionKeys";
+import { injectAppContext } from '../../../composables/appContext'
+import { injectDropdownContext } from './dropdownContext'
+import htmlToText from '../../../utils/htmlToText'
+import type { VOptionPropsType } from '../../../types'
+import type { UseSearchDeps } from './types'
 
-import { defaultDropdownProps } from "../models";
-import type { UseSearchDeps } from "./types";
-
-export default function useSearch(props: Record<string, unknown>, dep: UseSearchDeps) {
+export default function useSearch(props: Readonly<VOptionPropsType>, dep: UseSearchDeps) {
   // ============== INJECT ================
 
-  const appProps = inject(appPropsKey)!;
-  const appElInputValue = inject(appElInputValueKey)!;
+  const app = injectAppContext('v-tag-option')
+  const appProps = app.props
 
-  const dropdownProps = inject(dropdownPropsKey) || defaultDropdownProps;
+  const dropdownProps = injectDropdownContext().props
 
   // ============== DATA ================
 
-  const value = props.title ? dropdownProps.value : props.value;
+  // 標題 option 以所屬 dropdown 的 value 搜尋；用 computed，prop 改變時才會跟著變
+  const value = computed(() => (props.title ? dropdownProps.value : props.value))
 
-  const innerHTML = dep.innerHTML;
+  const innerHTML = dep.innerHTML
 
   // ============== COMPUTED ==============
 
+  // 去掉標籤後的文字；還沒掛載（沒有內容）時為 null
   const strippedInnerHTML = computed(() => {
-    return String(innerHTML.value).replace(/<\/?[^>]+(>|$)/g, "");
-  });
+    return innerHTML.value == null ? null : htmlToText(innerHTML.value)
+  })
 
-  const isCanSearch = computed(() => {
-    return (
-      appProps.search == true &&
-      (appElInputValue.value != "" || props.system == false)
-    );
-  });
+  // 正在搜尋：有開 searchable 且輸入框有字
+  const isSearching = computed(() => {
+    return appProps.searchable == true && app.state.inputValue != ''
+  })
 
-  const isSearchable = computed(() => {
-    if (isCanSearch.value == false) {
-      return false;
+  const isSearchMatched = computed(() => {
+    if (isSearching.value == false) {
+      return false
     }
 
-    const regex = new RegExp(appElInputValue.value, "i");
-    const searchValue = String(value).search(regex);
-    const searchInnerHTML =
-      strippedInnerHTML.value == "null"
-        ? -1
-        : String(strippedInnerHTML.value).search(regex);
+    // 字面文字、不分大小寫比對（不用正則，輸入 "(" 之類的字元也不會出錯）
+    const keyword = app.state.inputValue.toLowerCase()
+    const isValueMatched = String(value.value).toLowerCase().includes(keyword)
+    const isContentMatched =
+      strippedInnerHTML.value != null && strippedInnerHTML.value.toLowerCase().includes(keyword)
 
-    if (searchValue != -1 || searchInnerHTML != -1) {
-      return true;
-    }
-
-    return false;
-  });
+    return isValueMatched || isContentMatched
+  })
 
   return {
-    isCanSearch,
-    isSearchable,
-  };
+    isSearching,
+    isSearchMatched
+  }
 }

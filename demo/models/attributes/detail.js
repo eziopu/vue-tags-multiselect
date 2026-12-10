@@ -73,25 +73,23 @@ export const GET_EVENTS_DETAIL = () => {
   let result = to_detail_attributes(EVENTS, EVENTS_RETURN_VALUES)
 
   Object.keys(result).forEach((key) => {
-    result[key].value = event_value_convert(result[key].default)
+    result[key].value = EVENT_INITIAL_VALUES[key] ?? null
   })
 
   return result
 }
 
-const event_value_convert = (input) => {
-  switch (input) {
-    case '() => void':
-      return 0
-    case '(String) => String':
-      return ''
-    case '(Boolean) => Boolean':
-      return undefined
-    case '(Object) => Object':
-      return {}
-    default:
-      return null
-  }
+// /play 顯示的初始值。依事件名稱指定，不從 EVENTS 的說明文字推：說明一改，初始值就跟著變
+// （selectingTag 變成 null，/play 讀 `.key` 時就丟 TypeError）
+const EVENT_INITIAL_VALUES = {
+  // 只計次數
+  focus: 0,
+  blur: 0,
+  clear: 0,
+  inputValue: '',
+  // 事件送的是物件：/play 的 watcher 會讀 selectingTag.value.key
+  removeTag: {},
+  selectingTag: {}
 }
 
 //------------------------------------------------------------------------------
@@ -136,6 +134,13 @@ export const GET_V_OPTION_PROPS_DETAIL = () => {
   return clear_value_add_is_required(to_detail_attributes(rest))
 }
 
+// class 同 Vue 的 :class，字串或陣列都可以，沒有預設值
+function set_class_type(result) {
+  result.class.type = 'String | Array'
+  result.class.default = ''
+  return result
+}
+
 //------------------------------------------------------------------------------
 // DATA_MODE_PROPS
 //------------------------------------------------------------------------------
@@ -147,6 +152,7 @@ export const GET_DATA_MODE_V_DROPDOWN_PROPS_DETAIL = () => {
   rest.values = []
   const result = clear_value_add_is_required(to_detail_attributes(rest))
   result.values.isRequired = true
+  set_class_type(result)
   return result
 }
 
@@ -154,6 +160,6 @@ export const GET_DATA_MODE_V_OPTION_PROPS_DETAIL = () => {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { isDisplayForDemo, valueForDemo, ...rest } = V_OPTION_PROPS
-  rest.element = 'VNode'
-  return clear_value_add_is_required(to_detail_attributes(rest))
+  rest.html = '' // HTML 字串（沒有預設值）
+  return set_class_type(clear_value_add_is_required(to_detail_attributes(rest)))
 }

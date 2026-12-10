@@ -1,43 +1,27 @@
-<!-- eslint-disable prettier/prettier -->
-<template>
-  <pre class="tag prettyprint lang-html customize"><code><!--
-  -->&lt;v-tags-multiselect v-model="result"&gt;<br><!--
-    --><Space />&lt;v-tag-dropdown value="country"<br><!--
-    --><Space :n="2" /><span class="bolder">class="v-red"</span> display-all<br><!--
-    --><Space />&gt;<br><!--
-
-    --><Space :n="2"/>&lt;v-tag-option title&gt;<br><!--
-      --><Space :n="3"/>&lt;i class="fa fa-flag"&gt;&lt;/i&gt;<!--
-      --><span v-html="renderData('general.Country')"></span><br><!--
-    --><Space :n="2"/>&lt;/v-tag-option&gt;<br><br><!--
-
-    --><Space :n="2"/>&lt;v-tag-option value="Māre"&gt;<!--
-      --><span v-html="renderData('data.country.Māre')"></span><!--
-    -->&lt;/v-tag-option&gt;<br><!--
-
-    --><Space :n="2"/>&lt;v-tag-option value="Eldia"&gt;<!--
-      --><span v-html="renderData('data.country.Eldia')"></span><!--
-    -->&lt;/v-tag-option&gt;<br><!--
-  
-      --><Space />&lt;/v-tag-dropdown&gt;<br><!--
-    
-    --><Space />...<br><!--
-  -->&lt;/v-tags-multiselect&gt;<!--
---></code></pre>
-</template>
-
 <script>
-import Space from '@tools/show-html-code/space.vue'
+import { em } from '@tools/code-block/code.js'
 
 export default {
   name: 'custom-style-show-html-code-v-tag-dropdown__class',
-  components: {
-    Space
-  },
-  methods: {
-    renderData(input) {
-      return this.$t('ui.' + input)
-    },
+  computed: {
+    code() {
+      const t = (key) => this.$t(`ui.${key}`)
+      return `<v-tags-multiselect v-model="result">
+  <v-tag-dropdown value="country" ${em('class="v-red"')} display-all>
+    <v-tag-option title>
+      <i class="fa fa-flag"></i> ${t('general.Country')}
+    </v-tag-option>
+
+    <v-tag-option value="Māre">${t('data.country.Māre')}</v-tag-option>
+    <v-tag-option value="Eldia">${t('data.country.Eldia')}</v-tag-option>
+  </v-tag-dropdown>
+  ...
+</v-tags-multiselect>`
+    }
   }
 }
 </script>
+
+<template>
+  <CodeBlock :code="code" />
+</template>

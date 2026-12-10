@@ -1,12 +1,18 @@
-import { ref, reactive, computed, watch, nextTick } from 'vue'
-import type { EmitFn } from '../types'
+import { ref, computed, watch } from 'vue'
+import type { AppEmit, AppProps } from '../types'
+import type { UseElDropdownDeps } from './types'
+import useDropdownPosition from './useDropdownPosition'
 
-export default function useElDropdown(props: Record<string, any>, emit: EmitFn, dep: Record<string, any>) {
+export default function useElDropdown(
+  props: Readonly<AppProps>,
+  emit: AppEmit,
+  dep: UseElDropdownDeps
+) {
   // ============== DATA ================
 
   const appIsActive = dep.isActive
 
-  const editTagIndex = dep.editTagIndex
+  const editTagId = dep.editTagId
 
   const stashTag = dep.stashTag
 
@@ -14,25 +20,48 @@ export default function useElDropdown(props: Record<string, any>, emit: EmitFn, 
 
   // ============== COMPUTED ==============
 
-  const isAllDropdownIsDown = dep.isAllDropdownIsDown
-  const isAllDropdownIsHidden = dep.isAllDropdownIsHidden
+  const isAllDropdownDone = dep.isAllDropdownDone
+  const isAllDropdownHidden = dep.isAllDropdownHidden
 
   const isUndoOptionVisible = dep.isUndoOptionVisible
   const isORConjunctionOptionVisible = dep.isORConjunctionOptionVisible
 
-  const isAllOptionIsHidden = computed(() => {
-    if (
-      isORConjunctionOptionVisible.value == true ||
-      isUndoOptionVisible.value == true
-    ) {
+  const isAllOptionHidden = computed(() => {
+    if (isORConjunctionOptionVisible.value == true || isUndoOptionVisible.value == true) {
       return false
     }
-    return isAllDropdownIsHidden.value
+    return isAllDropdownHidden.value
   })
 
+  // 使用者按 Esc 關掉選單（WAI-ARIA combobox）：打字、上下鍵、點元件、開始編輯 tag 或失焦後才再打開
+  const isDismissed = ref(false)
+
+  const dismissDropdown = (): void => {
+    isDismissed.value = true
+  }
+
+  const reopenDropdown = (): void => {
+    isDismissed.value = false
+  }
+
+  watch(appIsActive, (value) => {
+    if (value == false) {
+      reopenDropdown()
+    }
+  })
+
+  watch(editTagId, (value) => {
+    if (value != -1) {
+      reopenDropdown()
+    }
+  })
 
   const isElDropdownVisible = computed(() => {
-    if (editTagIndex.value != -1) {
+    if (isDismissed.value == true) {
+      return false
+    }
+
+    if (editTagId.value != -1) {
       if (stashTag.key == null) {
         return false
       }
@@ -44,71 +73,57 @@ export default function useElDropdown(props: Record<string, any>, emit: EmitFn, 
       }
     }
 
-    if (isAllOptionIsHidden.value == true) {
+    if (isAllOptionHidden.value == true) {
       return false
     }
 
-    if (isAllDropdownIsDown.value == true) {
+    if (isAllDropdownDone.value == true) {
       return false
     }
 
     return props.disabled == false && appIsActive.value == true
   })
 
-
-  // == elDropdownStyle ==============
   // ============== REFS ================
 
+  /** 捲動層（role="listbox"）：鍵盤高亮與捲動用 */
   const elDropdown = ref<HTMLElement | null>(null)
 
-  const elApp = dep.elApp
-
-  const elControls = dep.elControls
-
-  // ============== DATA ================
-
-  const elDropdownStyle = reactive({
-    top: '0px',
-    left: '0px'
+  // 選單放在哪裡（元件裡或 top layer）與定位
+  const position = useDropdownPosition({
+    isVisible: isElDropdownVisible,
+    editTagId,
+    elApp: dep.elApp,
+    elControls: dep.elControls
   })
 
-  watch(editTagIndex, async (value: number) => {
-    await nextTick()
+  watch(isElDropdownVisible, (value) => {
+    emit('visible-change', value)
+  })
 
-    const elControlsRect = elControls.value.getBoundingClientRect()
-    let topOffset = elControlsRect.height || 0
-    let leftOffset = 0
-
-    if (value != -1 && isElDropdownVisible.value != false) {
-      const editTag = elApp.value.querySelector(
-        '.v-tags-multiselect__tags .v-tag.editing .v-tag__value.editing'
-      )
-
-      if (editTag != undefined) {
-        const elTagRect = editTag.getBoundingClientRect()
-
-        // left
-        const elControlsLeft = elControlsRect.left || 0
-        const elEditLeft = elTagRect.left || 0
-        leftOffset = elEditLeft - elControlsLeft || 0
-
-        // top
-        const elControlsTop = elControlsRect.top || 0
-        const elEditBottom = elTagRect.bottom || 0
-        topOffset = elEditBottom - elControlsTop || 0
+  // 選單（捲動層）重新打開、或換了一批選項（選了標題／運算子、輸入搜尋字）時從頭顯示，不停在上次捲到的位置
+  watch(
+    () => [isElDropdownVisible.value, stashTag.key, stashTag.operator, dep.elInputValue.value],
+    () => {
+      if (elDropdown.value != null) {
+        elDropdown.value.scrollTop = 0
       }
-    }
-
-    elDropdownStyle.left = `${leftOffset}px`
-    elDropdownStyle.top = `${topOffset}px`
-  }, { immediate: true })
-
-  emit('visible-change', isElDropdownVisible)
+    },
+    { flush: 'post' }
+  )
 
   return {
     elDropdown,
-    elDropdownStyle,
+    elDropdownLayer: position.elLayer,
+    dropdownLayerStyle: position.layerStyle,
+    dropdownLayerClass: position.layerClass,
+    dropdownLayerPopover: position.layerPopover,
+    controlsStyle: position.controlsStyle,
+    appStyle: position.appStyle,
+    closeDropdownLayer: position.closeLayer,
 
     isElDropdownVisible,
+    dismissDropdown,
+    reopenDropdown
   }
 }

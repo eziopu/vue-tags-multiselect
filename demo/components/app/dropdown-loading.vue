@@ -6,7 +6,7 @@ export default {
 
 <script setup>
 import { inject, computed } from 'vue'
-import { SLOTS } from '@models/attributes/default.js'
+import { ATTRIBUTES, SLOTS } from '@models/attributes/default.js'
 
 const getLoadingAttributes = inject('getLoadingAttributes')
 
@@ -33,7 +33,7 @@ const attributes = computed(() => getLoadingAttributes())
         />
         <span
           style="padding-left: 12px"
-          v-html="$t(`ui.general.defaultIs__key`, { key: String('false') })"
+          v-html="$t(`ui.general.defaultIs__key`, { key: String(ATTRIBUTES.dropdownLoading) })"
         ></span>
       </div>
 

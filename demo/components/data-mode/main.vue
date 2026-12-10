@@ -10,7 +10,7 @@ import Parameter from './parameter.vue'
 
 const options = { country: ['Māre', 'Eldia'], remark: ['yes'] }
 const options2 = {
-  country: [{ title: true, element: 'country' }, 'Māre', 'Eldia'],
+  country: [{ title: true, html: 'country' }, 'Māre', 'Eldia'],
   remark: ['yes']
 }
 const options3 = [
@@ -22,10 +22,29 @@ const options4 = [
     value: 'country',
     displayAll: true,
     class: ['v-red'],
-    values: [{ title: true, element: '-country-'}, { divided: true, value: 'Māre', class: ['v-green'] }, 'Eldia']
+    values: [{ title: true, html: '-country-'}, { divided: true, value: 'Māre', class: ['v-green'] }, 'Eldia']
   },
   { value: 'remark', values: ['yes'] }
 ]
+const options5 = [
+  {
+    value: 'age',
+    custom: true,
+    operators: ['=', '>', '<'],
+    values: [{ title: true, html: 'age' }, '18', '30']
+  },
+  { value: 'remark', values: ['yes'] }
+]
+
+// html 以 HTML 渲染；字串與 value 是資料，以純文字顯示
+const options6 = {
+  country: [
+    { title: true, html: `<i class='fa fa-flag'></i> country` },
+    { value: 'Māre', html: '<b>Māre</b>' },
+    '<b>Eldia</b>'
+  ],
+  remark: ['yes']
+}
 
 const i18n = 'ui.page.dataMode'
 </script>
@@ -36,6 +55,7 @@ const i18n = 'ui.page.dataMode'
       <p v-html="$t(`${i18n}.mains.1`)"></p>
       <p v-html="$t(`${i18n}.mains.2`)"></p>
       <p v-html="$t(`${i18n}.mains.3`)"></p>
+      <p v-html="$t(`${i18n}.mains.4`)"></p>
     </div>
 
     <DemoTemplate label="demo1: {strings: [strings, strings]}" :datas="options">
@@ -54,7 +74,19 @@ const i18n = 'ui.page.dataMode'
       :datas="options4"
     >
       <template #depiction>
-        <p>class `v-red` style like custom-style demo page</p>
+        <p>class: <code class="tag">v-red</code>, styled like on the Custom Style page</p>
+      </template>
+    </DemoTemplate>
+
+    <DemoTemplate label="demo5: [object(operators: [strings]), object]" :datas="options5">
+      <template #depiction>
+        <p>operators: same as <code class="tag">&lt;v-tag-dropdown :operators&gt;</code> (see the Slot Dropdown page)</p>
+      </template>
+    </DemoTemplate>
+
+    <DemoTemplate label="demo6: html (HTML) / strings (text)" :datas="options6">
+      <template #depiction>
+        <p v-html="$t(`${i18n}.demo6`)"></p>
       </template>
     </DemoTemplate>
 

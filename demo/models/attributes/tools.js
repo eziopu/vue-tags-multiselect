@@ -7,7 +7,7 @@ const ATTRIBUTE_VALIDATIONS = {
     condition: (attrs) => attrs.conjunction.value === 'AND',
     message: 'Attribute conjunction is "AND"'
   },
-  tagConjunction: {
+  tagSeparator: {
     condition: (attrs) => attrs.merge.value === false,
     message: 'Attribute merge is false'
   },
@@ -15,13 +15,13 @@ const ATTRIBUTE_VALIDATIONS = {
     condition: (attrs) => attrs.loading.value === false,
     message: 'Attribute loading is false'
   },
-  'placeholders.selectDown': {
-    condition: (attrs) => attrs.create.value === false,
-    message: 'Attribute create is false'
+  'placeholders.selectDone': {
+    condition: (attrs) => attrs.creatable.value === false,
+    message: 'Attribute creatable is false'
   },
   'placeholders.finish': {
-    condition: (attrs) => attrs.create.value === true,
-    message: 'Attribute create is true'
+    condition: (attrs) => attrs.creatable.value === true,
+    message: 'Attribute creatable is true'
   }
 }
 

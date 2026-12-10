@@ -4,7 +4,28 @@ export default {
 }
 </script>
 <script setup>
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ShowHtmlCode from '@tools/show-html-code/main.vue'
+import { toJs } from '@tools/code-block/code.js'
+
+const { t } = useI18n()
+
+const globalSetupCode = `import 'vue-tags-multiselect/style.css'
+import VueTagsMultiselect from 'vue-tags-multiselect'
+createApp(App).use(VueTagsMultiselect).mount('#app')`
+
+const componentSetupCode = `import 'vue-tags-multiselect/style.css'
+import { VTagsMultiselect, VTagDropdown, VTagOption } from 'vue-tags-multiselect'`
+
+const usageOptions = computed(() => ({
+  country: [
+    { title: true, html: `<i class="fa fa-flag"></i> ${t('ui.general.Country')}` },
+    'Māre',
+    'Eldia'
+  ]
+}))
+const usageOptionsCode = computed(() => `const options = ${toJs(usageOptions.value)}`)
 </script>
 
 <template>
@@ -16,38 +37,30 @@ import ShowHtmlCode from '@tools/show-html-code/main.vue'
       <p>{{ $t(`package.main`) }}</p>
 
       <ul>
-        <li v-for="index in [1, 2, 3, 4]" :key="index">
+        <li v-for="index in [1, 2, 3, 4, 5]" :key="index">
           <p v-html="$t(`package.description.${index}`)"></p>
         </li>
       </ul>
     </div>
 
     <h3>Install</h3>
-    <pre><code>npm install vue-tags-multiselect</code></pre>
+    <CodeBlock code="npm install vue-tags-multiselect" lang="shellscript" />
 
     <h3>Setup</h3>
     <h4>
       <li>{{ $t(`package.setup.global`) }}</li>
     </h4>
 
-    <pre><code class="prettyprint lang-js"><!--
-    -->import 'vue-tags-multiselect/dist/style.css'
-      import VueTagsMultiselect from 'vue-tags-multiselect'
-      createApp(App).use(VueTagsMultiselect).mount("#app")
-    </code></pre>
+    <CodeBlock :code="globalSetupCode" lang="javascript" />
 
     or
     <h4>
       <li>{{ $t(`package.setup.component`) }}</li>
     </h4>
-    <pre><code class="prettyprint lang-js"><!--
-      -->import 'vue-tags-multiselect/dist/style.css'
-      import { vTagsMultiselect, vTagDropdown, vTagOption } from 'vue-tags-multiselect'
-    </code></pre>
+    <CodeBlock :code="componentSetupCode" lang="javascript" />
 
     <h3>Usage</h3>
     <ShowHtmlCode
-      class="prettyprint lang-html customize"
       :dropdown="{
         name: { isDisplayForDemo: false },
         remark: { isDisplayForDemo: false }
@@ -56,17 +69,9 @@ import ShowHtmlCode from '@tools/show-html-code/main.vue'
 
     or use data mode
 
+    <CodeBlock :code="usageOptionsCode" lang="javascript" />
     <ShowHtmlCode
-      class="prettyprint lang-html customize"
-      :app="{
-        options: {
-          country: [
-            { title: true, element: `<i class='fa fa-flag'></i> ${$t('ui.general.Country')}` },
-            'Māre',
-            'Eldia'
-          ]
-        }
-      }"
+      :app="{ options: usageOptions }"
       :dropdown="{
         country: { isDisplayForDemo: false },
         name: { isDisplayForDemo: false },
@@ -77,9 +82,6 @@ import ShowHtmlCode from '@tools/show-html-code/main.vue'
 </template>
 
 <style scoped lang="scss">
-code {
-  white-space: pre-line;
-}
 h3:not(:first-child) {
   margin-top: 1.2rem;
 }
@@ -91,23 +93,6 @@ h3:not(:first-child) {
   p {
     margin-left: 1rem;
     margin-bottom: 0.6rem;
-  }
-}
-</style>
-
-<style lang="scss">
-#how-to-use {
-  .kwd {
-    color: #ff7b72;
-  }
-  .typ {
-    color: #ffa657;
-  }
-  .str {
-    color: #a5d6ff;
-  }
-  .pln {
-    color: #f0f6fc;
   }
 }
 </style>

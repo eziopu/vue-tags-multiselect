@@ -13,6 +13,7 @@ import DemoTemplate from './tool/demo-template.vue'
 
 import Loadings from './loadings.vue'
 import Placeholders from './placeholders.vue'
+import AriaLabels from './aria-labels.vue'
 </script>
 
 <template>
@@ -31,12 +32,12 @@ import Placeholders from './placeholders.vue'
     </DemoTemplate>
 
     <DemoTemplate label="disabled" valueInversion></DemoTemplate>
-    <DemoTemplate label="search"></DemoTemplate>
-    <DemoTemplate label="clearable" valueInversion selected></DemoTemplate>
+    <DemoTemplate label="searchable"></DemoTemplate>
+    <DemoTemplate label="clearable" selected></DemoTemplate>
 
-    <DemoTemplate label="create" label2="search">
+    <DemoTemplate label="creatable" label2="searchable">
       <template #depiction>
-        <p>* {{ $t(`attributes.app.create__notice`) }}</p>
+        <p>* {{ $t(`attributes.app.creatable__notice`) }}</p>
       </template>
     </DemoTemplate>
 
@@ -60,5 +61,6 @@ import Placeholders from './placeholders.vue'
 
     <Placeholders></Placeholders>
     <Loadings></Loadings>
+    <AriaLabels></AriaLabels>
   </div>
 </template>

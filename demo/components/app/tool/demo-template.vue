@@ -40,7 +40,7 @@ const demoOptionSetting = {
   </div>
 
   <div v-else :id="`app-${props.label}`" class="demo">
-    <ToolTitle>{{ $toUpperCaseFirstLetter($toCamelCase(props.label)) }}</ToolTitle>
+    <ToolTitle>{{ $toHeading(props.label) }}</ToolTitle>
 
     <div class="depiction">
       <p>
@@ -57,7 +57,7 @@ const demoOptionSetting = {
     </div>
 
     <div
-      class="attributes with-demo-control"
+      class="attributes"
       :class="{ 'flex-between to5-5': props.label2 != undefined }"
     >
       <div class="attribute">

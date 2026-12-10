@@ -1,54 +1,49 @@
+// 深色主題：只設定套件的 CSS 變數，不覆寫內部選擇器
 html.dark-theme {
   .v-tags-multiselect {
-    input {
-      color: var(--text-color-primary);
+    --v-tags-multiselect__background: var(--background-color-secondary);
+    --v-tags-multiselect__color: var(--text-color-primary);
+    // 和 demo 暗色輸入框（color.css 的 .form-control）同一個框線色
+    --v-tags-multiselect__border-color: #555;
+
+    --v-tags-multiselect__dropdown-background: var(--background-color-tertiary);
+    --v-tags-multiselect__dropdown-color: #c7c7c7;
+    --v-tags-multiselect__dropdown-loading-background: #00000066;
+    --v-tags-multiselect__divider-color: var(--text-color-primary);
+    --v-tags-multiselect__option-hover-background: var(--background-color-primary);
+    --v-tags-multiselect__option-hover-color: #fff;
+
+    // 與淺色模式同樣的層次：標題最深、運算子居中、值最淺
+    --v-tags-multiselect__tag-background: var(--background-color-primary);
+    --v-tags-multiselect__tag-color: #c7c7c7;
+    --v-tags-multiselect__tag-title-background: black;
+    --v-tags-multiselect__tag-title-color: #999;
+    --v-tags-multiselect__tag-operator-background: #121212;
+    --v-tags-multiselect__tag-operator-color: #e0e0e0;
+
+    --v-tags-multiselect__loading-track-color: #414141;
+    --v-tags-multiselect__loading-color: #c8c8c8;
+  }
+}
+
+// Bootstrap 的停用樣式把 tag 寫死成淺灰底（UI-frameworks/bootstrap.scss），暗色下改回暗色的 tag、整個 tag 調淡
+html.dark-theme .bootstrap .v-tags-multiselect.disabled {
+  background-color: transparent;
+
+  .v-tag {
+    opacity: 0.55;
+
+    .v-tag__title {
+      background-color: var(--v-tags-multiselect__tag-title-background);
     }
 
-    .v-tags-multiselect__main {
-      background-color: var(--background-color-secondary);
-    }
-    .v-tags-multiselect__main--dropdowns {
-      background-color: var(--background-color-tertiary);
-      color: var(--text-color-primary);
+    .v-tag__operator {
+      background-color: var(--v-tags-multiselect__tag-operator-background);
     }
 
-    .v-option__undo--arrow-left {
-      border-color: #c7c7c7;
-    }
-    
-    .v-partial-loading
-    .v-partial-loading__icon {
-      border-color: #414141;
-      border-top-color: #c8c8c8;
-    }
-
-    .v-tags-multiselect__main--fill__loading{
-      color: var(--text-color-primary);
-    }
-
-    .v-dropdowns__loading {
-      color: var(--background-color-primary);
-    }
-
-    .v-option {
-      color: #c7c7c7
-    }
-    .v-option.hover {
-      background-color: var(--background-color-primary);
-      color: #fff
-    }
-    .v-option.divided {
-      border-color: var(--text-color-primary) !important;
-    }
-
-    .v-tag {
-      background-color: var(--background-color-primary);
-      color: #c7c7c7;
-
-      .v-tag__title {
-        background-color: black;
-        color: #999;
-      }
+    .v-tag__value,
+    .v-tag__close-icon {
+      background-color: var(--v-tags-multiselect__tag-background);
     }
   }
 }

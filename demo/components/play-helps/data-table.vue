@@ -68,7 +68,7 @@ export default defineComponent({
       type: Array,
       default: () => {
         const i = [...Array(11)].map(() => `&emsp;`)
-        i[5] = `<h5 class="text-center">Not find any</h5>`
+        i[5] = `<h5 class="text-center">No results found</h5>`
         return i
       }
     }

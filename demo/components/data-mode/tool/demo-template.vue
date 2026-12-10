@@ -5,11 +5,16 @@ export default {
 </script>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { toJs } from '@tools/code-block/code.js'
+
 const props = defineProps({
   datas: [Array, Object],
   label: String
 })
+
+// 和 basic.vue 的 :options="options" 對應
+const code = computed(() => `const options = ${toJs(props.datas)}`)
 
 const demoStatus = ref([])
 </script>
@@ -22,9 +27,7 @@ const demoStatus = ref([])
       <div class="depiction">
         <slot name="depiction"></slot>
 
-        <pre
-          class="prettyprint lang-js"
-        ><code>cosnt datas = {{ datas }}</code></pre>
+        <CodeBlock :code="code" lang="javascript" />
       </div>
 
       <GeneralDemo
@@ -75,6 +78,11 @@ const demoStatus = ref([])
   }
   .v-green {
     color: green;
+  }
+
+  // 暗色選單上 green 太暗
+  :root.dark-theme & .v-green {
+    color: #4caf50;
   }
 }
 </style>

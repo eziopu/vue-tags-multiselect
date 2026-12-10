@@ -1,48 +1,34 @@
-import { provide } from 'vue'
-import type { LogType } from '../types'
-import { logKey, log2Key, log3Key } from '../injectionKeys'
+import type { LogType, AppProps } from '../types'
 
-export default function useLog(props: Record<string, any>) {
+export default function useLog(props: Readonly<AppProps>) {
   const types: Record<LogType, string> = {
     info: 'background: #17a2b8; color: #fff',
     warning: 'background: #ffc107; color: #212529',
     success: 'background: #28a745; color: #fff',
     error: 'background: #dc3545; color: #fff',
-    method: 'background: #333; color: #007bff',
+    method: 'background: #333; color: #007bff'
   }
 
   // ============== METHODS ==============
 
   const title = '[v-tags-multiselect]'
 
-  // context, type
-  // method, context
-  // method, context, type
-  const log = (...strings: string[]): void => {
+  /**
+   * debugLog 的主要輸出：`[v-tags-multiselect]: 方法() 類型 內容`。
+   * 參數位置固定（類型可省略），不依參數數量或內容猜意思
+   * @param method 在做什麼（通常是函式名稱）
+   * @param context 訊息
+   */
+  const log = (method: string, context: string, type: LogType = 'info'): void => {
     if (props.debugLog == false) {
       return
     }
 
-    const [method, context, type] = getParameter(strings)
-
-    if (method == '') {
-      console.log(
-        `${title}: ` + `%c ${type} ` + `%c ${context}`,
-        types[type as LogType],
-        ''
-      )
-      return
-    }
-
     console.log(
-      `${title}: ` +
-        `%c ${method}() ` +
-        `%c ` +
-        `%c ${type} ` +
-        `%c ${context}`,
+      `${title}: ` + `%c ${method}() ` + `%c ` + `%c ${type} ` + `%c ${context}`,
       types['method'],
       '',
-      types[type as LogType],
+      types[type],
       ''
     )
   }
@@ -70,33 +56,9 @@ export default function useLog(props: Record<string, any>) {
     console.log(`${spaces}${content}:`, parameter)
   }
 
-  const getParameter = (strings: string[] = []): string[] => {
-    const defaultType = 'info'
-    if (strings.length == 1) {
-      return ['', strings[0], defaultType]
-    }
-
-    if (strings.length == 2) {
-      return strings[1] in types
-        ? ['', strings[0], strings[1]]
-        : [strings[0], strings[1], defaultType]
-    }
-
-    if (strings.length == 3) {
-      return [strings[0], strings[1], strings[2]]
-    }
-    return []
-  }
-
-  // ============== PROVIDE ==============
-
-  provide(logKey, log)
-  provide(log2Key, log2)
-  provide(log3Key, log3)
-
   return {
     log,
     log2,
-    log3,
+    log3
   }
 }

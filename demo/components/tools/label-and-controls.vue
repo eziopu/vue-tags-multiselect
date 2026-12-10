@@ -171,6 +171,10 @@ function toBoolean(value) {
     &.active {
       opacity: 1;
     }
+    // 暗色下 Semantic UI 的輸入框是透明的：改用它 placeholder 的顏色（#bfbfbf）
+    :root.dark-theme & {
+      color: #bfbfbf;
+    }
   }
 }
 </style>

@@ -1,4 +1,9 @@
-import type { ComputedRef, Ref } from "vue";
+import type { ComputedRef, Ref } from 'vue'
+import type { TagsGroupByKeyValueModel } from '../../../../types'
+
+export interface TagValueProps {
+  tag: TagsGroupByKeyValueModel
+}
 
 export interface UseInputDeps {
   deleteTag: (where?: string, reason?: string) => void
@@ -13,8 +18,10 @@ export interface UseKeyboardDeps {
   elInput: Ref<HTMLInputElement | null>
   inputValue: Ref<string>
   nextWillDelete: Ref<boolean>
-  keydownHorizontalLock: Ref<boolean>
-  editByinput: ComputedRef<boolean>
+  editByInput: ComputedRef<boolean>
   deleteTag: (where?: string, reason?: string) => void
   valueRepeatFlashing: () => void
+  isDuplicateValue: (value: string) => boolean
+  commitInput: () => void
+  revertInput: () => void
 }

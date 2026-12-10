@@ -15,7 +15,7 @@ import 'element-plus/es/components/date-picker/style/css'
 import { ref, watch } from 'vue'
 const i18n = 'attributes.exposes.pushTag__details.demo0'
 
-const result = ref({})
+const result = ref([])
 const elVTagsMultiselect = ref(null)
 const elColorPickerRef = ref(null)
 const elDatePickerRef = ref(null)
@@ -73,7 +73,7 @@ const colorPicker = ref(null)
 watch(colorPicker, (value) => {
   elVTagsMultiselect.value.pushTag({
     key: 'color',
-    valueElm: `<span class="color-box" style="background-color: ${value}"></span>`,
+    html: `<span class="color-box" style="background-color: ${value}"></span>`,
     value: value
   })
 })
@@ -150,8 +150,7 @@ const shortcuts = [
       </div>
     </div>
 
-    <div>
-      result = {{ result }}
+    <div class="demo-component relative">
       <v-tags-multiselect
         v-model="result"
         ref="elVTagsMultiselect"
@@ -200,14 +199,13 @@ const shortcuts = [
           </v-tag-option>
         </v-tag-dropdown>
       </v-tags-multiselect>
-    </div>
-    <div class="flex-between to6-4">
-      <div>
-        <ShowCodeHtml />
-      </div>
-      <div>
-        <ShowCodeJS />
-      </div>
+
+      <DemoPanel :result="result">
+        <template #code>
+          <ShowCodeHtml />
+          <ShowCodeJS />
+        </template>
+      </DemoPanel>
     </div>
   </div>
 </template>

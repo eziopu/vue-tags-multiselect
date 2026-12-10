@@ -7,7 +7,7 @@
   --background-color-primary-transparent: #ebebebcc;
   --background-color-secondary: #dfdfdf;
   --background-color-tertiary: #d8d8d8;
-  --color-scheme: atuo;
+  --color-scheme: light;
   --accent-color: #cacaca;
   --text-color-primary: #222;
   --text-color-primary-secondary: #4d4d4d;
@@ -56,4 +56,26 @@ html, body {
   background-color: #555 !important;
   border-color: #666 !important;
   color: #888 !important;
+}
+
+/* =============================================================================
+ * = button：外框按鈕的字是深色（Bootstrap 的 outline、Semantic UI 的 basic），暗色下改淺色
+** ========================================================================== */
+
+/* 滑過、按下時框架自己換成實心底＋淺字，那時不覆寫 */
+.dark-theme .btn-outline-secondary:not(:hover),
+.dark-theme .btn-outline-secondary:disabled {
+  color: #adb5bd;
+  border-color: #adb5bd;
+}
+
+.dark-theme .btn-outline-dark:not(:hover),
+.dark-theme .btn-outline-dark:disabled {
+  color: #dee2e6;
+  border-color: #dee2e6;
+}
+
+.dark-theme .ui.basic.button:not(:hover):not(:focus) {
+  color: rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3) inset;
 }

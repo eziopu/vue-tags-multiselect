@@ -1,121 +1,98 @@
-import { ref, inject, computed, watch, nextTick } from "vue";
-import { TAG_INPUT_FOCUS } from "../../../../timeouts";
-import useSafeTimeout from "../../../../composables/useSafeTimeout";
+import { ref, computed, watch, nextTick } from 'vue'
+import { TAG_INPUT_FOCUS } from '../../../../timeouts'
+import useSafeTimeout from '../../../../composables/useSafeTimeout'
 
-import type { TagValueComponentProp } from "../../../../types";
-import {
-  appPropsKey,
-  appEnableKey,
-  appIsLockKey,
-  appElInputValueKey,
-  appEditTagIndexKey,
-  appPlaceholdersKey,
-  appSetStashTagKey,
-} from "../../../../injectionKeys";
-import type { UseValueDeps } from "./types";
+import { injectAppContext } from '../../../../composables/appContext'
+import type { TagValueProps, UseValueDeps } from './types'
+import isInsideInteractive from '../../../../utils/isInsideInteractive'
 
-export default function useValue(props: Record<string, unknown>, dep: UseValueDeps) {
-  const tag = props.tag as TagValueComponentProp;
+export default function useValue(props: Readonly<TagValueProps>, dep: UseValueDeps) {
+  // props.tag 不能先存成變數：merge 時 tag 物件每次重算都是新的，存起來會讀到舊的 tag
   // ============== REF ================
 
-  const elInput = dep.elInput;
+  const elInput = dep.elInput
 
-  const elTagValueContent = ref<HTMLElement | null>(null);
+  const elTagValueContent = ref<HTMLElement | null>(null)
 
   // ============== DATA ================
 
-  const inputValue = dep.inputValue;
-
-  // In order to tag, if the Keydown event is passed during input editing, execute the app's Keydown again.
-  const keydownHorizontalLock = ref(false);
+  const inputValue = dep.inputValue
 
   // ============== INJECT ================
 
-  const appProps = inject(appPropsKey)!;
-  const appEnable = inject(appEnableKey)!;
-  const appIsLock = inject(appIsLockKey)!;
-  const appElInputValue = inject(appElInputValueKey)!;
-  const appEditTagIndex = inject(appEditTagIndexKey)!;
-  const appPlaceholders = inject(appPlaceholdersKey)!;
+  const app = injectAppContext('v-tag')
+  const appProps = app.props
+  const appState = app.state
 
   // ============== COMPUTED ==============
 
+  // 停用、載入中（loading、dropdown-loading）時不能點進編輯：使用者這時不能改 tag，
+  // 編輯中的 Enter／Esc 也被鎖住，進得去卻只能靠失焦寫回
   const isEditVisible = computed(() => {
-    // 例外狀況
-    if (
-      appProps.disabled == false &&
-      appProps.loading == false &&
-      appProps.dropdownLoading == true
-    ) {
-      return true;
-    }
-    return !appIsLock.value;
-  });
+    return appState.isLock == false
+  })
 
   const editMyself = computed(() => {
-    return appEditTagIndex.value == tag.index;
-  });
+    return appState.editTagId == props.tag.id
+  })
 
-  const editByinput = computed(() => {
-    return tag.custom == true && editMyself.value == true;
-  });
+  const editByInput = computed(() => {
+    return props.tag.custom == true && editMyself.value == true
+  })
 
   // ============== WATCH ==============
 
-  const { safeTimeout } = useSafeTimeout();
+  const { safeTimeout } = useSafeTimeout()
 
   watch(editMyself, async (value) => {
     if (value == false) {
-      return;
+      return
     }
-    if (tag.custom == true) {
-      keydownHorizontalLock.value = true;
-      inputValue.value = tag.value ?? '';
-      await nextTick();
+    if (props.tag.custom == true) {
+      inputValue.value = props.tag.value ?? ''
+      await nextTick()
       safeTimeout(() => {
-        elInput.value!.focus();
-      }, TAG_INPUT_FOCUS);
+        elInput.value?.focus()
+      }, TAG_INPUT_FOCUS)
     } else {
-      await nextTick();
-      elTagValueContent.value!.focus();
+      await nextTick()
+      elTagValueContent.value?.focus()
     }
-  });
+  })
 
   watch(
-    () => tag.value,
+    () => props.tag.value,
     (value: string | null) => {
-      inputValue.value = value ?? '';
+      inputValue.value = value ?? ''
     },
     { immediate: true }
-  );
+  )
 
   // ============== METHODS ==============
 
-  const appSetStashTag = inject(appSetStashTagKey)!;
-
   const handleClick = (event: Event) => {
-    event.preventDefault();
-    if (isEditVisible.value == false) return;
+    // 點到 tag 內容裡的按鈕、連結、輸入框等（option 的內容渲染過來的）：交給該元素處理，不進入編輯，也不擋預設行為
+    if (isInsideInteractive(event.target, elTagValueContent.value)) return
+    event.preventDefault()
+    if (isEditVisible.value == false) return
 
     if (editMyself.value == false) {
-      appEditTagIndex.value = tag.index;
-      appElInputValue.value = "";
-      appSetStashTag(tag);
-      appEnable();
+      app.actions.startEdit(props.tag.id)
     }
-  };
+  }
+
+  // 每次都從 appState 讀：placeholders prop 改變時是新的物件，存起來會一直顯示舊文字
+  const tagValueRepeatText = computed(() => appState.placeholders.tagValueRepeat)
 
   return {
     appProps,
-    appIsLock,
-    appPlaceholders,
+    tagValueRepeatText,
     isEditVisible,
     inputValue,
     elTagValueContent,
-    editByinput,
+    editByInput,
     editMyself,
-    keydownHorizontalLock,
 
-    handleClick,
-  };
+    handleClick
+  }
 }

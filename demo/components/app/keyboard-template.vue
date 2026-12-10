@@ -1,6 +1,11 @@
 <template>
   <div class="keyboard">
     <div class="keyboard-column">
+      <div class="esc" :class="{ active: keyCode == 27 }">
+        <p class="text">esc</p>
+      </div>
+    </div>
+    <div class="keyboard-column">
       <div class="delete" :class="{ active: keyCode == 8 }">
         <p class="symbol">←</p>
         <p class="text">delete</p>
@@ -49,11 +54,12 @@ export default {
       }
     },
   },
+  // capture：元件處理 Esc 後會停止冒泡（外層對話框才不會跟著關），一般的監聽收不到
   created() {
-    document.addEventListener("keydown", this.handleKeydown);
+    document.addEventListener("keydown", this.handleKeydown, true);
   },
   unmounted() {
-    document.removeEventListener("keydown", this.handleKeydown);
+    document.removeEventListener("keydown", this.handleKeydown, true);
   },
   methods: {
     handleKeydown(event) {
@@ -124,6 +130,9 @@ export default {
 .keyboard .delete {
   width: 96px;
   margin-left: 14px;
+}
+.keyboard .esc {
+  width: 56px;
 }
 .keyboard .return {
   width: 104px;

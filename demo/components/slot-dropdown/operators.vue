@@ -1,0 +1,123 @@
+<script>
+import ReloadByI18n from '@tools/mixins/reload-by-i18n.js'
+
+export default {
+  name: 'dropdown-operators',
+  mixins: [ReloadByI18n]
+}
+</script>
+
+<script setup>
+import { ref } from 'vue'
+import { indent, toJs } from '@tools/code-block/code.js'
+
+const i18n = 'ui.page.operators'
+
+// 字串簡寫：value 與顯示文字相同
+const ageOperators = ['=', '!=', '>', '>=', '<', '<=']
+// 物件寫法：label 可放 HTML，v-model 輸出的是 value
+const statusOperators = [
+  { value: 'is', label: '<b>is</b>' },
+  { value: 'not', label: '<i>is not</i>' }
+]
+
+const ageCode = `<v-tag-dropdown value="age" custom
+  :operators="${toJs(ageOperators, { quote: 'single' })}"
+>...</v-tag-dropdown>`
+const statusCode = `<v-tag-dropdown value="status"
+  :operators="${indent(toJs(statusOperators, { quote: 'single' })).trimStart()}"
+>...</v-tag-dropdown>`
+
+const ageResult = ref([])
+const statusResult = ref([])
+
+// 兩個示範共用；'null' 即預設模式（先點 OR 才能重複選同一個 key）
+const conjunction = ref('null')
+</script>
+
+<template>
+  <div id="dropdown-operators" class="demo">
+    <ToolTitle>Operators</ToolTitle>
+
+    <div class="depiction">
+      {{ $t(`attributes.dropdown.operators`) }}
+      <ul>
+        <li v-for="index in [1, 2, 3, 4, 5]" :key="index">
+          <p v-html="$t(`${i18n}.mains.${index}`)"></p>
+        </li>
+      </ul>
+    </div>
+
+    <div class="dropdown-operators__controls">
+      <LabelAndControls label="conjunction" v-model="conjunction" :values="['null', 'OR', 'AND']" />
+    </div>
+
+    <div class="dropdown-operators__demos">
+      <div>
+        <h6>{{ $t(`${i18n}.demos.string`) }}</h6>
+        <div class="demo-component relative">
+          <v-tags-multiselect
+            v-if="reloadByI18n"
+            v-model="ageResult"
+            :conjunction="conjunction == 'null' ? null : conjunction"
+          >
+            <v-tag-dropdown value="age" custom :operators="ageOperators">
+              <v-tag-option title><i class="fa fa-user"></i> Age (custom)</v-tag-option>
+              <v-tag-option value="18">18</v-tag-option>
+              <v-tag-option value="30">30</v-tag-option>
+              <v-tag-option value="60">60</v-tag-option>
+            </v-tag-dropdown>
+            <v-tag-dropdown value="country">
+              <v-tag-option title><i class="fa fa-flag"></i> {{ $t(`ui.general.Country`) }}</v-tag-option>
+              <v-tag-option value="Māre">{{ $t(`ui.data.country.Māre`) }}</v-tag-option>
+              <v-tag-option value="Eldia">{{ $t(`ui.data.country.Eldia`) }}</v-tag-option>
+            </v-tag-dropdown>
+          </v-tags-multiselect>
+        </div>
+        <DemoPanel :result="ageResult">
+          <template #code>
+            <CodeBlock :code="ageCode" />
+          </template>
+        </DemoPanel>
+      </div>
+
+      <div>
+        <h6>{{ $t(`${i18n}.demos.object`) }}</h6>
+        <div class="demo-component relative">
+          <v-tags-multiselect
+            v-if="reloadByI18n"
+            v-model="statusResult"
+            :conjunction="conjunction == 'null' ? null : conjunction"
+          >
+            <v-tag-dropdown value="status" :operators="statusOperators">
+              <v-tag-option title>Status</v-tag-option>
+              <v-tag-option value="open">open</v-tag-option>
+              <v-tag-option value="closed">closed</v-tag-option>
+            </v-tag-dropdown>
+          </v-tags-multiselect>
+        </div>
+        <DemoPanel :result="statusResult">
+          <template #code>
+            <CodeBlock :code="statusCode" />
+          </template>
+        </DemoPanel>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+.dropdown-operators__controls {
+  margin-bottom: 12px;
+}
+
+.dropdown-operators__demos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+
+  h6 {
+    margin-bottom: 6px;
+  }
+}
+</style>

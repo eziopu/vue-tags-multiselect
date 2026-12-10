@@ -8,6 +8,7 @@ export default {
 import DemoTemplate from './demo-template.vue'
 import ShowCode from './show-codes/main.vue'
 import { GET_EVENTS_DETAIL } from '@models/attributes/detail.js'
+import { EVENTS_RETURN_VALUES } from '@models/attributes/default.js'
 import { ref, onMounted, reactive } from 'vue'
 
 const results = {
@@ -35,7 +36,7 @@ const settingDemoDropdown = (input) => {
 }
 
 const attributes = reactive({
-  create: true,
+  creatable: true,
   clearable: true,
   loading: false,
   conjunction: 'null'
@@ -54,7 +55,7 @@ const attributes = reactive({
       >
         <ul v-if="key == 'status'">
           <li
-            v-for="(value, key) in ['selecting', 'finish', 'delect-down']"
+            v-for="(value, key) in EVENTS_RETURN_VALUES.status"
             :key="key"
             style="margin-bottom: 6px"
           >
@@ -100,7 +101,7 @@ const attributes = reactive({
         <span class="general-demo__label">attributes : </span>
         <div class="general-demo__attributes-controls grid">
           <LabelAndControls label="clearable" v-model="attributes.clearable" />
-          <LabelAndControls label="create" v-model="attributes.create" />
+          <LabelAndControls label="creatable" v-model="attributes.creatable" />
           <LabelAndControls label="loading" v-model="attributes.loading" />
           <LabelAndControls
             label="conjunction"

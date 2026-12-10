@@ -1,171 +1,196 @@
 {
   "_comment": "en-US English (United States)",
   "package": {
-    "main": "This is a complex multi-selector.",
+    "main": "A complex multi-selector for Vue 3.",
     "description": {
-      "1": "This package consists of a two-layer structure, similar to a dropdown wrapping another dropdown",
-      "2": "The HTML content of the option is copied to serve as the display for the tag",
-      "3": "*Or you can also generate options using data",
-      "4": "In the end, an object containing keys and values will be output"
+      "1": "Pick a key, then its values: each <code class='tag'>&lt;v-tag-dropdown&gt;</code> is a key, and its options are the values (an operator step can be added in between)",
+      "2": "A tag shows the option's content as it is, so tags can show icons, badges, formatted text and even components",
+      "3": "*Options can also be generated from data (the <code class='tag'>options</code> prop)",
+      "4": "v-model is an array of tags in selection order, each <code class='tag'>{'{'} key, operator, value {'}'}</code>",
+      "5": "Restrictions such as <code class='tag'>disabled</code>, <code class='tag'>loading</code> and <code class='tag'>creatable</code> only apply to what the user does on screen, not to changes made from code (<code class='tag'>v-model</code>, props, methods); whether those changes make sense is up to your app. <code class='tag'>pushTag()</code> follows the restrictions like a click unless it gets <code class='tag'>force: true</code>"
     },
     "setup": {
-      "global": "In main.js you can mount it as a global Vue component",
-      "component": "In a specific component (e.g.: Component.vue)"
+      "global": "In main.js, register it as a global component",
+      "component": "In a single component (e.g. Component.vue)"
     }
   },
   "attributes": {
     "app": {
-      "v-model": "Binding value",
+      "v-model": "Binding value: an array of tags in selection order, each {'{'} key, operator, value {'}'}",
       "disabled": "Whether the component is disabled",
       "loading": "Whether the component is loading",
-      "debugLog": "Whether to display console.log in the browser's developer tools",
+      "debugLog": "Whether to log debug messages (including warnings) to the browser console",
+      "groupByKey": "Output v-model in the 1.x format {'{'} key: values[] {'}'}",
+      "groupByKey__notice": "This format loses the order of the tags and their operators; tags without a key are listed under \"null\"",
       "dropdownLoading": "Whether the dropdown is loading",
-      "search": "Filter options by input value",
-      "create": "Allow creating tags from input value",
-      "create__notice": "When both create and search are false, the input will not accept text",
-      "clearable": "Whether to enable the clear button",
-      "merge": "Merge tags with the same key into one",
-      "keyboard": "Whether to enable keyboard operation",
-      "keyboard__detail": "After the component gains focus, use the following keys to operate; left and right arrow keys to edit tags",
-      "transition": "Whether to enable CSS animation",
-      "tagPosition": "The placement of tags. By default, positioned to the left of the input. Can be changed to above or below",
-      "tagPosition__notice": "Whether above or below does not affect <code class='tag'>keyboard</code> operations",
-      "conjunction": "Option display mode",
+      "searchable": "Filter the options by the text in the input (matching the value and the shown text); after a title is selected, it filters that dropdown's values",
+      "creatable": "Allow creating a tag from the text in the input (press Enter)",
+      "creatable__notice": "When both creatable and searchable are false, the input does not accept text",
+      "clearable": "Whether to show the clear button",
+      "merge": "Merge tags with the same key (and operator) into one tag",
+      "keyboard": "Whether to enable keyboard operation. When off, Enter still turns the typed text into a tag (creatable, or a custom dropdown's value) and confirms an edit inside a tag; the other keys do nothing",
+      "keyboard__detail": "Once the component has focus, use the keys below; the left and right arrow keys select a tag to edit. Esc closes the dropdown (the arrow keys, typing or a click open it again); pressed again it clears the input and the unfinished tag, and while editing a tag it cancels the edit",
+      "transition": "Whether to enable CSS transitions",
+      "tagPosition": "Where the tags are placed: inline, left of the input (default), above or below it",
+      "tagPosition__notice": "Placing the tags above or below does not change <code class='tag'>keyboard</code> operation",
+      "conjunction": "Option display mode: whether a key that is already used can be selected again",
       "conjunction__parameters": {
-        "null": "- : When a tag is completed, the 'OR' mode button appears at the top (default)",
-        "OR": "OR: Always show options that can still be selected",
-        "AND": "AND: Only show unselected dropdowns (filtered by key)"
+        "null": "- : A used key is hidden; once a tag is completed, an 'OR' option appears at the top of the dropdown. Clicking it lists only the keys already used (with Undo to go back), so you can add another value to one of them; after that value, the list returns to the unused keys (default)",
+        "OR": "OR: A used key can always be selected again",
+        "AND": "AND: A used key cannot be selected again (its dropdown is hidden)"
       },
-      "deleteIcon": "Delete icon display mode",
-      "deleteIcon__notice": "In edit mode, the keyboard delete key still works",
+      "deleteIcon": "When to show the delete button on tags",
+      "deleteIcon__notice": "In every mode, Backspace can still delete tags (when keyboard is on)",
       "deleteIcon__parameters": {
-        "always": "always: Always visible (default)",
-        "edit": "edit: Only visible in edit mode",
-        "none": "none: Never visible *can only delete via keyboard"
+        "always": "always: Always shown (default)",
+        "edit": "edit: Shown only on the tag being edited",
+        "none": "none: Never shown *tags can only be deleted with the keyboard"
       },
-      "placeholder": "Placeholder text, please choose one of the following to use",
+      "placeholder": "Placeholder text; use one of the following",
       "placeholder__details": {
-        "placeholder": "A string type, same as an input's placeholder",
-        "placeholders": "An object type that stores placeholders for different scenarios",
-        "remark": "placeholder takes priority over placeholders"
+        "placeholder": "A string, like a native input's placeholder",
+        "placeholders": "An object with a text for each state",
+        "remark": "When both are set, placeholder wins"
       },
-      "placeholders__detail": "Placeholder text for individual scenarios",
+      "placeholders__detail": "Text for each state",
       "placeholders": {
-        "initial": "Initial default text, only enabled when there are no tags",
-        "loading": "Text displayed during loading",
-        "loading__notice": "Only enabled when the <code class='tag'>loading</code> attribute is true",
-        "selectDown": "Text displayed after all options have been selected",
-        "selectDown__notice": "Only enabled when the <code class='tag'>create</code> attribute is true",
-        "finish": "Text displayed when all selections are complete",
-        "finish__notice": "Only enabled when the <code class='tag'>create</code> attribute is false",
-        "tagValueRepeat": "Displayed when a duplicate tag value is detected",
-        "tagValueRepeat__notice": "Only flashes twice then disappears after focusing on the tag element"
+        "initial": "Shown when there are no tags",
+        "loading": "Shown while loading",
+        "loading__notice": "Only used when the <code class='tag'>loading</code> attribute is true",
+        "selectDone": "Shown when every option is selected but tags can still be created from the input",
+        "selectDone__notice": "Only used when the <code class='tag'>creatable</code> attribute is true",
+        "finish": "Shown when every option is selected and no more tags can be added",
+        "finish__notice": "Only used when the <code class='tag'>creatable</code> attribute is false",
+        "tagValueRepeat": "Shown when an edited tag value duplicates another tag",
+        "tagValueRepeat__notice": "It flashes twice in the tag being edited, then disappears; screen readers announce it"
+      },
+      "ariaLabels": "Text for screen readers (not shown on screen)",
+      "ariaLabels__detail": "The input is a combobox and the dropdown a listbox: the option chosen with the arrow keys is announced while focus stays in the input. Only the input is in the Tab order; delete a tag with Backspace, or select it with the left/right arrow keys and press Backspace. Added and removed tags, and a value that is already added, are announced while the user is using the component (setting v-model from outside is not announced)",
+      "ariaLabels__keys": {
+        "input": "Name of the input (the placeholder changes with the state and can be empty, so it is not used as the name)",
+        "listbox": "Name of the dropdown",
+        "removeTag": "Delete button of a tag; the tag's text is appended, e.g. \"Remove Country Taiwan\"",
+        "clear": "Clear button",
+        "tagAdded": "Announced when a tag is added, followed by the tag's text, e.g. \"Added Country Taiwan\"",
+        "tagRemoved": "Announced when a tag is removed, e.g. \"Removed Country Taiwan\"",
+        "editTag": "Name of the input that edits a tag value, followed by the tag's title, e.g. \"Edit Age\""
       }
     },
     "slots": {
-      "v-tag-dropdown": "Container for dropdown menus. Use the <code class='tag'>&lt;v-tag-dropdown&gt;</code> component",
-      "v-tag-option": "Options within a dropdown menu. Use the <code class='tag'>&lt;v-tag-option&gt;</code> component",
-      "loading": "Loading template",
-      "loading__notice": "Only works when the <code class='tag'>loading</code> attribute is true",
-      "dropdown-loading": "Loading template for the dropdown section",
-      "dropdown-loading__notice": "Only applies to the dropdown section's loading template",
-      "tag-conjunction": "Conjunction symbol between merged tag values",
-      "tag-conjunction__notice": "Only works when the <code class='tag'>merge</code> attribute is true",
-      "option-undo": "Undo option template in the dropdown",
-      "option-undo__notice": "Only displayed after selecting a <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code>",
-      "option-OR-conjunction": "OR conjunction option template in the dropdown",
-      "option-OR-conjunction__notice": "Only displayed when the <code class='tag'>conjunction</code> attribute is null"
+      "v-tag-dropdown": "A dropdown (a group of options) whose value is the tag key. Use the <code class='tag'>&lt;v-tag-dropdown&gt;</code> component",
+      "v-tag-option": "An option in a dropdown: its title or a value. Use the <code class='tag'>&lt;v-tag-option&gt;</code> component",
+      "loading": "Content shown while loading",
+      "loading__notice": "Only used when the <code class='tag'>loading</code> attribute is true",
+      "dropdown-loading": "Content shown in the dropdown while it is loading",
+      "dropdown-loading__notice": "Shown inside the dropdown; without it, the loading slot's content is used",
+      "tag-separator": "Symbol between the merged values of a tag; a comma by default",
+      "tag-separator__notice": "Only used when the <code class='tag'>merge</code> attribute is true",
+      "tag-value": "Custom display of a tag value. Receives <code class='tag'>{'{'} tag {'}'}</code> (the same shape as a v-model item: key, operator, value, custom)",
+      "tag-value__notice": "When the slot renders nothing for a tag, the default content is shown",
+      "tag-value__plain": "Values are always shown as plain text (they may come from user input or v-model); to show HTML, put it in the option's content or use this slot",
+      "option-undo": "Content of the Undo option in the dropdown",
+      "option-undo__notice": "Shown after a <code class='tag'>title</code> <code class='tag'>&lt;v-tag-option&gt;</code> is selected, or after OR is clicked; goes back one step (to choosing the operator if one is chosen, then out of OR), like Backspace",
+      "option-or": "Content of the OR option in the dropdown",
+      "option-or__notice": "Only shown when the <code class='tag'>conjunction</code> attribute is null; clicking it lists only the keys already used"
     },
     "events": {
       "focus": "Triggered when the component gains focus",
       "blur": "Triggered when the component loses focus",
-      "status": "Gets the current operation status",
+      "status": "Triggered when the status changes; the value is an array of the current statuses",
       "status__parameter_extended_description": {
-        "selecting": "@:attributes.events.selectingTag",
-        "finish": "All options are completed and <code class='tag'>create</code> is false",
-        "delect-down": "All options are completed but <code class='tag'>create</code> is true"
+        "selecting": "The dropdown is open",
+        "disabled": "The <code class='tag'>disabled</code> attribute is true",
+        "loading": "The <code class='tag'>loading</code> attribute is true",
+        "searching": "The input has text and <code class='tag'>searchable</code> is true",
+        "editing": "A tag is being edited",
+        "finish": "Every option is selected and <code class='tag'>creatable</code> is false",
+        "select-done": "Every option is selected but <code class='tag'>creatable</code> is true"
       },
       "clear": "Triggered when the user clicks the clear button",
-      "inputValue": "Gets the current value of the input",
-      "visibleChange": "Triggered when the dropdown menu appears or disappears",
-      "removeTag": "Triggered when a tag is removed",
-      "selectingTag": "Gets the currently selected tag (including selecting and editing states)"
+      "inputValue": "Triggered on every change of the input; the value is its text",
+      "visibleChange": "Triggered when the dropdown opens or closes; the value is whether it is open",
+      "removeTag": "Triggered when the user removes a tag (delete button, Backspace, or emptying the tag's value); the value is that tag in the v-model format ({'{'} key, operator, value, custom? {'}'}). Not triggered by the clear button (which sends clear), clearTags(), initialize() or changes made through v-model; watch v-model to see every change",
+      "selectingTag": "Triggered when the tag being selected changes (a title or an operator is chosen, or a tag is being edited); the value is {'{'} key, operator, value, custom? {'}'} (operator is null while the operator is not chosen yet, value is null before a value is chosen), and {'{'}{'}'} when it ends"
     },
     "exposes": {
-      "focus": "Focuses on the component's input",
-      "blur": "Blurs the component's input and hides the dropdown menu",
-      "clear": "Clears the input",
-      "clearTags": "Clears all selected tags",
-      "initialize": "Reinitializes the component",
-      "pushTag": "Programmatically push a tag to the component",
+      "focus": "Focuses the input",
+      "blur": "Removes focus from the input and closes the dropdown",
+      "clearInput": "Clears the text in the input",
+      "clearTags": "Removes all tags",
+      "initialize": "Resets the component: removes the tags, clears the input and re-renders the options",
+      "pushTag": "Adds a tag from code",
       "pushTag__details": {
-        "sub-description": "Creates a new tag or combines with an existing tag based on the parameters and current component state",
+        "sub-description": "Depending on the argument and the current state, it creates a new tag or completes the tag being selected",
         "no-key": {
-          "description": "When the parameter (tag object) has no key | No key provided",
-          "simple-description": "When there is no key",
-          "1": "If currently in selecting mode, it will match the current <code class='tag'>&lt;v-tag-dropdown&gt;</code> | In selecting mode",
-          "2": "Otherwise, it will directly generate the tag | Not in selecting mode"
+          "description": "When the argument (a tag object) has no key | No key",
+          "simple-description": "Without a key",
+          "1": "While selecting, it becomes the value of the current <code class='tag'>&lt;v-tag-dropdown&gt;</code> | While selecting",
+          "2": "Otherwise, a tag without a key is created | Not selecting"
         },
         "has-key": {
-          "description": "When the parameter (tag object) has a key | A key is provided",
-          "simple-description": "When there is a key",
-          "1": "If a <code class='tag'>&lt;v-tag-dropdown&gt;</code> with the same key exists, it will automatically match and complete that tag, regardless of selecting mode | Same key exists",
-          "2": "If no <code class='tag'>&lt;v-tag-dropdown&gt;</code> with a matching key exists, it will directly generate the tag | No matching key"
+          "description": "When the argument (a tag object) has a key | Has a key",
+          "simple-description": "With a key",
+          "1": "If a <code class='tag'>&lt;v-tag-dropdown&gt;</code> has that key, the tag is completed with it, whether or not something is being selected | Key found",
+          "2": "If no <code class='tag'>&lt;v-tag-dropdown&gt;</code> has that key, the tag is created directly | Key not found"
         },
+        "not-added": "Like a click, nothing is added while the component is disabled or loading, or when the tag would have no matching <code class='tag'>&lt;v-tag-dropdown&gt;</code> and <code class='tag'>creatable</code> is false; pass <code class='tag'>force: true</code> to add it anyway. A tag that already exists is never added. It returns <code class='tag'>true</code> when a tag was added or changed, otherwise <code class='tag'>false</code>",
         "demo0": {
-          "description": "When adding components inside <code class='tag'>&lt;v-tag-option&gt;</code>, this method must be used",
-          "notice": "To input external values, do not fill in the value of <code class='tag'>&lt;v-tag-option&gt;</code>",
+          "description": "To put components (color pickers, date pickers, …) inside <code class='tag'>&lt;v-tag-option&gt;</code>, send their value with this method",
+          "notice": "Leave the value of that <code class='tag'>&lt;v-tag-option&gt;</code> empty, so that clicking it does not select it",
           "comment": "This example uses the following packages"
         },
         "demo1": {
           "title": "Try it out",
-          "description": "The submit button will delay sending for",
-          "description-1": "seconds",
-          "sub-description": "After clicking the button, please proceed to operate immediately",
-          "fast": "Quick apply scenario"
+          "description": "The submit button waits",
+          "description-1": "seconds before sending",
+          "sub-description": "After clicking it, quickly start selecting in the component to see what happens while selecting",
+          "fast": "Quick presets"
         },
         "parameter": {
           "key": "Tag key",
           "value": "Tag value",
-          "valueElm": "HTML element for the value display",
-          "titleElm": "HTML element for the title display",
-          "classList": "Custom class names",
-          "custom": "After completing the tag, whether to allow freely modifying the tag value",
-          "displayValue": "After completing the tag, whether to display the raw value instead"
+          "html": "HTML shown for the value (a string, rendered as HTML; never put user input in it)",
+          "titleHtml": "HTML shown for the title (a string)",
+          "class": "Class names added to the tag (a string or an array)",
+          "custom": "Whether the tag's value can be edited by typing afterwards",
+          "displayValue": "Show the raw value instead of the HTML",
+          "operator": "The tag's operator; defaults to the dropdown's first operator",
+          "force": "Add the tag even while the component is disabled or loading, or when creatable is false (a tag that already exists is still not added)"
         }
       }
     },
     "dropdown": {
-      "value": "Tag key",
-      "class": "HTML element class, will be applied to the completed tag",
-      "display-all": "Whether to show all options in this dropdown (both title and options)",
+      "value": "Tag key; keep it unique within a component (with duplicates only the first is used for v-model, and debugLog warns)",
+      "class": "Class names for this dropdown (a string or an array, like Vue's :class); they are also applied to the tags created from it",
+      "display-all": "Whether to show the title and all values at once (no need to select the title first)",
       "hidden": "Whether to hide this dropdown",
-      "custom": "Whether to allow freely modifying the tag value",
+      "custom": "Let users type their own value (not only the options); the tag's value can then be edited by typing. A typed value equal to an option's value chooses that option",
       "disabled": "Whether to disable all options in this dropdown",
-      "divided": "Whether to display a top divider",
-      "values": "Selectable options"
+      "divided": "Whether to show a divider above it",
+      "values": "Its options (strings or objects)",
+      "operators": "Operator list (strings, or {'{'} value, label {'}'} where label can be HTML). Without it there is only the default \"equals\", and the flow is the same as a normal dropdown"
     },
     "option": {
       "value": "Tag value",
       "value__notice": "Optional",
       "value__notices": {
-        "0": "Filled: Assigns dropdown values upon click",
-        "1": "Not filled: No click event and no dropdown values assigned",
-        "2": "To assign dropdown values without filling, use the <code class='tag'>pushTag</code> method"
+        "0": "With a value: clicking the option adds it to the tag",
+        "1": "Without a value: the option cannot be clicked and adds nothing",
+        "2": "To add a value without one (e.g. from a component inside the option), use the <code class='tag'>pushTag</code> method"
       },
-      "title": "Starting point of the dropdown; other options will be hidden",
+      "title": "The dropdown's title (its key): until it is selected, the other options are hidden",
       "title__notices": {
-        "1": "Other options are only displayed when the <code class='tag'>display-all</code> parameter is true or when no title option exists in the dropdown",
-        "2": "A dropdown can have no title option at all"
+        "1": "The other options are shown right away only when the dropdown's <code class='tag'>display-all</code> is true, or the dropdown has no title",
+        "2": "A dropdown does not need a title"
       },
-      "class": "@:attributes.dropdown.class",
-      "no_title": "A dropdown without a title option will always display all options, regardless of the <code class='tag'>display-all</code> parameter",
-      "display-value": "Display the raw value instead of the HTML-rendered template",
+      "class": "Class names added to this option element (a string or an array, like Vue's :class); unlike the dropdown's class, it is not applied to the tag",
+      "no_title": "A dropdown without a title always shows all its options, whatever its <code class='tag'>display-all</code> is",
+      "display-value": "Show the raw value on the tag instead of the option's HTML",
       "disabled": "Whether to disable this option",
-      "divided": "Whether to display a bottom divider",
-      "selected": "Whether this option is selected by default",
-      "selected__notice": "Can still be deleted",
-      "element": "Displayed HTML element *If not present, the value will be displayed"
+      "divided": "Whether to show a divider above it",
+      "selected": "Whether to select this option automatically",
+      "selected__notice": "Applied once, when the option mounts (initialize() re-renders the options, so it applies again then); setting it to true later, or clearing the tags, does not select it again. The tag can still be deleted. Ignored when v-model already has a value (v-model wins, like a native <select v-model>)",
+      "html": "Content to display, rendered as HTML (never put user input or unchecked API data in it) *If not present, value is shown as plain text"
     }
   },
   "ui": {
@@ -197,78 +222,309 @@
       "NotFind": "No results found",
       "Extended": "Extended Description"
     },
+    "demoPanel": {
+      "empty": "Pick something to see the result",
+      "refresh": "Reset the demo"
+    },
     "page": {
       "intro": {
-        "wellcome": "Welcome to the documentation and examples page",
-        "pages": "Here you will find more parameters and example pages",
-        "frameworks": "You can switch between different CSS frameworks",
-        "languages": "Currently, two languages are available (en/zh)",
-        "colorTheme": "There is also a light and dark mode!"
+        "wellcome": "Welcome to the docs and examples",
+        "pages": "Switch to the other attribute and example pages here",
+        "frameworks": "Switch between CSS frameworks",
+        "languages": "Two languages are available (English / 繁體中文)",
+        "colorTheme": "Light and dark modes are available too!"
       },
-      "basic": "Simplest usage — no slots, no parameters, just a basic tag bar",
-      "addOption": "Add dropdown functionality using <code class='tag'>&lt;v-tag-dropdown&gt;</code> and <code class='tag'>&lt;v-tag-option&gt;</code> slots",
+      "basic": "The simplest usage — no slots, no attributes, just a plain tag input",
+      "addOption": "Turn it into a dropdown with the <code class='tag'>&lt;v-tag-dropdown&gt;</code> and <code class='tag'>&lt;v-tag-option&gt;</code> slots",
       "addOption__details": {
-        "1": "<code class='tag'>&lt;v-tag-dropdown&gt;</code> : Represents the tag key",
-        "2": "<code class='tag'>&lt;v-tag-option&gt;</code> : Represents the tag value, must be inside a <code class='tag'>&lt;v-tag-dropdown&gt;</code>",
-        "3": "If a <code class='tag'>&lt;v-tag-option&gt;</code> is set as title, other options are hidden until the title is clicked"
+        "1": "<code class='tag'>&lt;v-tag-dropdown&gt;</code> : the tag's key",
+        "2": "<code class='tag'>&lt;v-tag-option&gt;</code> : the tag's value; must be inside a <code class='tag'>&lt;v-tag-dropdown&gt;</code>",
+        "3": "When a <code class='tag'>&lt;v-tag-option&gt;</code> is set as title, the other options stay hidden until the title is selected"
       },
       "sentence": {
-        "The_attributes_changes_in_this_demo_will_only_affect_the_first_dropdown": "The attribute changes in this demo will only affect the first dropdown",
-        "Some_attributes_will_change_the_second_dropdown": "Some attributes will change the second dropdown",
-        "The_attributes_changes_in_this_demo_will_only_affect_the_first_option(title)": "The attribute changes in this demo will only affect the first option (title)",
-        "The_attributes_changes_in_this_demo_will_only_affect_the_second_option": "The attribute changes in this demo will only affect the second option",
-        "Some_attributes_will_change_the_second_option": "Some attributes will change the second option",
+        "The_attributes_changes_in_this_demo_will_only_affect_the_first_dropdown": "The controls in this demo change the first dropdown",
+        "Some_attributes_will_change_the_second_dropdown": "Controls marked “Changes the second dropdown” change the second one",
+        "The_attributes_changes_in_this_demo_will_only_affect_the_first_option(title)": "The controls in this demo change only the first option (the title)",
+        "The_attributes_changes_in_this_demo_will_only_affect_the_second_option": "The controls in this demo change only the second option",
+        "Some_attributes_will_change_the_second_option": "Some controls also change the second option",
         "notice": {
-          "click_the_tag_to_edit_mode": "Click the tag value area to enter edit mode",
-          "change_the_second": "Change the second"
+          "click_the_tag_to_edit_mode": "Click a tag's value to edit it",
+          "change_the_second": "Changes the second dropdown",
+          "option_selected": "Set selected on an option (initialize() applies it again)"
         }
       },
       "customStyle": {
         "hidden": {
-          "title": "Simple Hidden Method",
+          "title": "Hide content in the dropdown or the tag only",
           "mains": {
-            "1": "Provides a simple way to hide elements using class names within <code class='tag'>&lt;v-tag-option&gt;</code>",
-            "2": "Since the HTML content of the option is copied, custom styles can also be added"
+            "1": "Add these class names to elements inside <code class='tag'>&lt;v-tag-option&gt;</code> to hide them in one place only",
+            "2": "Since the tag renders the option's content, you can also add your own styles (scoped styles apply too)"
           },
           "v-hidden-in-dropdown": "Hidden only in the dropdown",
-          "v-hidden-in-tag": "Hidden only after becoming a tag"
+          "v-hidden-in-tag": "Hidden only in the tag"
         },
         "html-tree": {
-          "title": "Component Class Name Tree View",
+          "title": "Class name tree",
           "mains": {
-            "1": "To modify styles yourself, follow the classList of the main structure below",
-            "2": "*To modify the spacing (CSS: gap) of v-tag, refer to the next section",
-            "3": "*Content after double slashes ( // ) is automatically added based on the current operation or parameter settings"
+            "1": "To restyle the component, use the class names of the structure below",
+            "2": "*To change the spacing between tags or the colors, see the CSS variables section",
+            "3": "*Classes after a double slash ( // ) are added depending on the current state or attributes"
           }
         },
         "v-tag-dropdown__class": {
-          "title": "&lt;v-tag-dropdown&gt; Class",
+          "title": "&lt;v-tag-dropdown&gt; class",
           "mains": {
-            "1": "The class name defined in <code class='tag'>&lt;v-tag-dropdown&gt;</code> will be applied to the v-tag"
+            "1": "Class names set on <code class='tag'>&lt;v-tag-dropdown&gt;</code> are applied to its tags"
           }
         },
-        "v-tag-spacing": {
-          "title": "&lt;v-tag&gt; Spacing",
+        "css-variables": {
+          "title": "CSS variables",
           "mains": {
-            "1": "Due to layout constraints, v-tags within div.v-tags-multiselect__main do not use CSS gap for spacing",
-            "2": "Use CSS :root to override the default value (3px) as shown in the example below"
+            "1": "Colors, spacing and the dropdown height are CSS variables. Each has a default, so set only the ones you need",
+            "2": "Set them on <code class='tag'>.v-tags-multiselect</code> or on any ancestor (for example :root); the package does not declare them on :root",
+            "3": "Animations are turned off and the loading icon slows down when the user prefers reduced motion; the layout follows <code class='tag'>dir=\"rtl\"</code>",
+            "4": "Where the browser supports the Popover API, the dropdown opens in the top layer, so an ancestor with <code class='tag'>overflow: hidden</code> does not cut it off; it moves above the input when there is no room below. Its maximum width is the width of the input row, which the dropdown gets as <code class='tag'>--v-tags-multiselect__input-width</code> (set by the component, read it to size the dropdown, for example <code class='tag'>min-width: var(--v-tags-multiselect__input-width)</code>)"
+          },
+          "columns": {
+            "name": "Variable",
+            "default": "Default",
+            "description": "What it changes"
+          },
+          "example": "This demo's dark theme only sets variables, for example:",
+          "items": {
+            "tag-spacing": "Space between tags and around them (tags inside div.v-tags-multiselect__main are not spaced with CSS gap)",
+            "border-color": "Border of the input box and of the dropdown",
+            "divider-color": "Lines drawn by <code class='tag'>divided</code> inside the dropdown (defaults to border-color)",
+            "background": "Background of the input box",
+            "color": "Text of the input box and of what is typed",
+            "dropdown-background": "Background of the dropdown",
+            "dropdown-color": "Text of the dropdown (the Undo arrow follows it)",
+            "dropdown-max-height": "Height at which the dropdown starts scrolling",
+            "dropdown-loading-background": "Overlay shown while <code class='tag'>dropdown-loading</code> is true",
+            "option-hover-background": "Background of the option under the mouse or chosen with the arrow keys",
+            "option-hover-color": "Text of that option",
+            "tag-background": "Background of a tag (its values)",
+            "tag-color": "Text of a tag's values",
+            "tag-title-background": "Background of a tag's title",
+            "tag-title-color": "Text of a tag's title",
+            "tag-operator-background": "Background of a tag's operator",
+            "tag-operator-color": "Text of a tag's operator",
+            "icon-color": "The × of the delete and clear buttons",
+            "loading-color": "Moving part of the loading icon",
+            "loading-track-color": "Ring behind it",
+            "error-color": "Border and glow when an edited value duplicates another tag"
           }
         }
       },
       "dataMode": {
         "mains": {
-          "1": "This method does not conflict with slot <code class='tag'>&lt;v-tag-dropdown&gt;</code> and slot <code class='tag'>&lt;v-tag-option&gt;</code>; both can be used together",
-          "2": "You can use a basic object to input key-values *demo1",
-          "3": "Or use an object array *demo3&4 for detailed parameter settings; the same applies to values"
+          "1": "Data mode can be used together with the <code class='tag'>&lt;v-tag-dropdown&gt;</code> and <code class='tag'>&lt;v-tag-option&gt;</code> slots",
+          "2": "The simplest form is an object of key → values *demo1",
+          "3": "Or pass an array of objects to set every parameter; values can be objects too *demo3, demo4",
+          "4": "Only <code class='tag'>html</code> is rendered as HTML (icons, bold text, …); plain strings and <code class='tag'>value</code> are data and always shown as plain text, so tags inside them never run *demo6. <code class='tag'>html</code> is used as HTML as is: never put user input or unchecked API data in it"
         },
+        "demo6": "Māre uses <code class='tag'>html</code> to show bold text; <code class='tag'>'&lt;b&gt;Eldia&lt;/b&gt;'</code> is a string and is shown literally (it is also the v-model value)",
         "parameters": {
           "first": {
-            "title": "First Layer Object Parameters",
-            "main": "Similar to <code class='tag'>&lt;v-tag-dropdown&gt;</code>, but with an additional required 'values' field"
+            "title": "Dropdown object (first level)",
+            "main": "Same as <code class='tag'>&lt;v-tag-dropdown&gt;</code>, plus a required <code class='tag'>values</code> field"
           },
           "second": {
-            "title": "Second Layer Object Parameters",
-            "main": "Similar to <code class='tag'>&lt;v-tag-option&gt;</code>, but with an additional 'element' field"
+            "title": "Option object (second level)",
+            "main": "Same as <code class='tag'>&lt;v-tag-option&gt;</code>, plus an <code class='tag'>html</code> field: the content to show, rendered as HTML (without it, value is shown as plain text)"
+          }
+        }
+      },
+      "vModel": {
+        "output": {
+          "title": "Output",
+          "mains": {
+            "1": "v-model is a tag array in selection order; each tag is <code class='tag'>{'{'} key, operator, value {'}'}</code>",
+            "2": "Values typed by the user that match no option (custom dropdown, or a tag created from the input) also carry <code class='tag'>custom: true</code>",
+            "3": "A tag created directly from the input has no dropdown, so its key is <code class='tag'>null</code>"
+          }
+        },
+        "twoWay": {
+          "title": "Two-way binding",
+          "mains": {
+            "1": "Changing v-model from outside updates the tags; each tag is rendered with the HTML of its matching option",
+            "2": "When no option matches: a dropdown with <code class='tag'>custom</code> keeps the value as plain text, otherwise the value is not shown (turn on <code class='tag'>debugLog</code> to see the warning)",
+            "3": "The <code class='tag'>{'{'} key: values[] {'}'}</code> format of groupByKey is accepted too",
+            "4": "Like a native <code class='tag'>&lt;select v-model&gt;</code>, a value set from outside is never rewritten: unmatched values stay in v-model. Until the user changes the tags, dropdowns and options that load later (e.g. from an API) are filled in automatically; once the user changes the tags, v-model follows the tags on screen"
+          },
+          "buttons": {
+            "options": "Set existing options",
+            "custom": "Set a value not in the options (custom dropdown)",
+            "invalid": "Set a value not in the options (non-custom dropdown)",
+            "clear": "Clear"
+          }
+        },
+        "groupByKey": {
+          "title": "groupByKey",
+          "mains": {
+            "1": "With <code class='tag'>groupByKey</code>, v-model uses the 1.x format <code class='tag'>{'{'} key: values[] {'}'}</code>, which makes upgrading from 1.x easier",
+            "2": "Note: this format cannot tell the order of the tags. Values of the same key are grouped together, and the order between different keys is lost",
+            "3": "Select in the same order on both sides and compare the outputs",
+            "4": "Operators are lost as well (this format only has keys and values)",
+            "5": "Tags without a key (created from the input) are listed under the key <code class='tag'>\"null\"</code>; a <code class='tag'>\"null\"</code> key set from outside is read back as tags without a key"
+          }
+        }
+      },
+      "operators": {
+        "mains": {
+          "1": "With two or more operators, choosing the title lists the operators first and the values after one is picked; the <code class='tag'>operator</code> in v-model is the chosen operator's value",
+          "2": "With a single operator it is applied directly without an extra step; without operators it is the default \"equals\" (=), exactly like a normal dropdown",
+          "3": "The default \"equals\" is not shown on the tag; other operators are shown between the title and the value",
+          "4": "The same value can be used with different operators as separate tags; <code class='tag'>merge</code> only merges values with the same key and operator",
+          "5": "Like <code class='tag'>custom</code>, a dropdown with several operators is never 'finished'; whether the same key can be picked again depends on <code class='tag'>conjunction</code> (switch it below): null needs OR clicked first, OR always allows it, AND never does. AND/OR is not written to v-model; how the conditions relate is up to your app"
+        },
+        "demos": {
+          "string": "String shorthand: the value is also the label",
+          "object": "Object form: label can be HTML, v-model outputs the value"
+        }
+      },
+      "recipes": {
+        "intro": "Ways to use the component in an app. The component only outputs tags; turning them into a request, a URL or labels is up to your app, and these are examples of that",
+        "fields": {
+          "placeholder": "Filter issues",
+          "status": "Status",
+          "open": "Open",
+          "closed": "Closed",
+          "priority": "Priority",
+          "is": "is",
+          "isNot": "is not",
+          "assignee": "Assignee"
+        },
+        "apiQuery": {
+          "title": "v-model → API query",
+          "mains": {
+            "1": "Turn the tags into query parameters for a search API. What the tags mean is up to your app; this is one reading:",
+            "2": "Tags with the same key match any of their values, tags with different keys must all match, <code class='tag'>!=</code> excludes a value, and text typed into the input (key <code class='tag'>null</code>) is a full-text search",
+            "3": "Try Status → Open, Priority → is not → P1, then type some text and press Enter"
+          }
+        },
+        "urlSync": {
+          "title": "v-model ↔ URL",
+          "mains": {
+            "1": "Keep the filter in the URL, so it can be shared, bookmarked and restored on reload. The parameters are the same as for the API above",
+            "2": "Tags → URL: replace the query when v-model changes. URL → tags: set v-model when the URL changes (a pasted link, back / forward); v-model is two-way, so setting it updates the tags",
+            "3": "Compare before setting v-model, so the two watchers do not loop. Use <code class='tag'>router.push</code> instead of <code class='tag'>replace</code> to give each change its own history entry",
+            "4": "Try it: add some tags, then reload the page"
+          }
+        },
+        "remoteSearch": {
+          "title": "Remote search",
+          "mains": {
+            "1": "Load the options from a server as the user types: choose Assignee, then type a name (try “chen” or “sam”). The server here is simulated and answers in 400 ms",
+            "2": "Listen to <code class='tag'>input-value</code> only while Assignee is being chosen (<code class='tag'>selecting-tag</code> says which key), wait until the user pauses, then replace the options",
+            "3": "<code class='tag'>dropdown-loading</code> shows the loading slot over the dropdown. While it is true the input takes no new text, so turn it on only while the request runs",
+            "4": "Ignore a response when a newer search has started, or a slow answer can replace the options of a newer one",
+            "5": "A tag keeps the HTML it was created with, so it stays when its option is replaced by new results"
+          }
+        },
+        "labels": {
+          "title": "key=value labels",
+          "mains": {
+            "1": "An editor for labels such as env=prod. Each key is a dropdown, and <code class='tag'>custom</code> lets users type a value that is not in the list (team has no options at all)",
+            "2": "<code class='tag'>conjunction=\"AND\"</code> allows one value per key",
+            "3": "For a key that is not in the list, type key=value into the input and press Enter. That tag has no key, so the app splits its text"
+          }
+        }
+      },
+      "upgrading": {
+        "intro": "2.0 is a major release. Below is every change that can affect a 1.x app; the README on GitHub and npm has the same list.",
+        "install": {
+          "title": "Install",
+          "items": {
+            "1": "<code class='tag'>vue</code> is now a peer dependency (Vue 3.5.2 or later); 1.x listed it under <code class='tag'>dependencies</code>",
+            "2": "The components are also exported as <code class='tag'>VTagsMultiselect</code>, <code class='tag'>VTagDropdown</code> and <code class='tag'>VTagOption</code>; the 1.x camelCase names still work",
+            "3": "Internal types (<code class='tag'>TagModel</code>, <code class='tag'>DropdownStatusMap</code>, …) are no longer exported; only the types for using the component are",
+            "4": "The stylesheet can be imported as <code class='tag'>vue-tags-multiselect/style.css</code> (<code class='tag'>vue-tags-multiselect/dist/style.css</code> still works)",
+            "5": "The types resolve with every TypeScript <code class='tag'>moduleResolution</code>: <code class='tag'>bundler</code>, <code class='tag'>node16</code>/<code class='tag'>nodenext</code>, and from CommonJS",
+            "6": "<code class='tag'>app.use()</code> registers the components under those PascalCase names, so <code class='tag'>&lt;VTagsMultiselect&gt;</code> works in templates as well as <code class='tag'>&lt;v-tags-multiselect&gt;</code> (1.x registered only the kebab-case names); they are also typed as global components",
+            "7": "A build for <code class='tag'>&lt;script&gt;</code>, <code class='tag'>dist/vue-tags-multiselect.iife.js</code>, defines the global <code class='tag'>VueTagsMultiselect</code>. The package URL on unpkg and jsDelivr now serves it; in 1.x it served the <code class='tag'>.umd.cjs</code> file, which jsDelivr sends with a type that browsers refuse to run"
+          }
+        },
+        "renamed": {
+          "title": "Renamed",
+          "columns": {
+            "where": "Where",
+            "from": "1.x",
+            "to": "2.0"
+          },
+          "where": {
+            "prop": "Prop",
+            "slot": "Slot",
+            "status": "status event value",
+            "placeholders": "placeholders",
+            "expose": "Exposed method",
+            "options": "Option in the options data",
+            "pushTag": "pushTag() argument",
+            "css": "CSS class",
+            "umd": "Global variable (<script> from a CDN)"
+          },
+          "notes": {
+            "classFrom": " (an array)",
+            "classTo": " (a string or an array)"
+          }
+        },
+        "why": {
+          "title": "Why",
+          "items": {
+            "1": "Boolean props read like <code class='tag'>clearable</code>: <code class='tag'>searchable</code>, <code class='tag'>creatable</code>",
+            "2": "The symbol between merged values is a separator (now a comma), not a conjunction",
+            "3": "In in-DOM templates (no build step) the browser lowercases attribute names, so an uppercase slot name never matched",
+            "4": "\"down\" was a misspelling of \"done\"",
+            "5": "<code class='tag'>clear()</code> only cleared the input text, while the <code class='tag'>clear</code> event means the clear button removed every tag",
+            "6": "The HTML and class of a tag now have the same names in the <code class='tag'>options</code> data and in <code class='tag'>pushTag()</code>",
+            "7": "<code class='tag'>vue-tags-multiselect</code> is not a valid JavaScript name, so the UMD global could only be read as <code class='tag'>window['vue-tags-multiselect']</code>"
+          }
+        },
+        "defaults": {
+          "title": "Defaults",
+          "separator": "Symbol between merged values",
+          "notes": {
+            "emptyString": " (an empty string still works)",
+            "separatorSlot": " (change it with the <code class='tag'>tag-separator</code> slot)"
+          }
+        },
+        "events": {
+          "title": "v-model and events",
+          "items": {
+            "1": "<code class='tag'>v-model</code> is an ordered array of <code class='tag'>{'{'} key, operator, value, custom? {'}'}</code>. Set <code class='tag'>group-by-key</code> to keep the 1.x <code class='tag'>{'{'} key: values[] {'}'}</code> format (it cannot tell the order of the tags and loses operators)",
+            "2": "<code class='tag'>input-value</code> and <code class='tag'>visible-change</code> send the plain value on every change",
+            "3": "<code class='tag'>selecting-tag</code> sends plain values, <code class='tag'>{'{'} key, operator, value, custom? {'}'}</code> (operator is null while it is not chosen yet, value is null before a value is chosen); 1.x sent internal fields such as titleElm, valueElm and classList",
+            "4": "<code class='tag'>remove-tag</code> sends the removed tag in the v-model format; 1.x sent <code class='tag'>{'{'} key, value {'}'}</code>"
+          }
+        },
+        "behavior": {
+          "title": "Behavior",
+          "items": {
+            "1": "Tag values are rendered as plain text, never as HTML (they may come from user input or v-model). Use the option's content or the <code class='tag'>tag-value</code> slot for HTML",
+            "2": "In the <code class='tag'>options</code> data, plain strings and <code class='tag'>value</code> are shown as plain text; 1.x rendered them as HTML. Put HTML in <code class='tag'>html</code>",
+            "3": "An option's <code class='tag'>selected</code> only applies while v-model is empty (or not bound); when v-model has a value it wins, like a native <code class='tag'>&lt;select v-model&gt;</code>",
+            "4": "Editing a custom value inside a tag writes it back (and updates v-model) on Enter or blur, not on every keystroke. A value that duplicates another tag is not applied: Enter keeps editing, blur restores the original value",
+            "5": "With <code class='tag'>conjunction</code> null, clicking the OR option lists only the keys already used (with Undo to go back); after one value is added, the list returns to the unused keys. OR only appears when a used key can still take a value",
+            "6": "Backspace (and the Undo option) goes back one step at a time: operator → title → the OR the user chose → the last value. With <code class='tag'>merge</code>, it deletes one value, not the whole group",
+            "7": "Only the input is in the Tab order (the root element and tag values are not), and the delete buttons are <code class='tag'>&lt;button&gt;</code>s with an accessible name",
+            "8": "The dropdown stops growing at 300px and scrolls; the arrow keys scroll the chosen option into view. Change the height with the CSS variable <code class='tag'>--v-tags-multiselect__dropdown-max-height</code>. The options now sit in an inner <code class='tag'>.v-tags-multiselect__main--dropdowns__list</code> element, which is the listbox",
+            "9": "The dropdown opens in the top layer (Popover API), so ancestors with <code class='tag'>overflow: hidden</code> no longer cut it off, and near the bottom of the window it moves above the input. Its <code class='tag'>z-index</code> no longer matters, and CSS that placed or sized it relative to the component (<code class='tag'>top</code>, <code class='tag'>left</code>, <code class='tag'>width: 100%</code>) no longer applies; size it with <code class='tag'>--v-tags-multiselect__input-width</code>, the width of the input row",
+            "10": "A tag renders the option's content (its slot) instead of copying its HTML. Your component's scoped styles now apply to tags (remove <code class='tag'>:deep()</code> workarounds if they now style tags twice), components and event listeners inside an option work in the tag, and a component inside an option is created twice (dropdown and tag). Clicking a button, link or input inside a tag no longer starts editing it. Tag HTML now carries Vue's <code class='tag'>data-v-*</code> attributes; tests that compare tag HTML may need updating. Values from <code class='tag'>pushTag()</code>'s <code class='tag'>html</code> and the <code class='tag'>options</code> data's <code class='tag'>html</code> are still inserted as HTML"
+          }
+        },
+        "new": {
+          "title": "New in 2.0",
+          "items": {
+            "1": "Operators: <code class='tag'>operators</code> on <code class='tag'>&lt;v-tag-dropdown&gt;</code> (or on a dropdown object in <code class='tag'>options</code>) adds a step to choose an operator such as &gt; or &lt; between the key and the value",
+            "2": "<code class='tag'>v-model</code> is two-way: setting it from outside updates the tags, and values whose options load later are applied when they arrive",
+            "3": "The <code class='tag'>tag-value</code> slot lets you render tag values yourself",
+            "4": "The <code class='tag'>aria-labels</code> prop, WAI-ARIA combobox / listbox roles, and screen-reader announcements of added and removed tags",
+            "5": "After choosing a title, typing searches that dropdown's values",
+            "6": "Faster with large option lists",
+            "7": "Esc closes the dropdown, then clears the input and the unfinished tag; while editing a tag it cancels the edit (1.x ignored Esc)",
+            "8": "Colors are CSS variables (<code class='tag'>--v-tags-multiselect__tag-background</code>, <code class='tag'>--v-tags-multiselect__dropdown-background</code>…), so a theme no longer has to override internal selectors. <code class='tag'>--v-tags-multiselect__tag-spacing</code> is no longer declared on :root; set it on the component or any ancestor",
+            "9": "Right-to-left layouts (<code class='tag'>dir=\"rtl\"</code>) and the reduced-motion preference are supported",
+            "10": "<code class='tag'>pushTag()</code> returns whether a tag was added or changed, and takes <code class='tag'>force: true</code> to add a tag while the component is disabled or loading, or when <code class='tag'>creatable</code> is false"
           }
         }
       }

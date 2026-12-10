@@ -4,86 +4,92 @@
     :class="[
       tag.classList,
       {
-        editing: childrenEditing,
-      },
+        editing: childrenEditing
+      }
     ]"
   >
+    <!-- 標題：有 option 的內容就直接渲染它（使用端的 scoped style、元件都帶得過來），否則用 HTML 快照（pushTag() 的 titleHtml） -->
+    <div v-if="tag.titleContent" :class="titleClass">
+      <OptionContent :content="tag.titleContent" />
+    </div>
+    <div v-else-if="tag.titleElm" :class="titleClass" v-html="tag.titleElm" />
+    <!-- operatorElm 是 dropdown 設定的 label（開發者寫的 HTML）；沒有時是 pushTag() 指定的運算子，用純文字 -->
     <div
-      v-if="tag.titleElm"
-      v-html="tag.titleElm"
-      :class="{
-        'v-tag__title': true,
-        'no-value': !tag.values && !tag.value,
-      }"
+      v-if="isOperatorVisible && tag.operatorElm != null"
+      class="v-tag__operator"
+      v-html="tag.operatorElm"
     />
-    <ValueRender v-if="tag.valueElm || tag.value" :tag="toTagValueProp(tag)" />
+    <div v-else-if="isOperatorVisible" class="v-tag__operator">{{ tag.operator }}</div>
+    <!-- merge 時值包在 .v-tag__values 裡、以分隔符號隔開；沒有 merge 時只有一個值，直接放在 tag 裡 -->
+    <ValueRender
+      v-if="!appProps.merge && tag.values.length > 0"
+      :tag="tag.values[0]"
+      :input-label="editLabel"
+    >
+      <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
+    </ValueRender>
 
-    <div class="v-tag__values" v-if="tag.values">
-      <template
-        v-for="(value, childIndex) in tag.values"
-        :key="`v-tag__value--${childIndex}`"
-      >
-        <ValueRender :tag="value" />
+    <div class="v-tag__values" v-else-if="tag.values.length > 0">
+      <template v-for="(value, childIndex) in tag.values" :key="value.id">
+        <ValueRender :tag="value" :input-label="editLabel">
+          <template #tag-value="slotProps"><slot name="tag-value" v-bind="slotProps" /></template>
+        </ValueRender>
         <div
           v-if="childIndex + 1 != tag.values.length"
-          class="v-tag__values--conjunction"
-          :key="`v-tag__values--conjunction--${childIndex}`"
+          class="v-tag__separator"
+          :class="{ 'v-tag__separator--comma': $slots['tag-separator'] == undefined }"
+          :key="`separator-${value.id}`"
         >
-          <slot name="tag-conjunction">&</slot>
+          <slot name="tag-separator">,</slot>
         </div>
       </template>
     </div>
 
-    <PartialClose
-      v-if="isDeleteVisible"
-      @click="deletes"
-      :disabled="appIsLock == false"
-    >
-    </PartialClose>
+    <PartialClose v-if="isDeleteVisible" :label="removeLabel" @click="deletes" />
   </div>
 </template>
 
 <script setup lang="ts">
 import type { PropType } from 'vue'
 import ValueRender from './value/index.vue'
+import OptionContent from './option-content'
 import PartialClose from '../partial/close.vue'
 
-import { computed, inject } from 'vue'
-import type { TagComponentProp, TagValueComponentProp } from '../../types'
-import {
-  appPropsKey,
-  appIsLockKey,
-  appEditTagIndexKey,
-  appDeleteTagsKey,
-} from '../../injectionKeys'
+import { computed } from 'vue'
+import { DEFAULT_OPERATOR } from '../../models'
+import htmlToText from '../../utils/htmlToText'
+import tagToText from '../../utils/tagToText'
+import type { TagsGroupByKeyModel } from '../../types'
+import { injectAppContext } from '../../composables/appContext'
 
-defineOptions({ name: 'v-tag' })
+defineOptions({ name: 'VTag' })
 
 const props = defineProps({
   tag: {
-    type: Object as PropType<TagComponentProp>,
-    default: () => ({}),
-  },
+    type: Object as PropType<TagsGroupByKeyModel>,
+    required: true
+  }
 })
 
 // ============== INJECT ================
 
-const appProps = inject(appPropsKey)!
-const appIsLock = inject(appIsLockKey)!
-const appEditTagIndex = inject(appEditTagIndexKey)!
-const appDeleteTags = inject(appDeleteTagsKey)!
+const app = injectAppContext('v-tag')
+const appProps = app.props
+const appState = app.state
+const { log } = app.logger
 
 // ============== COMPUTED ==============
 
 const childrenEditing = computed(() => {
-  if (appEditTagIndex.value == -1) return false
+  if (appState.editTagId == -1) return false
 
-  const tag = props.tag
-  const indexs = tag.values
-    ? tag.values.map((t) => t.index)
-    : [tag.index ?? -1]
+  return props.tag.values.some((value) => value.id === appState.editTagId)
+})
 
-  return indexs.includes(appEditTagIndex.value)
+// 預設的「等於」不顯示，維持 1.x 的外觀
+const isOperatorVisible = computed(() => {
+  const { operator } = props.tag
+  return operator != null && operator !== DEFAULT_OPERATOR
 })
 
 const deleteWhere = computed(() => {
@@ -93,59 +99,68 @@ const deleteWhere = computed(() => {
 })
 
 const isDeleteVisible = computed(() => {
-  const { tag } = props
-  const hasData = tag.value || tag.values
-  if (!hasData) return false
+  if (props.tag.values.length == 0) return false
   if (deleteWhere.value == 'none') return false
-  if (deleteWhere.value == 'edit') {
-    return childrenEditing.value
-  }
-  if (deleteWhere.value == 'always') return true
-  return false
+  if (deleteWhere.value == 'edit') return childrenEditing.value
+  return true
+})
+
+// 刪除鈕的名稱接上 tag 的文字（標題、運算子、值），螢幕閱讀器才知道刪的是哪一個
+const removeLabel = computed(() => {
+  return [appState.ariaLabels.removeTag, tagToText(props.tag)]
+    .filter((part) => part !== '')
+    .join(' ')
+})
+
+// 就地編輯值的輸入框名稱，例如「Edit Age」
+const editLabel = computed(() => {
+  const title = props.tag.titleElm ? htmlToText(props.tag.titleElm) : ''
+  return [appState.ariaLabels.editTag, title].filter((part) => part !== '').join(' ')
 })
 
 // ============== METHODS ==============
 
 const deletes = (event: Event) => {
   event.preventDefault()
-  if (appIsLock.value == true) {
-    console.log(
-      '[v-tags-multiselect]: tag delete method is not available while the app is locked'
-    )
+  if (appState.isLock == true) {
+    log('tag delete', 'method is not available while the app is locked', 'warning')
     return
   }
 
-  const tag = props.tag
-  let indexs = [tag.index ?? -1]
-  if (tag.values) {
-    indexs = tag.values.map((value) => value.index)
-  }
-  appDeleteTags(indexs)
-  return
+  app.actions.deleteTags(props.tag.values.map((value) => value.id))
 }
 
-// TagComponentProp.index 為 optional，但 ValueRender 需要 TagValueComponentProp（index required）
-// v-if="tag.valueElm || tag.value" 條件下 tag 必為有 index 的完整 tag
-const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponentProp
+const titleClass = computed(() => ({
+  'v-tag__title': true,
+  'no-value': props.tag.values.length == 0
+}))
 </script>
 
 <style scoped lang="scss">
 .v-tag {
   & {
     display: flex;
-    background-color:#ebebeb;
+    background-color: var(--v-tags-multiselect__tag-background, #ebebeb);
+    color: var(--v-tags-multiselect__tag-color, inherit);
     transition: background-color 0.3s ease;
   }
 
   .v-tag__values {
     display: inline-flex;
 
-    .v-tag__values--conjunction {
+    .v-tag__separator {
       padding: 0px 2px;
+
+      // 預設的逗號貼著前一個值（抵掉值的右 padding），後面留一個空格左右的距離；slot 自訂的內容維持左右對稱
+      &.v-tag__separator--comma {
+        padding: 0px;
+        margin-inline-start: -6px;
+      }
     }
   }
 
   .v-tag__title,
+  .v-tag__operator,
   .v-tag__value {
     display: flex;
     align-items: center;
@@ -155,29 +170,25 @@ const toTagValueProp = (t: TagComponentProp) => t as unknown as TagValueComponen
     transition: background-color 0.5s ease;
   }
 
+  // CanvasText 就是原本的 color: initial
   .v-tag__title {
-    color: initial;
-    background-color: #d8d8d8;
+    color: var(--v-tags-multiselect__tag-title-color, CanvasText);
+    background-color: var(--v-tags-multiselect__tag-title-background, #d8d8d8);
 
     border-radius: 0;
 
-    border-top-left-radius: inherit;
-    border-bottom-left-radius: inherit;
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
   }
   .v-tag__title.no-value {
     border-radius: inherit;
   }
 
-  .v-tag__value {
-    &.no-lable {
-      border-top-left-radius: inherit;
-      border-bottom-left-radius: inherit;
-    }
-
-    &.no-delete {
-      border-top-right-radius: inherit;
-      border-bottom-right-radius: inherit;
-    }
+  // 文字色跟著 tag（用 initial 會在深色 color-scheme 下變成白字配淺底）
+  .v-tag__operator {
+    color: var(--v-tags-multiselect__tag-operator-color, inherit);
+    background-color: var(--v-tags-multiselect__tag-operator-background, #e4e4e4);
+    font-weight: bold;
   }
 }
 </style>

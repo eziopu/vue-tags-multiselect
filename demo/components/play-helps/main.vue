@@ -26,10 +26,6 @@
       <SlotsAttributesOption />
     </div>
 
-    <Transition name="slide">
-      <div v-if="Object.keys(result).length != 0">output: {{ result }}</div>
-    </Transition>
-
     <div class="demo-component relative">
       <v-tags-multiselect
         v-if="reloadByI18n"
@@ -46,15 +42,16 @@
         :disabled="attributes.disabled.value"
         :loading="attributes.loading.value"
         :dropdownLoading="attributes.dropdownLoading.value"
-        :search="attributes.search.value"
+        :searchable="attributes.searchable.value"
         :transition="attributes.transition.value"
         :keyboard="attributes.keyboard.value"
         :debugLog="attributes.debugLog.value"
-        :create="attributes.create.value"
+        :creatable="attributes.creatable.value"
         :merge="attributes.merge.value"
         :deleteIcon="attributes.deleteIcon.value"
-        :conjunction="attributes.conjunction.value"
+        :conjunction="attributes.conjunction.value == 'null' ? null : attributes.conjunction.value"
         :tagPosition="attributes.tagPosition.value"
+        :groupByKey="attributes.groupByKey.value"
         :placeholder="attributes.placeholder.value"
         :placeholders="
           Object.fromEntries(
@@ -62,8 +59,8 @@
           )
         "
       >
-        <template v-slot:tag-conjunction v-if="slots.tagConjunction.value != ''">
-          <span v-html="slots.tagConjunction.value"></span>
+        <template v-slot:tag-separator v-if="slots.tagSeparator.value != ''">
+          <span v-html="slots.tagSeparator.value"></span>
         </template>
         <template v-slot:loading v-if="slots.loading.value != ''">
           <span v-html="slots.loading.value"></span>
@@ -74,8 +71,8 @@
         <template v-slot:option-undo v-if="slots.optionUndo.value != ''">
           <span v-html="slots.optionUndo.value"></span>
         </template>
-        <template v-slot:option-OR-conjunction v-if="slots.optionORConjunction.value != ''">
-          <span v-html="slots.optionORConjunction.value"></span>
+        <template v-slot:option-or v-if="slots.optionOr.value != ''">
+          <span v-html="slots.optionOr.value"></span>
         </template>
 
         <v-tag-dropdown value="country" display-all custom>
@@ -153,28 +150,12 @@
         </v-tag-dropdown>
       </v-tags-multiselect>
 
-      <div class="demo-control">
-        <span
-          class="show-code-btn pointer"
-          :class="{ active: show_code }"
-          @click="show_code = !show_code"
-        >
-          &lt; / &gt;
-          <!-- < / > -->
-        </span>
-      </div>
+      <DemoPanel :result="result">
+        <template #code>
+          <ShowHtmlCode />
+        </template>
+      </DemoPanel>
     </div>
-
-    <!-- <GeneralDemo
-      ref="generalDemo"
-      :app="{
-        placeholder: 'Click me !',
-      }"
-    ></GeneralDemo> -->
-
-    <Transition name="slide">
-      <ShowHtmlCode v-show="show_code" class="prettyprint lang-html customize"></ShowHtmlCode>
-    </Transition>
 
     <div id="datas">
       <DataTable :datas="tableDatas"></DataTable>
@@ -237,7 +218,6 @@ export default {
       events: GET_EVENTS_DETAIL(),
       exposes: GET_EXPOSES_DETAIL(),
       operateMode: 'simple', // simple, detail
-      show_code: false,
       originTableDatas: DATAS,
 
       displays: {
@@ -250,7 +230,7 @@ export default {
       },
 
       isFetchDatas: false,
-      result: {},
+      result: [],
       height1: undefined,
       height2: undefined,
       // select name fetch logic
@@ -273,6 +253,14 @@ export default {
     }
   },
   computed: {
+    // v-model 預設是 tag 陣列，開啟 groupByKey 時是 { key: values[] }；比對資料表統一用分組格式
+    groupedResult() {
+      if (!Array.isArray(this.result)) return this.result
+      return this.result.reduce((group, tag) => {
+        ;(group[tag.key] ??= []).push(tag.value)
+        return group
+      }, {})
+    },
     tableDatas() {
       try {
         if (Object.keys(this.result).length == 0) throw 'no result'
@@ -341,7 +329,7 @@ export default {
     },
     comparator(data = {}) {
       // data = { country: "Māre", height: 15, ... }
-      // result = { "country": [ "Māre" ] }
+      // groupedResult = { "country": [ "Māre" ] }
       try {
         const booleans = [] // length == Object.keys(data).length
         Object.keys(data).forEach((keyName) => {
@@ -350,7 +338,7 @@ export default {
             value = value == '' ? 'no' : 'yes'
           }
           let result = false
-          const resultValues = this.result[keyName] // ["Māre", "Eldia"] or ["0~60"] or ["yes"]
+          const resultValues = this.groupedResult[keyName] // ["Māre", "Eldia"] or ["0~60"] or ["yes"]
           if (resultValues == undefined) {
             booleans.push(true)
           } else {

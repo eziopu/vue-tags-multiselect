@@ -1,37 +1,22 @@
-import { computed, provide, readonly } from 'vue'
-import type { DropdownStatusMap } from '../types'
-import {
-  appIsUndoOptionVisibleKey,
-  appIsORConjunctionOptionVisibleKey,
-} from '../injectionKeys'
+import { computed } from 'vue'
+import type { DropdownStatusMap, OperatorOption } from '../types'
+import type { UseSystemOptionDeps } from './types'
 
-export default function useSystemOption(dep: Record<string, any>) {
-  // ============== DATA ================
-
-  const tagsGroupByTitle = dep.tagsGroupByTitle
-
-  const stashTag = dep.stashTag
-
-  const focusReInit = dep.focusReInit
-
-  const elInputValue = dep.elInputValue
-
-  const conjunction = dep.conjunction
+/** 系統選單（Undo、運算子、OR）要列出哪些項目；點了之後的動作在 useFlow */
+export default function useSystemOption(dep: UseSystemOptionDeps) {
+  const { tagsGroupByTitle, tagsGroupByKey, stashTag, conjunction, isORChosen, phase, isPicking } =
+    dep
 
   const dropdownStatus: DropdownStatusMap = dep.dropdownStatus
 
   // ============== COMPUTED ==============
 
-  const isEditMode = dep.isEditMode
-  const tagsGroupByKey = dep.tagsGroupByKey
-  const isAllDropdownIsDown = dep.isAllDropdownIsDown
-
+  // 還沒選標題時才有：已經有 tag、還沒全部選完，而且至少一個用過的 key 還能再加值
   const isORConjunctionOptionVisible = computed(() => {
     if (
+      phase.value != 'key' ||
       tagsGroupByTitle.value.length == 0 ||
-      isAllDropdownIsDown.value == true ||
-      isEditMode.value == true ||
-      stashTag.key != null
+      dep.isAllDropdownDone.value == true
     ) {
       return false
     }
@@ -42,57 +27,34 @@ export default function useSystemOption(dep: Record<string, any>) {
     return conjunction.value == ''
   })
 
+  // 選了標題後退回；使用者點了 OR 後也會出現，用來退出 OR、回到一般清單
   const isUndoOptionVisible = computed(() => {
-    return stashTag.key != null && isEditMode.value == false
+    return isPicking.value || (phase.value == 'key' && isORChosen.value == true)
+  })
+
+  // 選了標題、但該 dropdown 有多個運算子還沒選時，列出運算子讓使用者選
+  const pendingOperators = computed<OperatorOption[]>(() => {
+    if (phase.value != 'operator') {
+      return []
+    }
+    return dropdownStatus[stashTag.key!]?.operators ?? []
   })
 
   // ============== METHODS ==============
 
-  const setStashTag = dep.setStashTag
-  const elAppFocus = dep.elAppFocus
-
-  const elOptionUndo = (): void => {
-    dep.log('undo, reset stashTag, refocus app')
-    setStashTag()
-    elAppFocus()
-  }
-
-  const elOptionORConjunction = (): void => {
-    dep.log('OR conjunction, reset input value refocus app')
-    elInputValue.value = ''
-    conjunction.value = 'OR'
-
-    focusReInit.value = false
-    elAppFocus()
-  }
-
+  // 點 OR 後只列出用過的 key，所以至少要有一個用過的 key 還看得到、而且能再選值，OR 才有意義
+  // （dropdown 設了 hidden／disabled、或剩下的值都停用都不算）。
+  // 從輸入框直接建立的 tag（沒有 key）或對不到 dropdown 的 key 也不算
   const isStillOptionsCanSelected = (): boolean => {
-    // const dropdownStatus = { country: { isDown: true, isAllOptionSelected: true }, country2: { isDown: false, isAllOptionSelected: false }, ... } (reactive)
-    // const tagsGroupByKey = { "country": ["val1", "val2"], "country2": ["val1"] } (computed)
-    const tempTagsGroupByKey: Record<string, (string | null)[]> = { ...tagsGroupByKey.value }
-    Object.keys(dropdownStatus).forEach((key) => {
-      if (
-        dropdownStatus[key].isDown == true &&
-        tempTagsGroupByKey[key] != undefined
-      ) {
-        delete tempTagsGroupByKey[key]
-      }
+    return Object.keys(tagsGroupByKey.value).some((key) => {
+      const status = dropdownStatus[key]
+      return status != undefined && status.isDone == false && status.isSelectable == true
     })
-    return Object.keys(tempTagsGroupByKey).length > 0
   }
-  // ============== PROVIDE ==============
-
-  provide(appIsUndoOptionVisibleKey, readonly(isUndoOptionVisible))
-  provide(
-    appIsORConjunctionOptionVisibleKey,
-    readonly(isORConjunctionOptionVisible)
-  )
 
   return {
     isUndoOptionVisible,
     isORConjunctionOptionVisible,
-
-    elOptionUndo,
-    elOptionORConjunction,
+    pendingOperators
   }
 }

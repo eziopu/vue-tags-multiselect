@@ -1,6 +1,5 @@
 <template>
   <div class="general-demo-template">
-    <div class="output" v-if="displayOutput == true">v-model output value: {{ v_model }}</div>
     <div class="demo-component relative">
       <v-tags-multiselect
         v-model="v_model"
@@ -22,21 +21,22 @@
         :disabled="appAttributes.disabled"
         :loading="appAttributes.loading"
         :dropdownLoading="appAttributes.dropdownLoading"
-        :search="appAttributes.search"
+        :searchable="appAttributes.searchable"
         :transition="appAttributes.transition"
         :tagPosition="appAttributes.tagPosition"
-        :create="appAttributes.create"
+        :groupByKey="appAttributes.groupByKey"
+        :creatable="appAttributes.creatable"
         :clearable="appAttributes.clearable"
         :merge="appAttributes.merge"
         :deleteIcon="appAttributes.deleteIcon"
-        :conjunction="appAttributes.conjunction"
+        :conjunction="appAttributes.conjunction == 'null' ? null : appAttributes.conjunction"
         :keyboard="appAttributes.keyboard"
         :debugLog="appAttributes.debugLog"
         :placeholder="appAttributes.placeholder"
         :placeholders="appAttributes.placeholders"
       >
-        <template v-slot:tag-conjunction v-if="appSlots.tagConjunction != ''">
-          <span v-html="appSlots.tagConjunction"></span>
+        <template v-slot:tag-separator v-if="appSlots.tagSeparator != ''">
+          <span v-html="appSlots.tagSeparator"></span>
         </template>
         <template v-slot:loading v-if="appSlots.loading != ''">
           <span v-html="appSlots.loading"></span>
@@ -44,8 +44,8 @@
         <template v-slot:option-undo v-if="appSlots.optionUndo != ''">
           <span v-html="appSlots.optionUndo"></span>
         </template>
-        <template v-slot:option-OR-conjunction v-if="appSlots.optionORConjunction != ''">
-          <span v-html="appSlots.optionORConjunction"></span>
+        <template v-slot:option-or v-if="appSlots.optionOr != ''">
+          <span v-html="appSlots.optionOr"></span>
         </template>
         <template v-slot:dropdown-loading v-if="appSlots.dropdownLoading != ''">
           <span v-html="appSlots.dropdownLoading"></span>
@@ -148,34 +148,31 @@
         </slot>
       </v-tags-multiselect>
 
-      <div class="demo-control">
-        <span v-if="displayRefreshBtn" class="show-code-btn pointer" @click="reload()">
-          <i class="fa fa-refresh"></i>
-        </span>
-        <span
-          v-if="displayShowCodeBtn"
-          class="show-code-btn pointer"
-          :class="{ active: showCode }"
-          @click="showCode = !showCode"
-        >
-          &lt; / &gt;
-          <!-- < / > -->
-        </span>
-      </div>
-
-      <transition name="slide">
-        <div v-show="showCode">
+      <!-- 元件下方的面板：v-model 與程式碼分頁切換，重設鈕在分頁列右邊 -->
+      <DemoPanel
+        v-if="displayOutput || displayShowCodeBtn"
+        :result="displayOutput ? v_model : undefined"
+        :refreshable="displayRefreshBtn"
+        @refresh="reload()"
+      >
+        <template v-if="displayShowCodeBtn" #code>
           <slot name="show-code">
             <ShowHtmlCode
-              class="prettyprint lang-html customize"
               :app="appAttributes"
               :slots="appSlots"
               :dropdown="appDropdown"
               :option="appOption"
             ></ShowHtmlCode>
           </slot>
-        </div>
-      </transition>
+        </template>
+      </DemoPanel>
+
+      <!-- 沒有輸出也沒有程式碼：只有重設鈕，放在元件右上角，不多佔一列 -->
+      <div v-else-if="displayRefreshBtn" class="demo-control">
+        <span class="show-code-btn pointer" :title="$t('ui.demoPanel.refresh')" @click="reload()">
+          <i class="fa fa-refresh"></i>
+        </span>
+      </div>
     </div>
   </div>
 </template>
@@ -183,6 +180,21 @@
 <script>
 import ShowHtmlCode from './show-html-code/main.vue'
 import PackageAttributes from './mixins/package-attributes.js'
+
+// 不需要打字的輸入框：焦點在這些上面時可以把焦點移回 demo
+const NON_TEXT_INPUT_TYPES = ['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file']
+
+/**
+ * 焦點正在用：在 demo 以外的文字輸入框（例如 slot 內容、placeholder 的輸入框），使用者正在打字，不能搶走；
+ * 或已經在 demo 裡面，不用再移
+ */
+function isFocusInUse(elDemo) {
+  const element = document.activeElement
+  if (!element || element === document.body) return false
+  if (elDemo.contains(element)) return true
+  if (element.isContentEditable || element.tagName === 'TEXTAREA') return true
+  return element.tagName === 'INPUT' && !NON_TEXT_INPUT_TYPES.includes(element.type)
+}
 
 export default {
   mixins: [PackageAttributes],
@@ -221,8 +233,7 @@ export default {
   data() {
     return {
       search: 'true',
-      showCode: false,
-      v_model: {}
+      v_model: []
     }
   },
   emits: [
@@ -239,7 +250,21 @@ export default {
     'remove-tag',
     'selecting-tag'
   ],
+  computed: {
+    /**
+     * 設定的內容（序列化）。頁面每次重繪都會傳新的物件字面值（例如 v-model 狀態一變，:dropdown="{ ... }" 就換一個），
+     * 只看物件會在失焦後又把焦點拉回來，所以比對內容
+     */
+    settingsSnapshot() {
+      return JSON.stringify([this.appAttributes, this.appSlots, this.appDropdown, this.appOption])
+    }
+  },
   watch: {
+    // 使用者切換了這個 demo 的控制項（開關、radio、select、按鈕），焦點被控制項拿走、選單關掉；把焦點放回 demo，選單重新打開，看得到設定的效果
+    settingsSnapshot() {
+      if (isFocusInUse(this.$el)) return
+      this.focusinApp()
+    },
     '$i18n.locale': {
       handler() {
         this.$nextTick(() => {

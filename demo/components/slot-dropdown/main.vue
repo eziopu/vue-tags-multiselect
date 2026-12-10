@@ -6,6 +6,7 @@ export default {
 <script setup>
 import Value from './value.vue'
 import Custom from './custom.vue'
+import Operators from './operators.vue'
 import Other from './other.vue'
 </script>
 
@@ -13,6 +14,7 @@ import Other from './other.vue'
   <div id="slot-dropdown" class="demo">
     <Value />
     <Custom />
+    <Operators />
     <Other />
   </div>
 </template>

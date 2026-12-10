@@ -7,7 +7,7 @@ export default {
 import Hidden from "./hidden.vue";
 import vTagDropdown__class from "./v-tag-dropdown__class.vue";
 import HtmlTree from "./html-tree.vue";
-import VTagSpacing from "./v-tag-spacing.vue";
+import CssVariables from "./css-variables.vue";
 </script>
 
 <template>
@@ -15,6 +15,6 @@ import VTagSpacing from "./v-tag-spacing.vue";
     <Hidden></Hidden>
     <vTagDropdown__class></vTagDropdown__class>
     <HtmlTree></HtmlTree>
-    <VTagSpacing></VTagSpacing>
+    <CssVariables></CssVariables>
   </div>
 </template>

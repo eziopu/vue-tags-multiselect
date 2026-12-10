@@ -1,0 +1,77 @@
+<script>
+export default {
+  name: 'tag-separator'
+}
+</script>
+
+<script setup>
+import { ref } from 'vue'
+import { SLOTS } from '@models/attributes/default.js'
+import ShowHtmlCode from '@tools/show-html-code/main.vue'
+
+const demoStatus = ref([])
+const tagSeparatorContent = ref('')
+const merge = ref(true)
+</script>
+
+<template>
+  <div id="tag-separator" class="demo" :class="demoStatus">
+    <ToolTitle>Tag conjunction</ToolTitle>
+
+    <div class="depiction">
+      {{ $t(`attributes.slots.tag-separator`) }}
+      <div class="sub-depiction">
+        <p v-html="$t(`attributes.slots.tag-separator__notice`)"></p>
+      </div>
+    </div>
+
+    <div class="attributes flex-between input-select">
+      <LabelAndControls
+        model="input"
+        label="tag-separator"
+        v-model="tagSeparatorContent"
+        :placeholder="`default : ${SLOTS.tagSeparator}`"
+      />
+      <LabelAndControls calss="merge" label="merge" v-model="merge" />
+    </div>
+
+    <div class="flex-between to5-5">
+      <div>
+        <ShowHtmlCode
+          :app="{
+            merge: merge
+          }"
+          :slots="{
+            tagSeparator: tagSeparatorContent || '...'
+          }"
+          :dropdown="{
+            name: { isDisplayForDemo: false },
+            remark: { isDisplayForDemo: false }
+          }"
+        />
+      </div>
+
+      <GeneralDemo
+        class="demo-app"
+        v-model="demoStatus"
+        :displayShowCodeBtn="false"
+        :app="{
+          merge: merge
+        }"
+        :slots="{
+          tagSeparator: tagSeparatorContent
+        }"
+        :dropdown="{
+          name: { isDisplayForDemo: false }
+        }"
+        :option="{
+          country: [{}, { selected: true }, { selected: true }]
+        }"
+      />
+    </div>
+  </div>
+</template>
+
+<style scoped lang="scss">
+@use './assets/stylesheets.scss';
+</style>

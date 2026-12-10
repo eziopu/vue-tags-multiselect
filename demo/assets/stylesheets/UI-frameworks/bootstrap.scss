@@ -1,8 +1,9 @@
+// 顏色用套件的 CSS 變數，後備值是 Bootstrap 的顏色：使用端（或 demo 的暗色主題）設了變數就跟著換
 .bootstrap {
   .v-tags-multiselect {
     &.focus {
-      color: #212529;
-      background-color: #fff;
+      color: var(--v-tags-multiselect__color, #212529);
+      background-color: var(--v-tags-multiselect__background, #fff);
       border-color: #86b7fe;
       outline: 0;
       box-shadow: 0 0 0 0.25rem rgb(13 110 253 / 25%);
@@ -19,6 +20,10 @@
         background-color: #b9b9b9;
       }
 
+      .v-tag__operator {
+        background-color: #c8c8c8;
+      }
+
       .v-tag__value,
       .v-tag__close-icon {
         background-color: #d8d8d8;
@@ -30,10 +35,10 @@
       font-size: 1rem;
       font-weight: 400;
       line-height: 1.5;
-      color: #212529;
-      background-color: #fff;
+      color: var(--v-tags-multiselect__color, #212529);
+      background-color: var(--v-tags-multiselect__background, #fff);
       background-clip: padding-box;
-      border: 1px solid #ced4da;
+      border: 1px solid var(--v-tags-multiselect__border-color, #ced4da);
       -webkit-appearance: none;
       -moz-appearance: none;
       appearance: none;
@@ -46,10 +51,10 @@
       padding: .5rem 0;
       margin: 0;
       font-size: 1rem;
-      color: #212529;
+      color: var(--v-tags-multiselect__dropdown-color, #212529);
       text-align: left;
       list-style: none;
-      border: 1px solid rgba(0, 0, 0, .15);
+      border: 1px solid var(--v-tags-multiselect__border-color, rgba(0, 0, 0, .15));
       border-radius: .25rem;
 
       .v-dropdowns__loading {
@@ -70,7 +75,7 @@
     }
 
     input {
-      color: #212529;
+      color: var(--v-tags-multiselect__color, #212529);
     }
   }
 }

@@ -2,20 +2,22 @@
   <div
     class="v-option"
     ref="elOption"
+    :id="optionId"
+    role="option"
+    :aria-selected="isKeyboardActive"
     :class="{
       title: props.title == true,
       disabled: isDisabled,
       divided: props.divided,
-      hover: isHover,
+      hover: isHighlighted,
       'no-value': props.value == undefined || props.value == '',
-      hidden: isDuplicateOption || isHidden,
+      hidden: isDuplicateOption || isHidden
     }"
     @mouseover="isHover = true"
     @mouseleave="isHover = false"
     @click="handleClick"
     :aria-disabled="isDisabled"
-    :tabindex="isDisabled ? 0 : -1"
-    collapse="false"
+    tabindex="-1"
   >
     <slot></slot>
   </div>
@@ -23,34 +25,48 @@
 
 <script setup lang="ts">
 import { vOptionProps } from './models'
-import useSetTag from './composables/useSetTag'
+import useSelectOption from './composables/useSelectOption'
 import useSearch from './composables/useSearch'
 import useOption from './composables/useOption'
 import useRegistration from './composables/useRegistration'
+import useUniqueId from '../../composables/useUniqueId'
 
-defineOptions({ name: 'v-option' })
+defineOptions({ name: 'VTagOption' })
 
 const props = defineProps(vOptionProps())
 const emit = defineEmits<{ click: [event?: Event] }>()
-const propsRaw = props as Record<string, unknown>
-
-const { elOption, innerHTML, handleClick } = useSetTag(propsRaw, emit, {} as any)
-const { isCanSearch, isSearchable } = useSearch(propsRaw, { innerHTML })
-const { isDisabled, isSelected, isHover, isHidden } = useOption(propsRaw, { isCanSearch, isSearchable, handleClick })
-const { isDuplicateOption } = useRegistration(propsRaw, { elOption, isHidden, isSelected, isSearchable })
+const { elOption, innerHTML, content, isDisabled, handleClick, selectOption, currentOperator } =
+  useSelectOption(props, emit)
+const { isSearching, isSearchMatched } = useSearch(props, { innerHTML })
+const optionId = useUniqueId('v-tag-option')
+const { isHover, isHighlighted, isKeyboardActive, isHidden } = useOption(props, {
+  isSearching,
+  isSearchMatched,
+  selectOption,
+  currentOperator,
+  elOption
+})
+const { isDuplicateOption } = useRegistration(props, {
+  innerHTML,
+  content,
+  selectOption,
+  isHidden,
+  isSearchMatched,
+  isDisabled
+})
 </script>
 
 <style scoped lang="scss">
 .v-option {
   padding: 8px 18px;
   height: auto;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   visibility: visible;
   opacity: 1;
 
   &.title {
-    padding-left: 9px;
+    padding-inline-start: 9px;
   }
 
   &.disabled {
@@ -60,11 +76,13 @@ const { isDuplicateOption } = useRegistration(propsRaw, { elOption, isHidden, is
   }
 
   &.divided {
-    border-top: 1px solid #22242626;
+    border-top: 1px solid
+      var(--v-tags-multiselect__divider-color, var(--v-tags-multiselect__border-color, #22242626));
   }
 
   &.hover {
-    background: #f2f2f2;
+    background: var(--v-tags-multiselect__option-hover-background, #f2f2f2);
+    color: var(--v-tags-multiselect__option-hover-color, inherit);
   }
 
   &.hidden {

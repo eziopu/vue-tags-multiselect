@@ -1,19 +1,21 @@
-<!-- eslint-disable prettier/prettier -->
-<template>
-<pre class="prettyprint lang-js customize"><code><!--
---><FunctionUse simple />
-<span class="comment_out">// or</span>
-<FunctionUse /><!--
---></code></pre>
-</template>
-
 <script>
-import FunctionUse from "./function-use.vue";
+const code = `pushTag({ value: 'Eldia' })
+// or
+pushTag({
+  key: 'country',
+  value: 'Eldia',
+  titleHtml: '<p>Country</p>',
+  custom: true
+})`
 
 export default {
-  name: "exposes-pushTag-show-codes-main",
-  components: {
-    FunctionUse,
-  },
-};
+  name: 'exposes-pushTag-show-codes-main',
+  data() {
+    return { code }
+  }
+}
 </script>
+
+<template>
+  <CodeBlock :code="code" lang="javascript" />
+</template>
